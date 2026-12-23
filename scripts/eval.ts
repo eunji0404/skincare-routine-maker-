@@ -191,4 +191,7 @@ function show({ handled, ingredients, papers, realPapers, outcome, used }: Score
     .join(", ");
 }
 
-await main();
+main().catch((error) => {
+  console.error(error);
+  process.exit(1);
+});
