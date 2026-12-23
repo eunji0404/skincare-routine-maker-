@@ -2,18 +2,18 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Bottle } from "@/components/bottle";
-import { MorningPicker } from "@/components/morning-picker";
 import { SafetyNotice } from "@/components/safety-notice";
+import { SkinPicker } from "@/components/skin-picker";
 import { Shelf, Wall } from "@/components/wall";
 import { TIMES, type Use } from "@/lib/actives";
 import { activeStore } from "@/lib/actives-db";
-import { MORNINGS, type DailyLog } from "@/lib/daily-log";
+import type { DailyLog } from "@/lib/daily-log";
 import { dailyLogStore } from "@/lib/daily-logs-db";
 import { formatDay, isIsoDate, monthDays, shiftMonth, todayIso } from "@/lib/date";
 import {
   goodDaysOf,
-  MIN_GOOD_MORNINGS,
-  MIN_SYMPTOM_MORNINGS,
+  MIN_GOOD_DAYS,
+  MIN_SYMPTOM_DAYS,
   symptomDaysOf,
   type Combo,
   type GoodDays,
@@ -21,6 +21,7 @@ import {
 } from "@/lib/good-days";
 import { CATEGORIES, defaultLook, lookOf, type Product } from "@/lib/product";
 import { productStore } from "@/lib/products-db";
+import { labelsOf, SKIN_WORDS } from "@/lib/skin-states";
 import { isMedicine } from "@/lib/understand";
 import { SlotLog } from "./slot-log";
 
@@ -67,12 +68,12 @@ export default async function LogsPage({ searchParams }: PageProps<"/logs">) {
           {formatDay(day)}
           {day === today && " 오늘"}
         </h2>
-        <h3 className="emph mt-5 text-lg">아침 피부</h3>
-        <MorningPicker
+        <h3 className="emph mt-5 text-lg">피부 상태</h3>
+        <SkinPicker
           key={day}
           date={day}
-          log={log}
-          label={`${formatDay(day)} 아침 피부`}
+          states={log?.feedback ?? []}
+          label={`${formatDay(day)} 피부 상태`}
         />
         {TIMES.map(({ key }) => (
           <SlotLog
@@ -89,9 +90,9 @@ export default async function LogsPage({ searchParams }: PageProps<"/logs">) {
             products={choices}
           />
         ))}
-        {log && log.skin_states.length > 0 && (
+        {log && log.skin_states.length > 0 && labelsOf(log.skin_states) !== labelsOf(log.feedback) && (
           <p className="mt-6 text-[15px] text-sub">
-            루틴을 고를 때 피부 상태: {log.skin_states.join(", ")}
+            루틴을 고를 때 피부 상태: {labelsOf(log.skin_states)}
           </p>
         )}
       </div>
@@ -146,8 +147,7 @@ function Calendar({
       <ol className="grid grid-cols-7 text-center">
         {monthDays(day).map((date, i) => {
           if (!date) return <li key={`빈칸 ${i}`} aria-hidden="true" />;
-          const morning = MORNINGS.find(({ key }) => key === logOf.get(date)?.morning);
-          const symptoms = logOf.get(date)?.symptoms ?? [];
+          const states = logOf.get(date)?.feedback ?? [];
           const number = (
             <span
               className={`mx-auto flex size-9 items-center justify-center rounded-full ${
@@ -172,8 +172,7 @@ function Calendar({
                 aria-current={date === day ? "date" : undefined}
                 aria-label={[
                   formatDay(date),
-                  morning && `아침 피부 ${morning.label}`,
-                  symptoms.length > 0 && `${symptoms.join(", ")} 남김`,
+                  states.length > 0 && `피부 상태 ${labelsOf(states)}`,
                   used.has(date) && "바른 기록 있음",
                 ]
                   .filter(Boolean)
@@ -183,12 +182,12 @@ function Calendar({
                 {number}
                 <span
                   className={`mt-0.5 flex h-4 items-center justify-center text-xs ${
-                    morning?.key === "good" ? "emph text-rose" : "text-sub"
+                    states.includes("괜찮음") ? "emph text-rose" : "text-sub"
                   }`}
                 >
-                  {morning?.label ??
-                    symptoms[0] ??
-                    (used.has(date) && <span className="size-1 rounded-full bg-sub" />)}
+                  {states.length > 0
+                    ? SKIN_WORDS[states[0]].short
+                    : used.has(date) && <span className="size-1 rounded-full bg-sub" />}
                 </span>
               </Link>
             </li>
@@ -230,7 +229,7 @@ function GoodDaysSection({
   productOf: (id: string | null) => Product | undefined;
   order: (id: string | null) => number;
 }) {
-  const { goodMornings, otherMornings, combos } = result;
+  const { goodDays, otherDays, combos } = result;
   return (
     <section className="mt-10 bg-wall pt-8 pb-7">
       <div className="px-6">
@@ -240,11 +239,11 @@ function GoodDaysSection({
           자주 쓴 조합
         </h2>
         <p className="mt-2 text-[15px] leading-relaxed text-sub">
-          {goodMornings < MIN_GOOD_MORNINGS
-            ? `전날 저녁 기록이 있는 "좋음" 아침이 ${MIN_GOOD_MORNINGS}번 모이면 보여 드려요. 지금은 ${goodMornings}번이에요.`
+          {goodDays < MIN_GOOD_DAYS
+            ? `전날 저녁 기록이 있는 "좋음"인 날이 ${MIN_GOOD_DAYS}번 모이면 보여 드려요. 지금은 ${goodDays}번이에요.`
             : combos.length === 0
               ? "좋았던 날마다 바른 제품이 달라서 자주 겹친 조합이 아직 없어요."
-              : "좋았던 아침의 전날 저녁에 함께 쓴 제품이에요."}
+              : "좋았던 날의 전날 저녁에 함께 쓴 제품이에요."}
         </p>
       </div>
       {combos.map((combo) => (
@@ -254,8 +253,8 @@ function GoodDaysSection({
             ...combo,
             products: combo.products.toSorted((a, b) => order(a.id) - order(b.id)),
           }}
-          goodMornings={goodMornings}
-          otherMornings={otherMornings}
+          goodDays={goodDays}
+          otherDays={otherDays}
           productOf={productOf}
         />
       ))}
@@ -284,13 +283,13 @@ function SymptomDaysSection({
         전날 더 자주 쓴 제품
       </h2>
       <p className="mt-2 text-[15px] leading-relaxed text-sub">
-        {withSymptoms < MIN_SYMPTOM_MORNINGS
-          ? `전날 기록이 있고 뾰루지, 붉음, 따가움, 당김 중 하나라도 남긴 아침이 ${MIN_SYMPTOM_MORNINGS}번 모이면 보여 드려요. 지금은 ${withSymptoms}번이에요.`
+        {withSymptoms < MIN_SYMPTOM_DAYS
+          ? `전날 기록이 있고 "붉음·따가움"이나 "뾰루지"를 고른 날이 ${MIN_SYMPTOM_DAYS}번 모이면 보여 드려요. 지금은 ${withSymptoms}번이에요.`
           : without === 0
-            ? "비교할 수 있게 아무것도 나지 않은 아침도 남겨 주세요."
+            ? "비교할 수 있게 다른 날의 피부 상태도 남겨 주세요."
             : products.length === 0
               ? "다른 날보다 더 자주 쓴 제품은 없어요."
-              : "아침 피부에 뭔가 남긴 날과 아닌 날을 비교했어요."}
+              : '"붉음·따가움"이나 "뾰루지"를 고른 날과 아닌 날을 비교했어요.'}
       </p>
       {products.length > 0 && (
         <>
@@ -299,7 +298,7 @@ function SymptomDaysSection({
               <li key={product.id ?? product.name} className="border-b border-line py-3">
                 <p className="emph">{product.name}</p>
                 <p className="mt-0.5 text-[15px] leading-relaxed text-sub">
-                  뭔가 난 아침 {withSymptoms}번 중 {product.withSymptoms}번, 아닌 아침{" "}
+                  뭔가 난 날 {withSymptoms}번 중 {product.withSymptoms}번, 아닌 날{" "}
                   {without}번 중 {product.without}번
                 </p>
               </li>
@@ -318,13 +317,13 @@ function SymptomDaysSection({
 
 function ComboShelf({
   combo,
-  goodMornings,
-  otherMornings,
+  goodDays,
+  otherDays,
   productOf,
 }: {
   combo: Combo;
-  goodMornings: number;
-  otherMornings: number;
+  goodDays: number;
+  otherDays: number;
   productOf: (id: string | null) => Product | undefined;
 }) {
   return (
@@ -353,11 +352,11 @@ function ComboShelf({
       </div>
       <p className="mt-3 px-6 text-center leading-relaxed">
         <span className="emph">
-          좋았던 아침 {goodMornings}번 중 {combo.good}번
+          좋았던 날 {goodDays}번 중 {combo.good}번
         </span>
-        {otherMornings > 0 && (
+        {otherDays > 0 && (
           <span className="block text-[15px] text-sub">
-            보통이거나 별로였던 아침은 {otherMornings}번 중 {combo.other}번
+            좋지 않았던 날은 {otherDays}번 중 {combo.other}번
           </span>
         )}
       </p>

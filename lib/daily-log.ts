@@ -1,37 +1,26 @@
 import type { SkinState } from "./skin-states.ts";
 
-/** 아침에 일어났을 때 피부가 어땠는지 */
-export const MORNINGS = [
-  { key: "good", label: "좋음" },
-  { key: "normal", label: "보통" },
-  { key: "bad", label: "별로" },
-] as const;
-export type Morning = (typeof MORNINGS)[number]["key"];
-
-/** 아침에 피부에 난 것과, 오늘의 조합에서 미리 골라 둘 피부 상태 */
-export const SYMPTOMS = [
-  { name: "뾰루지", state: "트러블" },
-  { name: "붉음", state: "예민" },
-  { name: "따가움", state: "예민" },
-  { name: "당김", state: "건조" },
-] as const satisfies { name: string; state: SkinState }[];
-export type Symptom = (typeof SYMPTOMS)[number]["name"];
-
-/** 아침에 남긴 것으로 미리 골라 둘 피부 상태 */
-export function statesFrom(symptoms: Symptom[]): SkinState[] {
-  return [
-    ...new Set(SYMPTOMS.filter(({ name }) => symptoms.includes(name)).map(({ state }) => state)),
-  ];
-}
-
 /** 하루에 한 줄 남기는 기록. 바른 제품은 Use(lib/actives.ts)에 따로 있다. */
 export type DailyLog = {
   /** 2026-12-23 */
   date: string;
+  /**
+   * 그날 처음 고른 피부 상태. 전날 바른 제품에 대한 피드백으로 쓴다.
+   * 저녁에 상태를 바꿔 추천받아도 덮어쓰지 않는다.
+   */
+  feedback: SkinState[];
   /** 루틴을 고를 때의 피부 상태 */
   skin_states: SkinState[];
-  /** 그날 아침 피부. 남기지 않았으면 null */
-  morning: Morning | null;
-  /** 그날 아침 피부에 난 것 */
-  symptoms: Symptom[];
 };
+
+/** 피드백을 좋음, 보통, 별로로 받던 때의 기록도 읽는다 */
+export function readLog(
+  row: Pick<DailyLog, "date"> & Partial<DailyLog> & { morning?: string | null },
+): DailyLog {
+  const feedback = row.feedback ?? [];
+  return {
+    date: row.date,
+    feedback: feedback.length === 0 && row.morning === "good" ? ["괜찮음"] : feedback,
+    skin_states: row.skin_states ?? [],
+  };
+}

@@ -71,7 +71,7 @@ export function RecordRoutine({
         <p className="mt-1 leading-relaxed">{names.join(", ")}</p>
         {time === "pm" && (
           <p className="mt-1 text-[15px] leading-relaxed text-sub">
-            내일 아침 홈에서 피부가 어땠는지도 남겨 주세요.
+            내일 홈에서 피부가 어떤지도 골라 주세요.
           </p>
         )}
         <div className="flex gap-6">

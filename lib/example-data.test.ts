@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { statusOf } from "./actives.ts";
 import { exampleData } from "./example-data.ts";
-import { goodDaysOf } from "./good-days.ts";
+import { goodDaysOf, symptomDaysOf } from "./good-days.ts";
 import { parseLook } from "./look.ts";
 import { planRoutines, stepsOf } from "./routine.ts";
 import type { SkinState } from "./skin-states.ts";
@@ -44,8 +44,9 @@ test("발표 장면: 피부 상태만 바꾸면 토너와 크림이 달라진다
 });
 
 test("발표 장면: 좋았던 날 자주 쓴 조합이 나온다", () => {
-  const { combos, goodMornings } = goodDaysOf(data.daily_logs, data.product_uses);
-  assert.ok(goodMornings >= 3 && combos.length > 0);
+  const { combos, goodDays } = goodDaysOf(data.daily_logs, data.product_uses);
+  assert.ok(goodDays >= 3 && combos.length > 0);
+  assert.ok(symptomDaysOf(data.daily_logs, data.product_uses).products.length > 0);
 });
 
 test("예시 제품은 이름만 봐도 예시이고, 앱의 규칙과 맞는다", () => {

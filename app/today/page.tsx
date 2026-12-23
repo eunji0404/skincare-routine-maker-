@@ -15,12 +15,16 @@ export const maxDuration = 60;
 
 export default async function TodayPage() {
   await connection();
-  const { date } = currentSlot();
+  const { date, time } = currentSlot();
   const [products, logs] = await Promise.all([
     productStore().then((store) => store.list()),
     dailyLogStore().then((store) => store.list()),
   ]);
-  const symptoms = logs.find((log) => log.date === date)?.symptoms ?? [];
+  const log = logs.find((log) => log.date === date);
+  // 아침에는 홈에서 고른 상태를, 저녁에는 루틴을 기록할 때의 상태를 먼저 쓴다
+  const { feedback = [], skin_states = [] } = log ?? {};
+  const [first, second] = time === "am" ? [feedback, skin_states] : [skin_states, feedback];
+  const states = first.length > 0 ? first : second;
   const cleansers = products
     .filter((p) => p.category === "클렌징")
     .map(({ id, name, cleanser_type }) => ({ id, name, type: cleanser_type }));
@@ -28,12 +32,14 @@ export default async function TodayPage() {
   return (
     <>
       <Wall>
-        <h1 className="emph text-[29px] tracking-tight">오늘 피부는 어때요?</h1>
-        <p className="mt-1 pb-7 text-[15px] text-sub">여러 개를 골라도 돼요.</p>
+        <h1 className="emph text-[29px] tracking-tight">오늘의 조합</h1>
+        <p className="mt-1 pb-6 text-[15px] text-sub">
+          피부 상태와 클렌징에 맞춰 골라 드려요.
+        </p>
       </Wall>
       <div className="px-6">
         <TodayForm
-          symptoms={symptoms}
+          chosen={states}
           cleansers={cleansers}
           products={products.map(({ id, name, category }) => ({ id, name, category }))}
         />

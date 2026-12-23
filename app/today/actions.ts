@@ -3,6 +3,7 @@
 import { canUseAi } from "@/lib/access";
 import type { Time } from "@/lib/actives";
 import { activeStore } from "@/lib/actives-db";
+import { dailyLogStore } from "@/lib/daily-logs-db";
 import { currentSlot } from "@/lib/date";
 import { expiryOf } from "@/lib/expiry";
 import type { Look } from "@/lib/look";
@@ -12,6 +13,7 @@ import { planRoutines, reasonOf, stepsOf, type Resting } from "@/lib/routine";
 import { chooseWithAi, type AiChoice } from "@/lib/routine-ai";
 import { papersFor, type LinkedPaper } from "@/lib/research";
 import { researchStore } from "@/lib/research-db";
+import { save } from "@/lib/save";
 import { SKIN_STATES, type SkinState } from "@/lib/skin-states";
 import { isMedicine } from "@/lib/understand";
 
@@ -62,6 +64,7 @@ export async function recommend(input: {
   const states = SKIN_STATES.filter((state) => input.states.includes(state));
   if (states.length === 0) return { error: "오늘 피부 상태를 하나 이상 골라 주세요." };
 
+  await keepFirstFeedback(states);
   try {
     const store = await activeStore();
     const [products, uses, settings, evidence] = await Promise.all([
@@ -152,4 +155,17 @@ export async function recommend(input: {
     console.error("루틴 추천 실패:", error);
     return { error: "루틴을 짜지 못했어요. 잠시 뒤 다시 눌러 주세요." };
   }
+}
+
+/**
+ * 홈에서 고르지 않고 바로 왔으면 여기서 고른 상태를 오늘의 피드백으로 남긴다.
+ * 이미 남긴 것이 있으면 그대로 둔다. 저장하지 못해도 추천은 계속한다.
+ */
+async function keepFirstFeedback(states: SkinState[]) {
+  const { date } = currentSlot();
+  await save(async () => {
+    const store = await dailyLogStore();
+    const log = (await store.list()).find((log) => log.date === date);
+    if (!log?.feedback.length) await store.update(date, { feedback: states });
+  });
 }

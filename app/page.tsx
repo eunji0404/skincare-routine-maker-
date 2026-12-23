@@ -3,14 +3,14 @@ import { connection } from "next/server";
 import { Bottle } from "@/components/bottle";
 import { primaryButton, secondaryButton } from "@/components/button-style";
 import { ExampleLink } from "@/components/example-link";
-import { MorningPicker } from "@/components/morning-picker";
 import { SafetyNotice } from "@/components/safety-notice";
+import { SkinPicker } from "@/components/skin-picker";
 import { Shelf, Wall } from "@/components/wall";
 import { TIMES, type ActiveStatus } from "@/lib/actives";
 import { activeStore } from "@/lib/actives-db";
 import { loadBoard, type BoardItem } from "@/lib/board";
 import { dailyLogStore } from "@/lib/daily-logs-db";
-import { addDays, formatToday, todayIso } from "@/lib/date";
+import { addDays, currentSlot, formatToday } from "@/lib/date";
 import { defaultLook, lookOf } from "@/lib/product";
 
 const PER_SHELF = 3;
@@ -18,7 +18,8 @@ const PER_SHELF = 3;
 export default async function HomePage() {
   // 빌드한 날이 아니라 접속한 날의 날짜가 나오게 한다
   await connection();
-  const today = todayIso();
+  // 새벽 4시까지는 전날로 본다. 오늘의 조합과 같은 날에 남겨야 한다.
+  const { date: today, time } = currentSlot();
   const yesterday = addDays(today, -1);
   const [board, logs, uses] = await Promise.all([
     loadBoard(),
@@ -58,22 +59,24 @@ export default async function HomePage() {
       </div>
 
       <div className="px-6 pt-7">
-        <Link href="/today" className={primaryButton}>
-          오늘 피부 상태 고르기
-        </Link>
-        <h2 className="emph mt-9 text-lg">어제 바른 제품, 오늘 아침 어때요?</h2>
+        <h2 className="emph text-2xl tracking-tight">오늘 피부 어때요?</h2>
         {usedYesterday.length > 0 ? (
-          <dl className="mt-2 text-[15px] leading-relaxed">
-            {usedYesterday.map(({ label, names }) => (
-              <div key={label} className="flex gap-3">
-                <dt className="shrink-0 text-sub">어제 {label}</dt>
-                <dd>{names.join(", ")}</dd>
-              </div>
-            ))}
-          </dl>
+          <>
+            <p className="mt-1 text-[15px] leading-relaxed text-sub">
+              어제 바른 제품의 피드백으로도 남겨 둘게요.
+            </p>
+            <dl className="mt-2 text-[15px] leading-relaxed">
+              {usedYesterday.map(({ label, names }) => (
+                <div key={label} className="flex gap-3">
+                  <dt className="shrink-0 text-sub">어제 {label}</dt>
+                  <dd>{names.join(", ")}</dd>
+                </div>
+              ))}
+            </dl>
+          </>
         ) : (
-          <p className="mt-2 text-[15px] leading-relaxed text-sub">
-            어제 바른 기록이 없어요.{" "}
+          <p className="mt-1 text-[15px] leading-relaxed text-sub">
+            여러 개를 골라도 돼요. 어제 바른 기록이 없어요.{" "}
             <Link
               href={`/logs?day=${yesterday}`}
               className="text-ink underline underline-offset-4"
@@ -82,11 +85,16 @@ export default async function HomePage() {
             </Link>
           </p>
         )}
-        <MorningPicker key={today} date={today} log={log} label="오늘 아침 피부" />
-        <p className="mt-3 text-[15px] leading-relaxed text-sub">
-          남겨 두면 오늘의 조합에서 피부 상태를 미리 골라 드리고, <Link href="/logs" className="text-ink underline underline-offset-4">기록</Link>에서
-          피부가 좋았던 날과 뭔가 났던 날에 자주 쓴 제품을 볼 수 있어요.
-        </p>
+        <SkinPicker
+          key={today}
+          date={today}
+          states={log?.feedback ?? []}
+          label="오늘 피부 상태"
+          settled={time === "pm"}
+        />
+        <Link href="/today" className={`mt-6 ${primaryButton}`}>
+          오늘의 조합 보기
+        </Link>
         <SafetyNotice />
       </div>
     </>

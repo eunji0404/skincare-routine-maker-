@@ -5,36 +5,30 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { primaryButton } from "@/components/button-style";
 import { ChoiceRow } from "@/components/choice-row";
 import type { ProductChoice } from "@/components/routine-editor";
-import { statesFrom, type Symptom } from "@/lib/daily-log";
 import {
+  labelsOf,
   SKIN_STATES,
+  SKIN_WORDS,
   toggleSkinState,
   type SkinState,
 } from "@/lib/skin-states";
 import { recommend, type Recommendation } from "./actions";
 import { RoutineResult } from "./routine-result";
 
-const HINTS: Record<SkinState, string> = {
-  건조: "당기거나 푸석해요",
-  번들거림: "유분이 많이 올라와요",
-  예민: "따갑거나 붉어져요",
-  트러블: "뾰루지가 났어요",
-  괜찮음: "평소와 같아요",
-};
-
 type Cleanser = { id: string; name: string; type: string | null };
 
 export function TodayForm({
-  symptoms,
+  chosen,
   cleansers,
   products,
 }: {
-  /** 오늘 아침 피부에 난 것. 피부 상태를 미리 골라 두는 데 쓴다. */
-  symptoms: Symptom[];
+  /** 홈에서 이미 고른 오늘 피부 상태. 있으면 다시 묻지 않는다. */
+  chosen: SkinState[];
   cleansers: Cleanser[];
   products: ProductChoice[];
 }) {
-  const [skinStates, setSkinStates] = useState<SkinState[]>(() => statesFrom(symptoms));
+  const [skinStates, setSkinStates] = useState(chosen);
+  const [asking, setAsking] = useState(chosen.length === 0);
   const [usedCleansers, setUsedCleansers] = useState<string[]>([]);
   const [waterOnly, setWaterOnly] = useState(false);
   const [result, setResult] = useState<Recommendation>();
@@ -57,29 +51,50 @@ export function TodayForm({
         error: "연결이 끊겼어요. 인터넷을 확인하고 다시 눌러 주세요.",
       }));
       if ("error" in answer) setError(answer.error);
-      else setResult(answer.result);
+      else {
+        setResult(answer.result);
+        setAsking(false);
+      }
     });
   }
 
   return (
     <>
-      {symptoms.length > 0 && (
-        <p className="py-4 text-[15px] leading-relaxed text-sub">
-          아침에 남긴 기록({symptoms.join(", ")})을 보고 미리 골라 뒀어요. 지금과
-          다르면 바꿔 주세요.
-        </p>
+      {asking ? (
+        <>
+          <h2 className="emph mt-7 text-2xl tracking-tight">오늘 피부 어때요?</h2>
+          <p className="mt-1 text-[15px] text-sub">여러 개를 골라도 돼요.</p>
+          <div
+            role="group"
+            aria-label="오늘 피부 상태"
+            className="-mx-6 mt-5 border-t border-line"
+          >
+            {SKIN_STATES.map((state) => (
+              <ChoiceRow
+                key={state}
+                label={SKIN_WORDS[state].label}
+                hint={SKIN_WORDS[state].hint}
+                on={skinStates.includes(state)}
+                onToggle={() => setSkinStates(toggleSkinState(skinStates, state))}
+              />
+            ))}
+          </div>
+        </>
+      ) : (
+        <div className="mt-4 flex items-center justify-between border-b border-line py-2">
+          <p>
+            <span className="mr-3 text-[15px] text-sub">오늘 피부</span>
+            <span className="emph">{labelsOf(skinStates)}</span>
+          </p>
+          <button
+            type="button"
+            onClick={() => setAsking(true)}
+            className="min-h-11 shrink-0 pl-4 underline underline-offset-4"
+          >
+            바꾸기
+          </button>
+        </div>
       )}
-      <div role="group" aria-label="오늘 피부 상태" className="-mx-6">
-        {SKIN_STATES.map((state) => (
-          <ChoiceRow
-            key={state}
-            label={state}
-            hint={HINTS[state]}
-            on={skinStates.includes(state)}
-            onToggle={() => setSkinStates(toggleSkinState(skinStates, state))}
-          />
-        ))}
-      </div>
 
       <h2 id="cleansing" className="emph mt-10 text-2xl tracking-tight">
         저녁 클렌징은 뭘로 해요?
