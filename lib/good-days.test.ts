@@ -3,7 +3,7 @@ import { test } from "node:test";
 import type { Use } from "./actives.ts";
 import type { DailyLog, Morning } from "./daily-log.ts";
 import { addDays } from "./date.ts";
-import { goodDaysOf } from "./good-days.ts";
+import { goodDaysOf, symptomDaysOf } from "./good-days.ts";
 
 /** 전날 저녁에 바른 것과 다음 날 아침 피부를 차례로 적는다 */
 function diary(days: [string[], Morning | null][], time: Use["time"] = "pm") {
@@ -11,7 +11,7 @@ function diary(days: [string[], Morning | null][], time: Use["time"] = "pm") {
   const uses: Use[] = [];
   days.forEach(([names, morning], i) => {
     const night = addDays("2026-12-01", i * 2);
-    logs.push({ date: addDays(night, 1), skin_states: [], morning });
+    logs.push({ date: addDays(night, 1), skin_states: [], morning, symptoms: [] });
     for (const name of names) {
       uses.push({ id: "", date: night, time, product_id: name, product_name: name, actives: [] });
     }
@@ -71,4 +71,47 @@ test("이미 보여 준 제품끼리만 묶은 조합은 되풀이하지 않는�
     [["b", "c"], "good"],
   ]);
   assert.equal(result.combos.length, 2);
+});
+
+/** 전날 아침과 저녁에 바른 것, 다음 날 아침에 무엇이 났는지 */
+function symptomDiary(days: { am?: string[]; pm?: string[]; bad?: boolean; empty?: boolean }[]) {
+  const logs: DailyLog[] = [];
+  const uses: Use[] = [];
+  days.forEach(({ am = [], pm = [], bad = false, empty = false }, i) => {
+    const before = addDays("2026-12-01", i * 2);
+    logs.push({
+      date: addDays(before, 1),
+      skin_states: [],
+      morning: empty || bad ? null : "normal",
+      symptoms: bad ? ["뾰루지"] : [],
+    });
+    const add = (time: Use["time"]) => (name: string) =>
+      uses.push({ id: "", date: before, time, product_id: name, product_name: name, actives: [] });
+    am.forEach(add("am"));
+    pm.forEach(add("pm"));
+  });
+  return symptomDaysOf(logs, uses);
+}
+
+test("뭔가 난 날의 전날에 더 자주 쓴 제품만 센다", () => {
+  const result = symptomDiary([
+    { am: ["늘"], pm: ["새것"], bad: true },
+    { am: ["늘", "새것"], pm: ["새것"], bad: true },
+    { am: ["늘"], pm: ["새것", "한번"], bad: true },
+    { am: ["늘"], pm: ["새것"] },
+    { am: ["늘"], pm: ["다른것"] },
+    { am: ["늘"], empty: true },
+  ]);
+  // 하루에 두 번 써도 한 번, 늘 쓰는 것과 한 번만 쓴 것은 빼고, 아무것도 안 남긴 아침은 세지 않는다
+  assert.deepEqual(result, {
+    withSymptoms: 3,
+    without: 2,
+    products: [{ id: "새것", name: "새것", withSymptoms: 3, without: 1 }],
+  });
+});
+
+test("뭔가 난 아침이 3번이 안 되거나 비교할 아침이 없으면 제품을 보여 주지 않는다", () => {
+  const bad = { pm: ["a"], bad: true };
+  assert.deepEqual(symptomDiary([bad, bad, {}]).products, []);
+  assert.deepEqual(symptomDiary([bad, bad, bad]).products, []);
 });

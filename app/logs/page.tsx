@@ -10,7 +10,15 @@ import { activeStore } from "@/lib/actives-db";
 import { MORNINGS, type DailyLog } from "@/lib/daily-log";
 import { dailyLogStore } from "@/lib/daily-logs-db";
 import { formatDay, isIsoDate, monthDays, shiftMonth, todayIso } from "@/lib/date";
-import { goodDaysOf, MIN_GOOD_MORNINGS, type Combo, type GoodDays } from "@/lib/good-days";
+import {
+  goodDaysOf,
+  MIN_GOOD_MORNINGS,
+  MIN_SYMPTOM_MORNINGS,
+  symptomDaysOf,
+  type Combo,
+  type GoodDays,
+  type SymptomDays,
+} from "@/lib/good-days";
 import { CATEGORIES, defaultLook, lookOf, type Product } from "@/lib/product";
 import { productStore } from "@/lib/products-db";
 import { isMedicine } from "@/lib/understand";
@@ -63,7 +71,7 @@ export default async function LogsPage({ searchParams }: PageProps<"/logs">) {
         <MorningPicker
           key={day}
           date={day}
-          morning={log?.morning ?? null}
+          log={log}
           label={`${formatDay(day)} 아침 피부`}
         />
         {TIMES.map(({ key }) => (
@@ -93,6 +101,7 @@ export default async function LogsPage({ searchParams }: PageProps<"/logs">) {
         productOf={productOf}
         order={order}
       />
+      <SymptomDaysSection result={symptomDaysOf(logs, cosmetics)} />
     </>
   );
 }
@@ -112,7 +121,7 @@ function Calendar({
   const next = shiftMonth(day, 1);
   const [year, month] = day.split("-").map(Number);
   const used = new Set(uses.map(({ date }) => date));
-  const mornings = new Map(logs.map(({ date, morning }) => [date, morning]));
+  const logOf = new Map(logs.map((log) => [log.date, log]));
 
   return (
     <div className="-mx-3 mt-4 pb-5">
@@ -137,7 +146,8 @@ function Calendar({
       <ol className="grid grid-cols-7 text-center">
         {monthDays(day).map((date, i) => {
           if (!date) return <li key={`빈칸 ${i}`} aria-hidden="true" />;
-          const morning = MORNINGS.find(({ key }) => key === mornings.get(date));
+          const morning = MORNINGS.find(({ key }) => key === logOf.get(date)?.morning);
+          const symptoms = logOf.get(date)?.symptoms ?? [];
           const number = (
             <span
               className={`mx-auto flex size-9 items-center justify-center rounded-full ${
@@ -163,6 +173,7 @@ function Calendar({
                 aria-label={[
                   formatDay(date),
                   morning && `아침 피부 ${morning.label}`,
+                  symptoms.length > 0 && `${symptoms.join(", ")} 남김`,
                   used.has(date) && "바른 기록 있음",
                 ]
                   .filter(Boolean)
@@ -176,6 +187,7 @@ function Calendar({
                   }`}
                 >
                   {morning?.label ??
+                    symptoms[0] ??
                     (used.has(date) && <span className="size-1 rounded-full bg-sub" />)}
                 </span>
               </Link>
@@ -254,8 +266,52 @@ function GoodDaysSection({
             조합이라는 뜻은 아니에요.
           </p>
         )}
-        <SafetyNotice />
       </div>
+    </section>
+  );
+}
+
+function SymptomDaysSection({
+  result: { withSymptoms, without, products },
+}: {
+  result: SymptomDays;
+}) {
+  return (
+    <section className="px-6 pt-9">
+      <h2 className="emph text-2xl leading-snug tracking-tight">
+        뭔가 났던 날
+        <br />
+        전날 더 자주 쓴 제품
+      </h2>
+      <p className="mt-2 text-[15px] leading-relaxed text-sub">
+        {withSymptoms < MIN_SYMPTOM_MORNINGS
+          ? `전날 기록이 있고 뾰루지, 붉음, 따가움, 당김 중 하나라도 남긴 아침이 ${MIN_SYMPTOM_MORNINGS}번 모이면 보여 드려요. 지금은 ${withSymptoms}번이에요.`
+          : without === 0
+            ? "비교할 수 있게 아무것도 나지 않은 아침도 남겨 주세요."
+            : products.length === 0
+              ? "다른 날보다 더 자주 쓴 제품은 없어요."
+              : "아침 피부에 뭔가 남긴 날과 아닌 날을 비교했어요."}
+      </p>
+      {products.length > 0 && (
+        <>
+          <ul className="mt-3">
+            {products.map((product) => (
+              <li key={product.id ?? product.name} className="border-b border-line py-3">
+                <p className="emph">{product.name}</p>
+                <p className="mt-0.5 text-[15px] leading-relaxed text-sub">
+                  뭔가 난 아침 {withSymptoms}번 중 {product.withSymptoms}번, 아닌 아침{" "}
+                  {without}번 중 {product.without}번
+                </p>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-4 text-[15px] leading-relaxed text-sub">
+            기록에서 나온 횟수만 센 거예요. 이 제품 때문이라는 뜻은 아니에요. 며칠 전에
+            바른 것이나 잠, 생리 주기처럼 다른 이유일 수도 있어요.
+          </p>
+        </>
+      )}
+      <SafetyNotice />
     </section>
   );
 }

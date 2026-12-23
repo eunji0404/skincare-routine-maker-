@@ -95,3 +95,60 @@ function groups(keys: string[]): string[][] {
     ]),
   );
 }
+
+/** 뭔가 난 아침이 이만큼은 모여야 제품을 보여 준다 */
+export const MIN_SYMPTOM_MORNINGS = 3;
+/** 다른 아침보다 이만큼은 더 자주 나와야 한다. 거의 매일 쓰는 제품을 거른다. */
+const MIN_LEAD = 0.3;
+const MAX_PRODUCTS = 3;
+
+export type SymptomDays = {
+  /** 전날 기록이 있는 아침 중 뭔가 난 아침의 수 */
+  withSymptoms: number;
+  /** 전날 기록이 있는 아침 중 아무것도 나지 않은 아침의 수 */
+  without: number;
+  /** 뭔가 난 아침의 전날에 더 자주 쓴 제품 */
+  products: { id: string | null; name: string; withSymptoms: number; without: number }[];
+};
+
+/**
+ * 피부에 뭔가 난 아침의 전날에, 다른 날보다 더 자주 쓴 제품을 찾는다.
+ *
+ * 여기서도 세기만 하고 원인은 따지지 않는다. 늘 쓰는 제품은 어느 아침의 전날에나
+ * 나오므로, 비교할 아침이 없으면 아무것도 보여 주지 않는다.
+ */
+export function symptomDaysOf(logs: DailyLog[], uses: Use[]): SymptomDays {
+  const products = new Map<string, SymptomDays["products"][number]>();
+  const count = { withSymptoms: 0, without: 0 };
+
+  for (const { date, morning, symptoms } of logs) {
+    if (!morning && symptoms.length === 0) continue;
+    const before = addDays(date, -1);
+    const used = new Map(
+      uses
+        .filter((use) => use.date === before)
+        .map((use) => [use.product_id ?? use.product_name, use]),
+    );
+    if (used.size === 0) continue;
+    const kind = symptoms.length > 0 ? "withSymptoms" : "without";
+    count[kind]++;
+    for (const [key, { product_id: id, product_name: name }] of used) {
+      const product = products.get(key) ?? { id, name, withSymptoms: 0, without: 0 };
+      product[kind]++;
+      products.set(key, product);
+    }
+  }
+  if (count.withSymptoms < MIN_SYMPTOM_MORNINGS || count.without === 0) {
+    return { ...count, products: [] };
+  }
+
+  const lead = (product: SymptomDays["products"][number]) =>
+    product.withSymptoms / count.withSymptoms - product.without / count.without;
+  return {
+    ...count,
+    products: [...products.values()]
+      .filter((product) => product.withSymptoms >= 2 && lead(product) >= MIN_LEAD)
+      .sort((a, b) => lead(b) - lead(a))
+      .slice(0, MAX_PRODUCTS),
+  };
+}

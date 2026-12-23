@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { primaryButton } from "@/components/button-style";
 import { ChoiceRow } from "@/components/choice-row";
 import type { ProductChoice } from "@/components/routine-editor";
+import { statesFrom, type Symptom } from "@/lib/daily-log";
 import {
   SKIN_STATES,
   toggleSkinState,
@@ -24,13 +25,16 @@ const HINTS: Record<SkinState, string> = {
 type Cleanser = { id: string; name: string; type: string | null };
 
 export function TodayForm({
+  symptoms,
   cleansers,
   products,
 }: {
+  /** 오늘 아침 피부에 난 것. 피부 상태를 미리 골라 두는 데 쓴다. */
+  symptoms: Symptom[];
   cleansers: Cleanser[];
   products: ProductChoice[];
 }) {
-  const [skinStates, setSkinStates] = useState<SkinState[]>([]);
+  const [skinStates, setSkinStates] = useState<SkinState[]>(() => statesFrom(symptoms));
   const [usedCleansers, setUsedCleansers] = useState<string[]>([]);
   const [waterOnly, setWaterOnly] = useState(false);
   const [result, setResult] = useState<Recommendation>();
@@ -59,6 +63,12 @@ export function TodayForm({
 
   return (
     <>
+      {symptoms.length > 0 && (
+        <p className="py-4 text-[15px] leading-relaxed text-sub">
+          아침에 남긴 기록({symptoms.join(", ")})을 보고 미리 골라 뒀어요. 지금과
+          다르면 바꿔 주세요.
+        </p>
+      )}
       <div role="group" aria-label="오늘 피부 상태" className="-mx-6">
         {SKIN_STATES.map((state) => (
           <ChoiceRow

@@ -1,5 +1,5 @@
 import type { ActiveSetting, Time, Use } from "./actives.ts";
-import type { DailyLog, Morning } from "./daily-log.ts";
+import type { DailyLog, Morning, Symptom } from "./daily-log.ts";
 import { addDays } from "./date.ts";
 import type { Look } from "./look.ts";
 import type { Product } from "./product.ts";
@@ -130,7 +130,12 @@ const PRODUCTS = {
 type Key = keyof typeof PRODUCTS;
 
 /** 며칠 전 저녁에 무엇을 발랐고, 다음 날 아침 피부가 어땠는지. 어제부터 거꾸로 적는다. */
-const NIGHTS: { states: SkinState[]; night: Key[]; next: Morning | null }[] = [
+const NIGHTS: {
+  states: SkinState[];
+  night: Key[];
+  next: Morning | null;
+  symptoms?: Symptom[];
+}[] = [
   // 오늘 아침 피부는 화면에서 직접 남겨 보게 비워 둔다
   { states: ["괜찮음"], night: ["폼", "아하", "젤크림"], next: null },
   { states: ["건조"], night: ["폼", "쫀쫀토너", "장벽크림"], next: "good" },
@@ -138,13 +143,18 @@ const NIGHTS: { states: SkinState[]; night: Key[]; next: Morning | null }[] = [
   { states: ["번들거림"], night: ["폼", "물토너", "레티놀"], next: "normal" },
   { states: ["번들거림"], night: ["폼", "물토너", "피디알엔", "젤크림"], next: "good" },
   { states: ["건조"], night: ["오일", "쫀쫀토너", "장벽크림"], next: "good" },
-  { states: ["괜찮음"], night: ["폼", "아하", "젤크림"], next: "normal" },
-  { states: ["트러블"], night: ["오일", "폼", "물토너", "피디알엔", "젤크림"], next: "bad" },
+  { states: ["트러블"], night: ["폼", "아하", "젤크림"], next: "normal" },
+  {
+    states: ["번들거림"],
+    night: ["오일", "폼", "물토너", "피디알엔", "젤크림"],
+    next: "bad",
+    symptoms: ["뾰루지"],
+  },
   { states: ["건조", "번들거림"], night: ["폼", "쫀쫀토너", "젤크림"], next: "normal" },
-  { states: ["건조"], night: ["폼", "물토너", "레티놀"], next: "bad" },
+  { states: ["건조"], night: ["폼", "물토너", "레티놀"], next: "bad", symptoms: ["당김", "붉음"] },
   { states: ["건조"], night: ["폼", "쫀쫀토너", "피디알엔", "장벽크림"], next: "good" },
   { states: ["예민"], night: ["오일", "쫀쫀토너", "장벽크림"], next: "normal" },
-  { states: ["괜찮음"], night: ["폼", "아하", "젤크림"], next: "bad" },
+  { states: ["괜찮음"], night: ["폼", "아하", "젤크림"], next: "bad", symptoms: ["따가움"] },
   { states: ["번들거림"], night: ["폼", "물토너", "젤크림"], next: "good" },
 ];
 
@@ -283,12 +293,12 @@ export function exampleData(today: string): ExampleData {
         actives,
       });
     });
-  const mornings = new Map<string, Morning | null>();
+  const mornings = new Map<string, Pick<DailyLog, "morning" | "symptoms">>();
   const states = new Map<string, SkinState[]>();
   // 오래된 날부터 적는다
   NIGHTS.map((entry, i) => ({ ...entry, date: addDays(today, -1 - i), ago: i + 1 }))
     .reverse()
-    .forEach(({ states: chosen, night, next, date, ago }) => {
+    .forEach(({ states: chosen, night, next, symptoms = [], date, ago }) => {
       record(date, "am", [
         "물토너",
         ...(ago % 2 === 0 ? (["비타민"] as const) : []),
@@ -297,7 +307,7 @@ export function exampleData(today: string): ExampleData {
       ]);
       record(date, "pm", night);
       states.set(date, chosen);
-      if (next) mornings.set(addDays(date, 1), next);
+      if (next) mornings.set(addDays(date, 1), { morning: next, symptoms });
     });
 
   return {
@@ -311,7 +321,7 @@ export function exampleData(today: string): ExampleData {
     daily_logs: [...new Set([...states.keys(), ...mornings.keys()])].map((date) => ({
       date,
       skin_states: states.get(date) ?? [],
-      morning: mornings.get(date) ?? null,
+      ...(mornings.get(date) ?? { morning: null, symptoms: [] }),
     })),
     ingredient_evidence: EVIDENCE.map((item) => ({ ...item, searched_at: "2026-12-23" })),
     agent_runs: [],

@@ -6,10 +6,11 @@ import { ExampleLink } from "@/components/example-link";
 import { MorningPicker } from "@/components/morning-picker";
 import { SafetyNotice } from "@/components/safety-notice";
 import { Shelf, Wall } from "@/components/wall";
-import type { ActiveStatus } from "@/lib/actives";
+import { TIMES, type ActiveStatus } from "@/lib/actives";
+import { activeStore } from "@/lib/actives-db";
 import { loadBoard, type BoardItem } from "@/lib/board";
 import { dailyLogStore } from "@/lib/daily-logs-db";
-import { formatToday, todayIso } from "@/lib/date";
+import { addDays, formatToday, todayIso } from "@/lib/date";
 import { defaultLook, lookOf } from "@/lib/product";
 
 const PER_SHELF = 3;
@@ -18,8 +19,21 @@ export default async function HomePage() {
   // 빌드한 날이 아니라 접속한 날의 날짜가 나오게 한다
   await connection();
   const today = todayIso();
-  const [board, logs] = await Promise.all([loadBoard(), dailyLogStore().then((store) => store.list())]);
-  const morning = logs.find(({ date }) => date === today)?.morning ?? null;
+  const yesterday = addDays(today, -1);
+  const [board, logs, uses] = await Promise.all([
+    loadBoard(),
+    dailyLogStore().then((store) => store.list()),
+    activeStore().then((store) => store.uses()),
+  ]);
+  const log = logs.find(({ date }) => date === today);
+  const usedYesterday = TIMES.map(({ key, label }) => ({
+    label,
+    names: uses
+      .filter(({ date, time }) => date === yesterday && time === key)
+      .map(({ product_name }) => product_name)
+      // 최근 것부터 오므로 바른 순서로 되돌린다
+      .reverse(),
+  })).filter(({ names }) => names.length > 0);
   const rows: BoardItem[][] = [];
   for (let i = 0; i < board.length; i += PER_SHELF) {
     rows.push(board.slice(i, i + PER_SHELF));
@@ -47,11 +61,31 @@ export default async function HomePage() {
         <Link href="/today" className={primaryButton}>
           오늘 피부 상태 고르기
         </Link>
-        <h2 className="emph mt-9 text-lg">오늘 아침 피부는 어땠어요?</h2>
-        <MorningPicker key={today} date={today} morning={morning} label="오늘 아침 피부" />
-        <p className="mt-2 text-[15px] leading-relaxed text-sub">
-          남겨 두면 <Link href="/logs" className="text-ink underline underline-offset-4">기록</Link>에서
-          피부가 좋았던 날 자주 쓴 조합을 볼 수 있어요.
+        <h2 className="emph mt-9 text-lg">어제 바른 제품, 오늘 아침 어때요?</h2>
+        {usedYesterday.length > 0 ? (
+          <dl className="mt-2 text-[15px] leading-relaxed">
+            {usedYesterday.map(({ label, names }) => (
+              <div key={label} className="flex gap-3">
+                <dt className="shrink-0 text-sub">어제 {label}</dt>
+                <dd>{names.join(", ")}</dd>
+              </div>
+            ))}
+          </dl>
+        ) : (
+          <p className="mt-2 text-[15px] leading-relaxed text-sub">
+            어제 바른 기록이 없어요.{" "}
+            <Link
+              href={`/logs?day=${yesterday}`}
+              className="text-ink underline underline-offset-4"
+            >
+              어제 바른 것 적기
+            </Link>
+          </p>
+        )}
+        <MorningPicker key={today} date={today} log={log} label="오늘 아침 피부" />
+        <p className="mt-3 text-[15px] leading-relaxed text-sub">
+          남겨 두면 오늘의 조합에서 피부 상태를 미리 골라 드리고, <Link href="/logs" className="text-ink underline underline-offset-4">기록</Link>에서
+          피부가 좋았던 날과 뭔가 났던 날에 자주 쓴 제품을 볼 수 있어요.
         </p>
         <SafetyNotice />
       </div>

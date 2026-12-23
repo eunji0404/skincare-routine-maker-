@@ -22,7 +22,7 @@ function supabaseStore(client: SupabaseClient): Store {
     async list() {
       const { data, error } = await client
         .from("daily_logs")
-        .select("date, skin_states, morning")
+        .select("*")
         .order("date", { ascending: false })
         .limit(1000);
       if (error?.code === NO_TABLE) {
@@ -31,7 +31,8 @@ function supabaseStore(client: SupabaseClient): Store {
         return [];
       }
       if (error) throw new Error(error.message);
-      return data as DailyLog[];
+      // symptoms 칸을 아직 만들지 않았어도 읽을 수 있게 한다
+      return data.map((log) => ({ symptoms: [], ...log })) as DailyLog[];
     },
     async update(date, change) {
       const { error } = await client.from("daily_logs").upsert({ date, ...change });
@@ -43,14 +44,17 @@ function supabaseStore(client: SupabaseClient): Store {
 function jsonStore(table: JsonTable<DailyLog>): Store {
   return {
     async list() {
-      return (await table.readAll()).sort((a, b) => b.date.localeCompare(a.date));
+      return (await table.readAll())
+        // 증상을 남기기 전에 저장한 기록에는 symptoms가 없다
+        .map((log) => ({ ...log, symptoms: log.symptoms ?? [] }))
+        .sort((a, b) => b.date.localeCompare(a.date));
     },
     async update(date, change) {
       const logs = await table.readAll();
       const old = logs.find((log) => log.date === date);
       await table.writeAll([
         ...logs.filter((log) => log.date !== date),
-        { date, skin_states: [], morning: null, ...old, ...change },
+        { date, skin_states: [], morning: null, symptoms: [], ...old, ...change },
       ]);
     },
   };

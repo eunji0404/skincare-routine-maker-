@@ -72,6 +72,10 @@ create table if not exists public.daily_logs (
   morning text check (morning in ('good', 'normal', 'bad'))
 );
 
+-- 아침 피드백 추가: 그날 아침 피부에 난 것 (뾰루지, 붉음, 따가움, 당김)
+alter table public.daily_logs
+  add column if not exists symptoms text[] not null default '{}';
+
 alter table public.daily_logs enable row level security;
 revoke all on public.daily_logs from anon, authenticated;
 grant select, insert, update, delete on public.daily_logs to service_role;

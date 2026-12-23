@@ -3,6 +3,8 @@ import { connection } from "next/server";
 import { SafetyNotice } from "@/components/safety-notice";
 import { Wall } from "@/components/wall";
 import { canUseAi } from "@/lib/access";
+import { dailyLogStore } from "@/lib/daily-logs-db";
+import { currentSlot } from "@/lib/date";
 import { productStore } from "@/lib/products-db";
 import { TodayForm } from "./today-form";
 
@@ -13,7 +15,12 @@ export const maxDuration = 60;
 
 export default async function TodayPage() {
   await connection();
-  const products = await (await productStore()).list();
+  const { date } = currentSlot();
+  const [products, logs] = await Promise.all([
+    productStore().then((store) => store.list()),
+    dailyLogStore().then((store) => store.list()),
+  ]);
+  const symptoms = logs.find((log) => log.date === date)?.symptoms ?? [];
   const cleansers = products
     .filter((p) => p.category === "클렌징")
     .map(({ id, name, cleanser_type }) => ({ id, name, type: cleanser_type }));
@@ -26,6 +33,7 @@ export default async function TodayPage() {
       </Wall>
       <div className="px-6">
         <TodayForm
+          symptoms={symptoms}
           cleansers={cleansers}
           products={products.map(({ id, name, category }) => ({ id, name, category }))}
         />

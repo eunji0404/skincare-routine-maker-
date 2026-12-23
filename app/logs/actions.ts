@@ -2,7 +2,7 @@
 
 import { TIMES } from "@/lib/actives";
 import { activeStore } from "@/lib/actives-db";
-import { MORNINGS } from "@/lib/daily-log";
+import { MORNINGS, SYMPTOMS } from "@/lib/daily-log";
 import { dailyLogStore } from "@/lib/daily-logs-db";
 import { isIsoDate, todayIso } from "@/lib/date";
 import { productStore } from "@/lib/products-db";
@@ -51,13 +51,17 @@ export async function recordRoutine(input: {
   });
 }
 
-/** 그날 아침 피부를 기록한다. null이면 지운다. */
+/** 그날 아침 피부와 난 것을 기록한다. morning이 null이고 symptoms가 비면 지운 것이다. */
 export async function recordMorning(input: {
   date: string;
   morning: string | null;
+  symptoms: string[];
 }): Promise<SaveResult> {
   const problem = checkDate(input.date);
   if (problem) return { error: problem };
   const morning = MORNINGS.find(({ key }) => key === input.morning)?.key ?? null;
-  return save(async () => (await dailyLogStore()).update(input.date, { morning }));
+  const symptoms = SYMPTOMS.map(({ name }) => name).filter((name) =>
+    input.symptoms.includes(name),
+  );
+  return save(async () => (await dailyLogStore()).update(input.date, { morning, symptoms }));
 }
