@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { SafetyNotice } from "@/components/safety-notice";
 import { ShelfBoard, Wall } from "@/components/wall";
-import { SkinStatePicker } from "./skin-state-picker";
+import { TodayForm } from "./today-form";
 
 export const metadata: Metadata = { title: "오늘의 조합" };
 
@@ -14,7 +14,7 @@ export default function TodayPage() {
       </Wall>
       <ShelfBoard />
       <div className="px-6">
-        <SkinStatePicker />
+        <TodayForm />
         <SafetyNotice />
       </div>
     </>

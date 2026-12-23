@@ -6,6 +6,7 @@ import { ShelfBoard, Wall } from "@/components/wall";
 export const metadata: Metadata = { title: "내 화장대" };
 
 const SHELVES: { category: string; shape: BottleShape }[] = [
+  { category: "클렌징", shape: "pump" },
   { category: "토너", shape: "toner" },
   { category: "세럼", shape: "dropper" },
   { category: "크림", shape: "jar" },

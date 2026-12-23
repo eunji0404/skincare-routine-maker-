@@ -1,6 +1,6 @@
 import { useId } from "react";
 
-export type BottleShape = "tube" | "toner" | "dropper" | "jar";
+export type BottleShape = "tube" | "toner" | "dropper" | "jar" | "pump";
 
 /**
  * 선반에 놓는 화장품 그림. 바닥이 그림의 맨 아래에 맞춰져 있어서
@@ -77,6 +77,19 @@ export function Bottle({
         </>
       )}
 
+      {shape === "pump" && (
+        <>
+          <path d="M14 0h38a6 6 0 0 1 6 6v8H46v24h-8V14H14a7 7 0 0 1 0-14z" fill={fill("cap")} />
+          <rect x="24" y="36" width="36" height="24" rx="4" fill={fill("cap")} />
+          <path
+            d="M14 60h56a14 14 0 0 1 14 14v144a12 12 0 0 1-12 12H12a12 12 0 0 1-12-12V74a14 14 0 0 1 14-14z"
+            fill={fill("mist")}
+          />
+          <rect x="8" y="78" width="5" height="136" rx="2.5" fill="#fff" opacity=".6" />
+          <Label x={29} y={130} color="#55708a" />
+        </>
+      )}
+
       {shape === "jar" && (
         <>
           <rect x="2" width="92" height="30" rx="5" fill={fill("cap")} />
@@ -93,12 +106,14 @@ const SIZE: Record<BottleShape, { width: number; height: number }> = {
   toner: { width: 84, height: 240 },
   dropper: { width: 84, height: 206 },
   jar: { width: 96, height: 86 },
+  pump: { width: 84, height: 230 },
 };
 
 const GRADIENTS = {
   cap: ["#bfa9b2", "#ffffff", "#dccdd3", "#b49da7"],
   pearl: ["#e6dde7", "#fefefe", "#ece4ec", "#d3c6d4"],
   rose: ["#e3a9b9", "#fbdde4", "#efbccb", "#d997aa"],
+  mist: ["#a9bfd2", "#e3edf5", "#c3d4e2", "#97afc4"],
   amber: ["#e7a24d", "#f6cd8c", "#e9a953", "#cf8737"],
 };
 

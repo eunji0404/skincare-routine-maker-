@@ -1,0 +1,36 @@
+/** 눌러서 켜고 끄는 한 줄짜리 선택지 */
+export function ChoiceRow({
+  label,
+  hint,
+  on,
+  onToggle,
+}: {
+  label: string;
+  hint: string;
+  on: boolean;
+  onToggle: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      aria-pressed={on}
+      onClick={onToggle}
+      className={`flex h-17 w-full items-center border-b border-shelf px-6 text-left -outline-offset-2 ${
+        on ? "bg-wall" : ""
+      }`}
+    >
+      <span className={`w-28 text-xl ${on ? "emph" : ""}`}>{label}</span>
+      <span className="flex-1 text-sm text-sub">{hint}</span>
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 24 24"
+        className={`size-6 ${on ? "" : "invisible"}`}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+      >
+        <path d="M4 12.5l5.5 5.5L20 7" />
+      </svg>
+    </button>
+  );
+}
