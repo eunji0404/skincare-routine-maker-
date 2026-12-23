@@ -97,8 +97,6 @@ const localStore: Store = {
     const product: Product = {
       ...input,
       id,
-      actives: [],
-      estimated: false,
       image_urls: [],
       created_at: new Date().toISOString(),
     };

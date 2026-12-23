@@ -1,16 +1,18 @@
 import Link from "next/link";
 import { connection } from "next/server";
-import { Bottle, type BottleShape } from "@/components/bottle";
+import { Bottle } from "@/components/bottle";
 import { primaryButton } from "@/components/button-style";
 import { SafetyNotice } from "@/components/safety-notice";
 import { ShelfBoard, Wall } from "@/components/wall";
 import { formatToday } from "@/lib/date";
+import type { Look } from "@/lib/look";
+import { defaultLook } from "@/lib/product";
 
 // 5단계에서 실제 기록(마지막 사용일, 7일 횟수, 쉬는 날)으로 바꾼다
-const ACTIVES: { name: string; shape: BottleShape }[] = [
-  { name: "레티노이드", shape: "tube" },
-  { name: "AHA", shape: "toner" },
-  { name: "비타민C", shape: "dropper" },
+const ACTIVES: { name: string; look: Look }[] = [
+  { name: "레티노이드", look: defaultLook("기타") },
+  { name: "AHA", look: defaultLook("토너") },
+  { name: "비타민C", look: defaultLook("세럼") },
 ];
 
 export default async function HomePage() {
@@ -27,8 +29,8 @@ export default async function HomePage() {
           무엇을 바를까요?
         </h1>
         <div className="-mx-2 mt-14 grid grid-cols-3 items-end justify-items-center">
-          {ACTIVES.map(({ name, shape }) => (
-            <Bottle key={name} shape={shape} />
+          {ACTIVES.map(({ name, look }) => (
+            <Bottle key={name} look={look} />
           ))}
         </div>
       </Wall>

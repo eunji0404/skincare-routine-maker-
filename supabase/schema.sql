@@ -23,6 +23,14 @@ create table if not exists public.products (
   created_at timestamptz not null default now()
 );
 
+-- 3~4단계에서 추가: AI가 정보를 찾은 웹 페이지 주소, 광고 성분
+alter table public.products
+  add column if not exists source_urls text[] not null default '{}',
+  -- 광고에서 앞세우는 성분과 공개된 함량
+  add column if not exists concepts jsonb not null default '[]',
+  -- 선반에 그릴 용기 모습
+  add column if not exists look jsonb;
+
 -- 브라우저에서는 이 표를 직접 읽거나 쓸 수 없고, 앱 서버(secret key)만 쓸 수 있다.
 alter table public.products enable row level security;
 revoke all on public.products from anon, authenticated;

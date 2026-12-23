@@ -3,9 +3,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Bottle } from "@/components/bottle";
 import { secondaryButton } from "@/components/button-style";
+import { SourceLinks } from "@/components/source-links";
 import { ShelfBoard, Wall } from "@/components/wall";
-import { bottleFor, TEXTURES } from "@/lib/product";
+import { lookOf, TEXTURES } from "@/lib/product";
 import { productStore } from "@/lib/products-db";
+import { understand } from "@/lib/understand";
+import { UnderstandingView } from "../understanding-view";
 import { DeleteButton } from "./delete-button";
 
 export const metadata: Metadata = { title: "제품 상세" };
@@ -14,8 +17,15 @@ export default async function ProductPage({
   params,
 }: PageProps<"/vanity/[id]">) {
   const { id } = await params;
-  const product = await productStore().get(id);
+  const store = productStore();
+  const product = await store.get(id);
   if (!product) notFound();
+
+  const understanding = understand(product);
+  const sameRoleCount = (await store.list()).filter(
+    (other) =>
+      other.id !== id && understand(other).role === understanding.role,
+  ).length;
 
   const kind = product.cleanser_type
     ? `${product.category} · ${product.cleanser_type}`
@@ -31,7 +41,7 @@ export default async function ProductPage({
           내 화장대로
         </Link>
         <div className="mt-6 flex justify-center">
-          <Bottle {...bottleFor(product)} />
+          <Bottle look={lookOf(product)} />
         </div>
       </Wall>
       <ShelfBoard />
@@ -41,6 +51,15 @@ export default async function ProductPage({
           {[product.brand, kind].filter(Boolean).join(" · ")}
         </p>
         <h1 className="emph mt-1 text-2xl leading-snug">{product.name}</h1>
+
+        {(understanding.role || understanding.verdicts.length > 0) && (
+          <div className="-mx-6 mt-6 bg-wall px-6 py-6">
+            <UnderstandingView
+              understanding={understanding}
+              sameRoleCount={sameRoleCount}
+            />
+          </div>
+        )}
 
         {product.category !== "클렌징" && (
           <section className="mt-9">
@@ -93,6 +112,13 @@ export default async function ProductPage({
               : "정보 없음"}
           </p>
         </section>
+
+        {product.source_urls.length > 0 && (
+          <section className="mt-9">
+            <h2 className="emph text-lg">출처</h2>
+            <SourceLinks urls={product.source_urls} />
+          </section>
+        )}
 
         <Link
           href={`/vanity/${product.id}/edit`}

@@ -4,7 +4,15 @@ import { connection } from "next/server";
 import { Bottle } from "@/components/bottle";
 import { primaryButton } from "@/components/button-style";
 import { ShelfBoard, Wall } from "@/components/wall";
-import { bottleFor, CATEGORIES, type Category, type Product } from "@/lib/product";
+import type { Look } from "@/lib/look";
+import {
+  CATEGORIES,
+  defaultLook,
+  lookOf,
+  traitOf,
+  type Category,
+  type Product,
+} from "@/lib/product";
 import { productStore, usesLocalFile } from "@/lib/products-db";
 
 export const metadata: Metadata = { title: "내 화장대" };
@@ -97,10 +105,13 @@ function Shelf({ category, items }: { category: Category; items: Product[] }) {
               <li key={product.id} className="min-w-0">
                 <Link href={`/vanity/${product.id}`} className="block px-1 pb-3">
                   <span className="flex h-28 items-end justify-center">
-                    <ProductBottle product={product} />
+                    <ShelfBottle look={lookOf(product)} />
                   </span>
                   <span className="mt-4 line-clamp-2 text-center text-[13px] leading-snug">
                     {product.name}
+                  </span>
+                  <span className="mt-0.5 block text-center text-xs text-sub">
+                    {traitOf(product)}
                   </span>
                 </Link>
               </li>
@@ -112,19 +123,7 @@ function Shelf({ category, items }: { category: Category; items: Product[] }) {
   );
 }
 
-function ProductBottle({ product }: { product: Product }) {
-  const { shape, tint } = bottleFor(product);
-  return (
-    <Bottle
-      shape={shape}
-      tint={tint}
-      className={shape === "jar" ? "h-13 w-auto" : "h-24 w-auto"}
-    />
-  );
-}
-
 function EmptyShelf({ category }: { category: Category }) {
-  const { shape, tint } = bottleFor({ id: "", category, cleanser_type: null });
   return (
     <section>
       <div className="flex h-29 items-end justify-between px-6">
@@ -133,14 +132,20 @@ function EmptyShelf({ category }: { category: Category }) {
           <p className="text-sm text-sub">비어 있어요</p>
         </div>
         <div className="flex w-24 justify-center opacity-35">
-          <Bottle
-            shape={shape}
-            tint={tint}
-            className={shape === "jar" ? "h-12 w-auto" : "h-23 w-auto"}
-          />
+          <ShelfBottle look={defaultLook(category)} />
         </div>
       </div>
       <ShelfBoard />
     </section>
+  );
+}
+
+/** 선반 한 칸 높이에 맞춘 크기. 단지는 실제처럼 낮게 그린다. */
+function ShelfBottle({ look }: { look: Look }) {
+  return (
+    <Bottle
+      look={look}
+      className={look.shape === "jar" ? "h-13 w-auto" : "h-24 w-auto"}
+    />
   );
 }

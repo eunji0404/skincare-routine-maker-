@@ -6,25 +6,31 @@ import { primaryButton } from "@/components/button-style";
 import {
   CATEGORIES,
   CLEANSER_TYPES,
+  defaultLook,
   TEXTURES,
   type Category,
-  type Product,
+  type ProductInput,
 } from "@/lib/product";
 import { saveProduct } from "./actions";
+import { LookEditor } from "./look-editor";
 
 const INPUT =
   "mt-2 w-full border-b border-shelf bg-transparent py-2 text-lg placeholder:text-sub/70 focus:border-ink focus:outline-none";
 
 export function ProductForm({
-  product,
-  initialCategory,
+  id,
+  initial: product = {},
 }: {
-  product?: Product;
-  initialCategory?: Category;
+  /** 고치는 제품의 id. 새 제품이면 비워 둔다. */
+  id?: string;
+  /** 미리 채워 둘 값 */
+  initial?: Partial<ProductInput>;
 }) {
   const [category, setCategory] = useState<Category | undefined>(
-    product?.category ?? initialCategory,
+    product.category,
   );
+  const [look, setLook] = useState(product.look ?? null);
+  const [estimated, setEstimated] = useState(product.estimated ?? false);
   const [error, setError] = useState<string>();
   const [pending, startTransition] = useTransition();
 
@@ -34,13 +40,24 @@ export function ProductForm({
     const form = new FormData(event.currentTarget);
     setError(undefined);
     startTransition(async () => {
-      const result = await saveProduct(product?.id ?? null, form);
+      const result = await saveProduct(id ?? null, form);
       if (result?.error) setError(result.error);
     });
   }
 
   return (
     <form onSubmit={handleSubmit} className="space-y-9 px-6 pt-8">
+      <input type="hidden" name="estimated" value={String(estimated)} />
+      {product.source_urls?.map((url) => (
+        <input key={url} type="hidden" name="source_url" value={url} />
+      ))}
+
+      <input
+        type="hidden"
+        name="concepts"
+        value={JSON.stringify(product.concepts ?? [])}
+      />
+
       <fieldset>
         <legend className="emph">종류</legend>
         <Choices
@@ -57,7 +74,7 @@ export function ProductForm({
           <Choices
             name="cleanser_type"
             options={CLEANSER_TYPES}
-            defaultValue={product?.cleanser_type ?? undefined}
+            defaultValue={product.cleanser_type ?? undefined}
           />
         </fieldset>
       )}
@@ -68,7 +85,7 @@ export function ProductForm({
           name="name"
           required
           maxLength={100}
-          defaultValue={product?.name}
+          defaultValue={product.name}
           autoComplete="off"
           className={INPUT}
         />
@@ -79,7 +96,7 @@ export function ProductForm({
         <input
           name="brand"
           maxLength={100}
-          defaultValue={product?.brand}
+          defaultValue={product.brand}
           autoComplete="off"
           className={INPUT}
         />
@@ -88,10 +105,17 @@ export function ProductForm({
       {category !== "클렌징" && (
         <div>
           <p>
-            <span className="emph">발림감</span> <Optional />
+            <span className="emph">발림감</span>{" "}
+            {estimated ? (
+              <span className="text-sm text-rest">추정</span>
+            ) : (
+              <Optional />
+            )}
           </p>
           <p className="mt-1 text-sm text-sub">
-            모르면 비워 두세요. 한 번 더 누르면 지워져요.
+            {estimated
+              ? "AI가 짐작한 점수예요. 써 본 느낌과 다르면 고쳐 주세요."
+              : "모르면 비워 두세요. 한 번 더 누르면 지워져요."}
           </p>
           <div className="mt-5 space-y-6">
             {TEXTURES.map(({ key, label, low, high }) => (
@@ -101,19 +125,26 @@ export function ProductForm({
                 label={label}
                 low={low}
                 high={high}
-                initial={product?.[key] ?? null}
+                initial={product[key] ?? null}
+                onEdit={() => setEstimated(false)}
               />
             ))}
           </div>
         </div>
       )}
 
+      <LookEditor
+        look={look}
+        fallback={defaultLook(category ?? "기타")}
+        onChange={setLook}
+      />
+
       <label className="block">
         <span className="emph">성분</span> <Optional />
         <textarea
           name="ingredients"
           rows={4}
-          defaultValue={product?.ingredients.join(", ")}
+          defaultValue={product.ingredients?.join(", ")}
           placeholder="정제수, 글리세린, 나이아신아마이드"
           className={INPUT}
         />
@@ -132,7 +163,7 @@ export function ProductForm({
           {pending ? "저장하는 중" : "저장하기"}
         </button>
         <Link
-          href={product ? `/vanity/${product.id}` : "/vanity"}
+          href={id ? `/vanity/${id}` : "/vanity"}
           className="mt-2 flex h-12 items-center justify-center text-sub"
         >
           취소
@@ -186,12 +217,14 @@ function ScoreInput({
   low,
   high,
   initial,
+  onEdit,
 }: {
   name: string;
   label: string;
   low: string;
   high: string;
   initial: number | null;
+  onEdit: () => void;
 }) {
   const [value, setValue] = useState(initial);
 
@@ -206,7 +239,10 @@ function ScoreInput({
             type="button"
             aria-pressed={value === n}
             aria-label={`${label} ${n}점`}
-            onClick={() => setValue(value === n ? null : n)}
+            onClick={() => {
+              setValue(value === n ? null : n);
+              onEdit();
+            }}
             className={`h-11 rounded-lg ${
               value !== null && n <= value ? "bg-ink text-white" : "bg-wall"
             }`}

@@ -1,25 +1,17 @@
 import { useId } from "react";
-
-export type BottleTint = "rose" | "amber" | "mist" | "pearl";
-
-export type BottleShape = "tube" | "toner" | "dropper" | "jar" | "pump";
+import type { Build, Look, Shape } from "@/lib/look";
 
 /**
- * 선반에 놓는 화장품 그림. 바닥이 그림의 맨 아래에 맞춰져 있어서
- * 아래쪽 정렬(items-end)만 하면 선반 위에 서 있는 것처럼 보인다.
+ * 선반에 놓는 화장품 용기 그림. 모양과 색은 Look을 따른다.
+ * 바닥이 그림의 맨 아래에 맞춰져 있어서 아래쪽 정렬(items-end)만 하면
+ * 선반 위에 서 있는 것처럼 보인다.
  */
-export function Bottle({
-  shape,
-  tint = DEFAULT_TINT[shape],
-  className,
-}: {
-  shape: BottleShape;
-  tint?: BottleTint;
-  className?: string;
-}) {
+export function Bottle({ look, className }: { look: Look; className?: string }) {
   const id = useId();
-  const fill = (name: string) => `url(#${id}${name})`;
-  const { width, height } = SIZE[shape];
+  const { height, body, cap, label } = GEOMETRY[look.shape];
+  const width = BASE_WIDTH[look.shape] * BUILD_SCALE[look.build];
+  // 모든 좌표는 너비 100 기준으로 적고, 가로만 늘이거나 줄인다
+  const stretch = `scale(${width / 100} 1)`;
 
   return (
     <svg
@@ -30,110 +22,172 @@ export function Bottle({
       className={className}
     >
       <defs>
-        {(["cap", tint] as const).map((name) => (
-          <linearGradient key={name} id={id + name} x2="1">
-            {GRADIENTS[name].map((color, i) => (
-              <stop key={color} offset={[0, 0.28, 0.75, 1][i]} stopColor={color} />
-            ))}
-          </linearGradient>
-        ))}
+        {/* 어떤 색 위에도 얹을 수 있는 빛과 그늘 */}
+        <linearGradient id={`${id}shade`} x2="1">
+          <stop offset="0" stopColor="#3a1c28" stopOpacity=".2" />
+          <stop offset=".12" stopColor="#3a1c28" stopOpacity=".04" />
+          <stop offset=".28" stopColor="#fff" stopOpacity=".55" />
+          <stop offset=".48" stopColor="#fff" stopOpacity=".08" />
+          <stop offset=".78" stopColor="#3a1c28" stopOpacity=".05" />
+          <stop offset="1" stopColor="#3a1c28" stopOpacity=".28" />
+        </linearGradient>
+        <clipPath id={`${id}body`}>
+          <path d={body} transform={stretch} />
+        </clipPath>
+        <clipPath id={`${id}label`}>
+          <rect x={width * 0.1} y={label.y} width={width * 0.8} height={label.h} />
+        </clipPath>
       </defs>
 
-      {shape === "tube" && (
+      <g transform={stretch}>
+        {look.shape === "dropper" && (
+          <path d="M39 22C39 6 44 0 50 0s11 6 11 22z" fill={look.cap} />
+        )}
+        {[look.cap, `url(#${id}shade)`].map((fill) => (
+          <path key={fill} d={cap} fill={fill} />
+        ))}
+      </g>
+
+      {look.clear ? (
         <>
-          <path d="M2 10h70l-7 168H9z" fill={fill(tint)} />
-          <path d="M0 0h74v12H0z" fill={fill(tint)} />
-          <path d="M2 4h70M2 8h70" stroke="#cdbfce" strokeWidth=".8" />
-          <rect x="10" y="178" width="54" height="48" rx="4" fill={fill("cap")} />
-          <Label x={24} y={66} color="#8a6270" />
+          <path d={body} transform={stretch} fill="#fff" opacity=".7" />
+          <g clipPath={`url(#${id}body)`}>
+            <rect
+              x={4}
+              y={label.y - 34}
+              width={width - 8}
+              height={height - label.y + 30}
+              rx="8"
+              fill={look.body}
+            />
+          </g>
         </>
+      ) : (
+        <path d={body} transform={stretch} fill={look.body} />
       )}
 
-      {shape === "toner" && (
-        <>
-          <rect x="21" width="42" height="44" rx="5" fill={fill("cap")} />
-          <path
-            d="M24 44h36v10c18 4 24 14 24 30v144a12 12 0 0 1-12 12H12a12 12 0 0 1-12-12V84c0-16 6-26 24-30z"
-            fill="#fff"
-            opacity=".65"
-          />
-          <path
-            d="M4 106h76v120a10 10 0 0 1-10 10H14a10 10 0 0 1-10-10z"
-            fill={fill(tint)}
-          />
-          <rect x="12" y="74" width="5" height="148" rx="2.5" fill="#fff" opacity=".75" />
-          <Label x={28} y={146} color="#8a6270" />
-        </>
+      {look.label && (
+        <rect
+          x={width * 0.14}
+          y={label.y}
+          width={width * 0.72}
+          height={label.h}
+          fill={look.label}
+        />
       )}
+      <LabelText look={look} width={width} y={label.y} h={label.h} clip={`url(#${id}label)`} />
 
-      {shape === "dropper" && (
-        <>
-          <path d="M33 20C33 6 37 0 42 0s9 6 9 20z" fill="#6b4352" />
-          <rect x="26" y="20" width="32" height="30" rx="3" fill={fill("cap")} />
-          <path
-            d="M28 50h28v8c20 3 28 12 28 26v110a12 12 0 0 1-12 12H12a12 12 0 0 1-12-12V84c0-14 8-23 28-26z"
-            fill={fill(tint)}
-          />
-          <rect x="40" y="58" width="4" height="62" fill="#fff" opacity=".4" />
-          <rect x="8" y="84" width="5" height="100" rx="2.5" fill="#fff" opacity=".55" />
-          <rect x="22" y="120" width="40" height="52" fill="#fff6ea" />
-          <Label x={29} y={132} color="#8a6270" />
-        </>
-      )}
-
-      {shape === "pump" && (
-        <>
-          <path d="M14 0h38a6 6 0 0 1 6 6v8H46v24h-8V14H14a7 7 0 0 1 0-14z" fill={fill("cap")} />
-          <rect x="24" y="36" width="36" height="24" rx="4" fill={fill("cap")} />
-          <path
-            d="M14 60h56a14 14 0 0 1 14 14v144a12 12 0 0 1-12 12H12a12 12 0 0 1-12-12V74a14 14 0 0 1 14-14z"
-            fill={fill(tint)}
-          />
-          <rect x="8" y="78" width="5" height="136" rx="2.5" fill="#fff" opacity=".6" />
-          <Label x={29} y={130} color="#8a6270" />
-        </>
-      )}
-
-      {shape === "jar" && (
-        <>
-          <rect x="2" width="92" height="30" rx="5" fill={fill("cap")} />
-          <path d="M0 32h96v36a18 18 0 0 1-18 18H18A18 18 0 0 1 0 68z" fill={fill(tint)} />
-          <Label x={35} y={52} color="#8a6270" />
-        </>
-      )}
+      <path d={body} transform={stretch} fill={`url(#${id}shade)`} />
+      {/* 흰 용기도 벽과 구분되게 얇은 테두리를 둔다 */}
+      <path
+        d={body}
+        transform={stretch}
+        fill="none"
+        stroke="#4a2b38"
+        strokeOpacity=".14"
+        vectorEffect="non-scaling-stroke"
+      />
     </svg>
   );
 }
 
-const SIZE: Record<BottleShape, { width: number; height: number }> = {
-  tube: { width: 74, height: 226 },
-  toner: { width: 84, height: 240 },
-  dropper: { width: 84, height: 206 },
-  jar: { width: 96, height: 86 },
-  pump: { width: 84, height: 230 },
-};
+/** 글자가 길면 두 줄로 나누고, 라벨 너비에 맞춰 줄인다. 글자가 없으면 줄무늬로 대신한다. */
+function LabelText({
+  look,
+  width,
+  y,
+  h,
+  clip,
+}: {
+  look: Look;
+  width: number;
+  y: number;
+  h: number;
+  clip: string;
+}) {
+  if (!look.text) {
+    return (
+      <g fill={look.ink}>
+        <rect x={width / 2 - 14} y={y + h / 2 - 6} width="28" height="2.5" />
+        <rect x={width / 2 - 14} y={y + h / 2 + 3} width="18" height="2.5" opacity=".5" />
+      </g>
+    );
+  }
+  const words = look.text.split(/\s+/);
+  const lines =
+    words.length > 1 ? [words[0], words.slice(1).join(" ")] : [look.text];
+  // 한글은 글자 하나가 글자 크기만큼, 영문은 그 0.62배쯤 차지한다
+  const units = Math.max(
+    ...lines.map((line) =>
+      [...line].reduce((sum, c) => sum + (/[ -~]/.test(c) ? 0.62 : 1), 0),
+    ),
+  );
+  const size = Math.min(20, (width * 0.66) / units, h / lines.length / 1.2);
 
-const DEFAULT_TINT: Record<BottleShape, BottleTint> = {
-  tube: "pearl",
-  toner: "rose",
-  dropper: "amber",
-  jar: "pearl",
-  pump: "mist",
-};
-
-const GRADIENTS = {
-  cap: ["#bfa9b2", "#ffffff", "#dccdd3", "#b49da7"],
-  pearl: ["#e6dde7", "#fefefe", "#ece4ec", "#d3c6d4"],
-  rose: ["#e3a9b9", "#fbdde4", "#efbccb", "#d997aa"],
-  mist: ["#a9bfd2", "#e3edf5", "#c3d4e2", "#97afc4"],
-  amber: ["#e7a24d", "#f6cd8c", "#e9a953", "#cf8737"],
-};
-
-function Label({ x, y, color }: { x: number; y: number; color: string }) {
   return (
-    <>
-      <rect x={x} y={y} width="26" height="2" fill={color} />
-      <rect x={x} y={y + 8} width="18" height="2" fill={color} opacity=".55" />
-    </>
+    <text
+      clipPath={clip}
+      textAnchor="middle"
+      fill={look.ink}
+      stroke={look.ink}
+      strokeWidth=".4"
+      fontSize={size}
+    >
+      {lines.map((line, i) => (
+        <tspan
+          key={i}
+          x={width / 2}
+          y={y + h / 2 + size * 0.35 + (i - (lines.length - 1) / 2) * size * 1.2}
+        >
+          {line}
+        </tspan>
+      ))}
+    </text>
   );
 }
+
+const BUILD_SCALE: Record<Build, number> = { slim: 0.78, normal: 1, wide: 1.2 };
+
+const BASE_WIDTH: Record<Shape, number> = {
+  bottle: 84,
+  pump: 84,
+  dropper: 84,
+  tube: 76,
+  jar: 100,
+};
+
+const GEOMETRY: Record<
+  Shape,
+  { height: number; body: string; cap: string; label: { y: number; h: number } }
+> = {
+  bottle: {
+    height: 240,
+    cap: "M28 0h44a5 5 0 0 1 5 5v41H23V5a5 5 0 0 1 5-5z",
+    body: "M30 46h40v8c20 4 30 14 30 30v142a14 14 0 0 1-14 14H14a14 14 0 0 1-14-14V84c0-16 10-26 30-30z",
+    label: { y: 118, h: 84 },
+  },
+  pump: {
+    height: 232,
+    cap: "M16 0h46a8 8 0 0 1 8 8v7H56v22h16v25H28V37h16V15H16A7.5 7.5 0 0 1 16 0z",
+    body: "M16 62h68a16 16 0 0 1 16 16v140a14 14 0 0 1-14 14H14a14 14 0 0 1-14-14V78a16 16 0 0 1 16-16z",
+    label: { y: 104, h: 90 },
+  },
+  dropper: {
+    height: 206,
+    cap: "M31 22h38v30H31z",
+    body: "M33 52h34v7c23 3 33 12 33 26v107a14 14 0 0 1-14 14H14a14 14 0 0 1-14-14V85c0-14 10-23 33-26z",
+    label: { y: 112, h: 66 },
+  },
+  tube: {
+    height: 226,
+    cap: "M14 178h72v44a4 4 0 0 1-4 4H18a4 4 0 0 1-4-4z",
+    body: "M0 0h100v12h-3l-10 166H13L3 12H0z",
+    label: { y: 44, h: 96 },
+  },
+  jar: {
+    height: 88,
+    cap: "M5 0h90a4 4 0 0 1 4 4v27H1V4a4 4 0 0 1 4-4z",
+    body: "M0 33h100v37a18 18 0 0 1-18 18H18A18 18 0 0 1 0 70z",
+    label: { y: 42, h: 34 },
+  },
+};

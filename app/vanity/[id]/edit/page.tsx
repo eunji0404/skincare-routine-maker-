@@ -19,7 +19,7 @@ export default async function EditProductPage({
         <h1 className="emph pb-6 text-[29px] tracking-tight">제품 수정</h1>
       </Wall>
       <ShelfBoard />
-      <ProductForm product={product} />
+      <ProductForm id={product.id} initial={product} />
     </>
   );
 }
