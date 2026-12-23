@@ -1,0 +1,224 @@
+"use client";
+
+import Link from "next/link";
+import { useState, useTransition } from "react";
+import { primaryButton } from "@/components/button-style";
+import {
+  CATEGORIES,
+  CLEANSER_TYPES,
+  TEXTURES,
+  type Category,
+  type Product,
+} from "@/lib/product";
+import { saveProduct } from "./actions";
+
+const INPUT =
+  "mt-2 w-full border-b border-shelf bg-transparent py-2 text-lg placeholder:text-sub/70 focus:border-ink focus:outline-none";
+
+export function ProductForm({
+  product,
+  initialCategory,
+}: {
+  product?: Product;
+  initialCategory?: Category;
+}) {
+  const [category, setCategory] = useState<Category | undefined>(
+    product?.category ?? initialCategory,
+  );
+  const [error, setError] = useState<string>();
+  const [pending, startTransition] = useTransition();
+
+  // form의 action 대신 onSubmit을 써서, 저장에 실패해도 적은 내용이 지워지지 않게 한다
+  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    setError(undefined);
+    startTransition(async () => {
+      const result = await saveProduct(product?.id ?? null, form);
+      if (result?.error) setError(result.error);
+    });
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-9 px-6 pt-8">
+      <fieldset>
+        <legend className="emph">종류</legend>
+        <Choices
+          name="category"
+          options={CATEGORIES}
+          defaultValue={category}
+          onChange={(value) => setCategory(value as Category)}
+        />
+      </fieldset>
+
+      {category === "클렌징" && (
+        <fieldset>
+          <legend className="emph">클렌징 종류</legend>
+          <Choices
+            name="cleanser_type"
+            options={CLEANSER_TYPES}
+            defaultValue={product?.cleanser_type ?? undefined}
+          />
+        </fieldset>
+      )}
+
+      <label className="block">
+        <span className="emph">제품 이름</span>
+        <input
+          name="name"
+          required
+          maxLength={100}
+          defaultValue={product?.name}
+          autoComplete="off"
+          className={INPUT}
+        />
+      </label>
+
+      <label className="block">
+        <span className="emph">브랜드</span> <Optional />
+        <input
+          name="brand"
+          maxLength={100}
+          defaultValue={product?.brand}
+          autoComplete="off"
+          className={INPUT}
+        />
+      </label>
+
+      {category !== "클렌징" && (
+        <div>
+          <p>
+            <span className="emph">발림감</span> <Optional />
+          </p>
+          <p className="mt-1 text-sm text-sub">
+            모르면 비워 두세요. 한 번 더 누르면 지워져요.
+          </p>
+          <div className="mt-5 space-y-6">
+            {TEXTURES.map(({ key, label, low, high }) => (
+              <ScoreInput
+                key={key}
+                name={key}
+                label={label}
+                low={low}
+                high={high}
+                initial={product?.[key] ?? null}
+              />
+            ))}
+          </div>
+        </div>
+      )}
+
+      <label className="block">
+        <span className="emph">성분</span> <Optional />
+        <textarea
+          name="ingredients"
+          rows={4}
+          defaultValue={product?.ingredients.join(", ")}
+          placeholder="정제수, 글리세린, 나이아신아마이드"
+          className={INPUT}
+        />
+        <span className="mt-1 block text-sm text-sub">
+          쉼표로 나눠 적어 주세요.
+        </span>
+      </label>
+
+      <div>
+        {error && (
+          <p role="alert" className="mb-4 text-center text-rest">
+            {error}
+          </p>
+        )}
+        <button type="submit" disabled={pending} className={primaryButton}>
+          {pending ? "저장하는 중" : "저장하기"}
+        </button>
+        <Link
+          href={product ? `/vanity/${product.id}` : "/vanity"}
+          className="mt-2 flex h-12 items-center justify-center text-sub"
+        >
+          취소
+        </Link>
+      </div>
+    </form>
+  );
+}
+
+function Optional() {
+  return <span className="text-sm text-sub">선택</span>;
+}
+
+function Choices({
+  name,
+  options,
+  defaultValue,
+  onChange,
+}: {
+  name: string;
+  options: readonly string[];
+  defaultValue?: string;
+  onChange?: (value: string) => void;
+}) {
+  return (
+    <div className="mt-3 flex flex-wrap gap-2">
+      {options.map((option) => (
+        <label
+          key={option}
+          className="relative flex h-11 cursor-pointer items-center rounded-full border border-shelf px-4 has-checked:border-ink has-checked:bg-ink has-checked:text-white has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink"
+        >
+          <input
+            type="radio"
+            name={name}
+            value={option}
+            required
+            defaultChecked={option === defaultValue}
+            onChange={() => onChange?.(option)}
+            className="absolute inset-0 cursor-pointer opacity-0"
+          />
+          {option}
+        </label>
+      ))}
+    </div>
+  );
+}
+
+function ScoreInput({
+  name,
+  label,
+  low,
+  high,
+  initial,
+}: {
+  name: string;
+  label: string;
+  low: string;
+  high: string;
+  initial: number | null;
+}) {
+  const [value, setValue] = useState(initial);
+
+  return (
+    <div role="group" aria-label={label}>
+      <input type="hidden" name={name} value={value ?? ""} />
+      <p>{label}</p>
+      <div className="mt-2 grid grid-cols-5 gap-1.5">
+        {[1, 2, 3, 4, 5].map((n) => (
+          <button
+            key={n}
+            type="button"
+            aria-pressed={value === n}
+            aria-label={`${label} ${n}점`}
+            onClick={() => setValue(value === n ? null : n)}
+            className={`h-11 rounded-lg ${
+              value !== null && n <= value ? "bg-ink text-white" : "bg-wall"
+            }`}
+          >
+            {n}
+          </button>
+        ))}
+      </div>
+      <p className="mt-1.5 flex justify-between text-[13px] text-sub">
+        <span>{low}</span>
+        <span>{high}</span>
+      </p>
+    </div>
+  );
+}

@@ -15,16 +15,16 @@ export function ChoiceRow({
       type="button"
       aria-pressed={on}
       onClick={onToggle}
-      className={`flex h-17 w-full items-center border-b border-shelf px-6 text-left -outline-offset-2 ${
+      className={`flex min-h-17 w-full items-center gap-3 border-b border-shelf px-6 text-left -outline-offset-2 ${
         on ? "bg-wall" : ""
       }`}
     >
-      <span className={`w-28 text-xl ${on ? "emph" : ""}`}>{label}</span>
+      <span className={`min-w-25 py-3 text-xl ${on ? "emph" : ""}`}>{label}</span>
       <span className="flex-1 text-sm text-sub">{hint}</span>
       <svg
         aria-hidden="true"
         viewBox="0 0 24 24"
-        className={`size-6 ${on ? "" : "invisible"}`}
+        className={`size-6 shrink-0 ${on ? "" : "invisible"}`}
         fill="none"
         stroke="currentColor"
         strokeWidth="1.8"

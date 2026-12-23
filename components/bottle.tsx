@@ -1,5 +1,7 @@
 import { useId } from "react";
 
+export type BottleTint = "rose" | "amber" | "mist" | "pearl";
+
 export type BottleShape = "tube" | "toner" | "dropper" | "jar" | "pump";
 
 /**
@@ -8,9 +10,11 @@ export type BottleShape = "tube" | "toner" | "dropper" | "jar" | "pump";
  */
 export function Bottle({
   shape,
+  tint = DEFAULT_TINT[shape],
   className,
 }: {
   shape: BottleShape;
+  tint?: BottleTint;
   className?: string;
 }) {
   const id = useId();
@@ -26,9 +30,9 @@ export function Bottle({
       className={className}
     >
       <defs>
-        {Object.entries(GRADIENTS).map(([name, colors]) => (
+        {(["cap", tint] as const).map((name) => (
           <linearGradient key={name} id={id + name} x2="1">
-            {colors.map((color, i) => (
+            {GRADIENTS[name].map((color, i) => (
               <stop key={color} offset={[0, 0.28, 0.75, 1][i]} stopColor={color} />
             ))}
           </linearGradient>
@@ -37,11 +41,11 @@ export function Bottle({
 
       {shape === "tube" && (
         <>
-          <path d="M2 10h70l-7 168H9z" fill={fill("pearl")} />
-          <path d="M0 0h74v12H0z" fill={fill("pearl")} />
+          <path d="M2 10h70l-7 168H9z" fill={fill(tint)} />
+          <path d="M0 0h74v12H0z" fill={fill(tint)} />
           <path d="M2 4h70M2 8h70" stroke="#cdbfce" strokeWidth=".8" />
           <rect x="10" y="178" width="54" height="48" rx="4" fill={fill("cap")} />
-          <Label x={24} y={66} color="#9a7a88" />
+          <Label x={24} y={66} color="#8a6270" />
         </>
       )}
 
@@ -55,10 +59,10 @@ export function Bottle({
           />
           <path
             d="M4 106h76v120a10 10 0 0 1-10 10H14a10 10 0 0 1-10-10z"
-            fill={fill("rose")}
+            fill={fill(tint)}
           />
           <rect x="12" y="74" width="5" height="148" rx="2.5" fill="#fff" opacity=".75" />
-          <Label x={28} y={146} color="#a5566f" />
+          <Label x={28} y={146} color="#8a6270" />
         </>
       )}
 
@@ -68,12 +72,12 @@ export function Bottle({
           <rect x="26" y="20" width="32" height="30" rx="3" fill={fill("cap")} />
           <path
             d="M28 50h28v8c20 3 28 12 28 26v110a12 12 0 0 1-12 12H12a12 12 0 0 1-12-12V84c0-14 8-23 28-26z"
-            fill={fill("amber")}
+            fill={fill(tint)}
           />
           <rect x="40" y="58" width="4" height="62" fill="#fff" opacity=".4" />
           <rect x="8" y="84" width="5" height="100" rx="2.5" fill="#fff" opacity=".55" />
           <rect x="22" y="120" width="40" height="52" fill="#fff6ea" />
-          <Label x={29} y={132} color="#8d5a22" />
+          <Label x={29} y={132} color="#8a6270" />
         </>
       )}
 
@@ -83,18 +87,18 @@ export function Bottle({
           <rect x="24" y="36" width="36" height="24" rx="4" fill={fill("cap")} />
           <path
             d="M14 60h56a14 14 0 0 1 14 14v144a12 12 0 0 1-12 12H12a12 12 0 0 1-12-12V74a14 14 0 0 1 14-14z"
-            fill={fill("mist")}
+            fill={fill(tint)}
           />
           <rect x="8" y="78" width="5" height="136" rx="2.5" fill="#fff" opacity=".6" />
-          <Label x={29} y={130} color="#55708a" />
+          <Label x={29} y={130} color="#8a6270" />
         </>
       )}
 
       {shape === "jar" && (
         <>
           <rect x="2" width="92" height="30" rx="5" fill={fill("cap")} />
-          <path d="M0 32h96v36a18 18 0 0 1-18 18H18A18 18 0 0 1 0 68z" fill={fill("pearl")} />
-          <Label x={35} y={52} color="#9a7a88" />
+          <path d="M0 32h96v36a18 18 0 0 1-18 18H18A18 18 0 0 1 0 68z" fill={fill(tint)} />
+          <Label x={35} y={52} color="#8a6270" />
         </>
       )}
     </svg>
@@ -107,6 +111,14 @@ const SIZE: Record<BottleShape, { width: number; height: number }> = {
   dropper: { width: 84, height: 206 },
   jar: { width: 96, height: 86 },
   pump: { width: 84, height: 230 },
+};
+
+const DEFAULT_TINT: Record<BottleShape, BottleTint> = {
+  tube: "pearl",
+  toner: "rose",
+  dropper: "amber",
+  jar: "pearl",
+  pump: "mist",
 };
 
 const GRADIENTS = {

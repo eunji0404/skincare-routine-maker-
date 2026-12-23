@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { pendingButton } from "@/components/button-style";
 import {
@@ -17,8 +18,11 @@ const HINTS: Record<SkinState, string> = {
   괜찮음: "평소와 같아요",
 };
 
-export function TodayForm() {
+type Cleanser = { id: string; name: string; type: string | null };
+
+export function TodayForm({ cleansers }: { cleansers: Cleanser[] }) {
   const [skinStates, setSkinStates] = useState<SkinState[]>([]);
+  const [usedCleansers, setUsedCleansers] = useState<string[]>([]);
   const [waterOnly, setWaterOnly] = useState(false);
 
   return (
@@ -38,20 +42,50 @@ export function TodayForm() {
       <h2 id="cleansing" className="emph mt-10 text-2xl tracking-tight">
         클렌징은 뭘로 했어요?
       </h2>
-      {/* 2단계에서 내 화장대에 등록한 클렌징 제품을 여기에 함께 보여준다 */}
       <p className="mt-1 text-[15px] leading-relaxed text-sub">
-        내 화장대에 클렌징을 등록하면 여기서 고를 수 있어요.
+        {cleansers.length > 0 ? (
+          "두 번 씻었으면 둘 다 골라요."
+        ) : (
+          <>
+            내 화장대에 클렌징을 등록하면 여기서 고를 수 있어요.{" "}
+            <Link
+              href={`/vanity/new?category=${encodeURIComponent("클렌징")}`}
+              className="text-ink underline underline-offset-4"
+            >
+              클렌징 등록하기
+            </Link>
+          </>
+        )}
       </p>
       <div
         role="group"
         aria-labelledby="cleansing"
         className="-mx-6 mt-5 border-t border-shelf"
       >
+        {cleansers.map(({ id, name, type }) => (
+          <ChoiceRow
+            key={id}
+            label={name}
+            hint={type ?? ""}
+            on={usedCleansers.includes(id)}
+            onToggle={() => {
+              setWaterOnly(false);
+              setUsedCleansers(
+                usedCleansers.includes(id)
+                  ? usedCleansers.filter((used) => used !== id)
+                  : [...usedCleansers, id],
+              );
+            }}
+          />
+        ))}
         <ChoiceRow
           label="물로만"
           hint="클렌징 제품을 안 썼어요"
           on={waterOnly}
-          onToggle={() => setWaterOnly(!waterOnly)}
+          onToggle={() => {
+            setWaterOnly(!waterOnly);
+            setUsedCleansers([]);
+          }}
         />
       </div>
 

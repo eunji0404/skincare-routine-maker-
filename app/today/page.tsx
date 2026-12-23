@@ -1,11 +1,19 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import { SafetyNotice } from "@/components/safety-notice";
 import { ShelfBoard, Wall } from "@/components/wall";
+import { productStore } from "@/lib/products-db";
 import { TodayForm } from "./today-form";
 
 export const metadata: Metadata = { title: "오늘의 조합" };
 
-export default function TodayPage() {
+export default async function TodayPage() {
+  await connection();
+  const products = await productStore().list();
+  const cleansers = products
+    .filter((p) => p.category === "클렌징")
+    .map(({ id, name, cleanser_type }) => ({ id, name, type: cleanser_type }));
+
   return (
     <>
       <Wall>
@@ -14,7 +22,7 @@ export default function TodayPage() {
       </Wall>
       <ShelfBoard />
       <div className="px-6">
-        <TodayForm />
+        <TodayForm cleansers={cleansers} />
         <SafetyNotice />
       </div>
     </>
