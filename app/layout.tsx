@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
+import "@fontsource/gowun-dodum/index.css";
 import "./globals.css";
 import { BottomNav } from "@/components/bottom-nav";
 
@@ -12,7 +12,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#eef2f1",
+  themeColor: "#f6e9ea",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -20,7 +20,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="ko" className="antialiased">
       <body>
         {/* 폰 너비를 기준으로 만들고, PC에서는 가운데에 폰 너비로 보여준다 */}
-        <main className="mx-auto min-h-dvh max-w-md px-5 pt-[calc(1.5rem+env(safe-area-inset-top))] pb-[calc(6rem+env(safe-area-inset-bottom))]">
+        <main className="mx-auto min-h-dvh max-w-md bg-paper pb-[calc(6rem+env(safe-area-inset-bottom))]">
           {children}
         </main>
         <BottomNav />

@@ -2,16 +2,15 @@
 
 /* 앱 전체에서 쓰는 색. 색을 바꾸고 싶으면 여기만 고치면 됩니다. */
 @theme {
-  --color-page: #eef2f1;
-  --color-card: #ffffff;
-  --color-ink: #1b2927;
-  --color-sub: #566764;
-  --color-line: #d5dedc;
-  --color-accent: #1d6b5f;
-  --color-accent-soft: #dcebe7;
+  --color-room: #ecdcde; /* PC에서 앱 바깥쪽 */
+  --color-wall: #f6e9ea; /* 선반 뒤 벽 */
+  --color-paper: #fffafa; /* 글이 놓이는 바탕 */
+  --color-shelf: #e6cdd2; /* 선반과 구분선 */
+  --color-ink: #4a2b38;
+  --color-sub: #8a6270;
+  --color-rest: #b83c60; /* 쉬는 날, 주의 표시 */
 
-  --font-sans: "Pretendard Variable", Pretendard, -apple-system,
-    "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  --font-sans: "Gowun Dodum", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
 }
 
 :root {
@@ -19,7 +18,7 @@
 }
 
 body {
-  background: var(--color-page);
+  background: var(--color-room);
   color: var(--color-ink);
   font-family: var(--font-sans);
   /* 한국어 단어가 중간에서 끊기지 않게 한다 */
@@ -27,7 +26,12 @@ body {
   overflow-wrap: break-word;
 }
 
+/* 고운돋움은 굵은 글씨가 없어서 테두리를 살짝 둘러 강조한다 */
+@utility emph {
+  -webkit-text-stroke: 0.4px currentColor;
+}
+
 :focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--color-ink);
   outline-offset: 2px;
 }
