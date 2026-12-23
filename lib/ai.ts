@@ -1,68 +1,94 @@
 import "server-only";
 
-import type Anthropic from "@anthropic-ai/sdk";
-import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
-import type { z } from "zod";
+import {
+  ApiError,
+  GoogleGenAI,
+  type GenerateContentParameters,
+  type GenerateContentResponse,
+  type Part,
+} from "@google/genai";
+import { z } from "zod";
 
-const MODEL = "claude-opus-5-6";
+/**
+ * Google Gemini를 부르는 곳. 키는 GEMINI_API_KEY 에서만 읽는다.
+ *
+ * 무료 등급에서는 모델마다 하루에 부를 수 있는 횟수가 다르다. Flash-Lite가 가장
+ * 넉넉해서 기본으로 쓴다. 내 한도는 https://aistudio.google.com/rate-limit 에 나온다.
+ */
+export const MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
 
 /** AI 답을 쓸 수 없을 때 (중간에 끊김, 거절 등) */
 export class UnusableAnswerError extends Error {}
+/** 키가 틀렸거나 쓸 수 없을 때 */
+export class AiKeyError extends Error {}
+/** 무료 한도를 다 썼거나 AI가 붐빌 때 */
+export class AiBusyError extends Error {}
 
-type Request = Pick<
-  Anthropic.Beta.MessageCreateParamsNonStreaming,
-  "system" | "messages" | "tools"
->;
+/** zod로 적은 모양을 Gemini가 받는 JSON Schema로 바꾼다 */
+export function jsonSchema(schema: z.ZodType): unknown {
+  const json = z.toJSONSchema(schema);
+  delete json.$schema;
+  return json;
+}
 
-/** 답을 정해진 모양(schema)으로 받고, 그때 실제로 본 웹 주소도 함께 돌려준다 */
-export async function ask<T extends z.ZodType>(
-  client: Anthropic,
-  schema: T,
-  request: Request,
-): Promise<{ answer: z.infer<T>; seenUrls: Set<string> }> {
-  const messages = [...request.messages];
-  const seenUrls = new Set<string>();
-
-  // 검색이 길어지면 pause_turn으로 멈추므로, 받은 답을 붙여 이어서 요청한다
-  for (let turn = 0; turn < 4; turn++) {
-    const response = await client.beta.messages.create({
-      model: MODEL,
-      max_tokens: 16000,
-      system: request.system,
-      tools: request.tools,
-      messages,
-      output_config: { effort: "low", format: betaZodOutputFormat(schema) },
-      // 성분 이름 때문에 안전 필터가 잘못 거절하면 다른 모델이 이어서 답한다
-      betas: ["server-side-fallback-2026-07-01"],
-      fallbacks: "default",
-    });
-
-    for (const block of response.content) {
-      if (block.type === "web_search_tool_result" && Array.isArray(block.content)) {
-        block.content.forEach((result) => seenUrls.add(result.url));
-      }
-      if (
-        block.type === "web_fetch_tool_result" &&
-        block.content.type === "web_fetch_result"
-      ) {
-        seenUrls.add(block.content.url);
-      }
-    }
-
-    if (response.stop_reason === "pause_turn") {
-      messages.push({ role: "assistant", content: response.content });
-      continue;
-    }
-    if (response.stop_reason !== "end_turn") {
-      throw new UnusableAnswerError(`stop_reason: ${response.stop_reason}`);
-    }
-
-    const text = response.content.findLast((block) => block.type === "text");
+/** 붐비거나 1분 한도에 걸리면 잠깐 기다렸다가 다시 부른다. signal이 끝나면 그만둔다. */
+export async function generate(
+  request: Omit<GenerateContentParameters, "model">,
+  signal: AbortSignal,
+): Promise<GenerateContentResponse> {
+  const client = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+  const waits = [5_000, 20_000];
+  for (let attempt = 0; ; attempt++) {
     try {
-      return { answer: schema.parse(JSON.parse(text?.text ?? "")), seenUrls };
-    } catch {
-      throw new UnusableAnswerError("답의 모양이 맞지 않음");
+      return await client.models.generateContent({
+        ...request,
+        model: MODEL,
+        config: { ...request.config, abortSignal: signal },
+      });
+    } catch (error) {
+      signal.throwIfAborted();
+      if (!(error instanceof ApiError)) throw error;
+      if ([401, 403].includes(error.status) || /api key/i.test(error.message)) {
+        throw new AiKeyError(error.message);
+      }
+      if (![429, 500, 503].includes(error.status)) throw error;
+      if (attempt === waits.length) throw new AiBusyError(error.message);
+      await sleep(waits[attempt], signal);
     }
   }
-  throw new UnusableAnswerError("검색이 끝나지 않음");
+}
+
+function sleep(ms: number, signal: AbortSignal): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(resolve, ms);
+    signal.addEventListener("abort", () => {
+      clearTimeout(timer);
+      reject(signal.reason);
+    });
+  });
+}
+
+/** 한 번 물어보고 답을 정해진 모양(schema)으로 받는다 */
+export async function ask<T extends z.ZodType>(
+  schema: T,
+  { system, parts, signal }: { system: string; parts: Part[]; signal: AbortSignal },
+): Promise<z.infer<T>> {
+  const response = await generate(
+    {
+      contents: [{ role: "user", parts }],
+      config: {
+        systemInstruction: system,
+        responseMimeType: "application/json",
+        responseJsonSchema: jsonSchema(schema),
+      },
+    },
+    signal,
+  );
+  try {
+    return schema.parse(JSON.parse(response.text ?? ""));
+  } catch {
+    throw new UnusableAnswerError(
+      `답의 모양이 맞지 않음 (${response.candidates?.[0]?.finishReason})`,
+    );
+  }
 }

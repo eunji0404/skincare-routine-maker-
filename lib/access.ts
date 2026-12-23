@@ -54,9 +54,9 @@ export async function showExample(on: boolean): Promise<void> {
   else store.delete(EXAMPLE_COOKIE);
 }
 
-/** AI는 요금이 나가므로 주인만 쓴다 */
+/** AI는 하루에 쓸 수 있는 횟수가 정해져 있으므로 주인만 쓴다 */
 export async function canUseAi(): Promise<boolean> {
-  return Boolean(process.env.ANTHROPIC_API_KEY) && (await isOwner());
+  return Boolean(process.env.GEMINI_API_KEY) && (await isOwner());
 }
 
 // 쿠키에 비밀번호를 그대로 넣지 않는다. 비밀번호를 바꾸면 전에 연 브라우저는 다시 잠긴다.

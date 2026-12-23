@@ -10,6 +10,8 @@ import { lookOf, textureOf } from "@/lib/product";
 import { productStore } from "@/lib/products-db";
 import { planRoutines, reasonOf, stepsOf, type Resting } from "@/lib/routine";
 import { chooseWithAi, type AiChoice } from "@/lib/routine-ai";
+import { papersFor, type LinkedPaper } from "@/lib/research";
+import { researchStore } from "@/lib/research-db";
 import { SKIN_STATES, type SkinState } from "@/lib/skin-states";
 import { isMedicine } from "@/lib/understand";
 
@@ -29,6 +31,8 @@ export type RoutineView = {
     how: string | null;
   }[];
   reason: string;
+  /** 고른 제품에 든 성분의 논문. 조합을 정한 뒤에 붙인다. */
+  papers: LinkedPaper[];
   /** 최종 조합을 AI가 골랐는지. 아니면 규칙만으로 골랐다. */
   byAi: boolean;
   resting: Resting[];
@@ -60,10 +64,11 @@ export async function recommend(input: {
 
   try {
     const store = await activeStore();
-    const [products, uses, settings] = await Promise.all([
+    const [products, uses, settings, evidence] = await Promise.all([
       productStore().then((store) => store.list()),
       store.uses(),
       store.settings(),
+      researchStore().then((store) => store.evidence()),
     ]);
     if (!products.some(({ category }) => category !== "클렌징")) {
       return { error: "내 화장대에 바를 제품을 먼저 등록해 주세요." };
@@ -113,6 +118,11 @@ export async function recommend(input: {
               how,
             })),
             reason: choices[i]?.reason ?? reasonOf(plan, steps, states, cleansers),
+            papers: papersFor(
+              steps.map(({ product }) => product),
+              evidence,
+              states,
+            ),
             byAi: Boolean(choices[i]),
             resting: plan.resting,
             usedIds: [

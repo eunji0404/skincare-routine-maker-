@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Bottle } from "@/components/bottle";
+import { PaperItem } from "@/components/paper-item";
 import type { ProductChoice } from "@/components/routine-editor";
 import { Shelf } from "@/components/wall";
 import type { Recommendation, RoutineView } from "./actions";
@@ -55,6 +56,7 @@ export function RoutineResult({
               </p>
             )}
           </div>
+          <Papers routine={routine} />
           {routine.resting.length > 0 && (
             <div>
               <h3 className="emph text-lg">이번에 쉬는 액티브</h3>
@@ -123,6 +125,39 @@ export function RoutineResult({
 
 function titleOf({ time, isToday }: RoutineView): string {
   return `${isToday ? "오늘" : "내일"} ${time === "am" ? "아침" : "저녁"}`;
+}
+
+/** 이유에 붙이는 논문. 조합을 정하는 데는 쓰지 않는다. */
+function Papers({ routine: { papers, steps } }: { routine: RoutineView }) {
+  if (steps.length === 0) return null;
+  return (
+    <div>
+      <h3 className="emph text-lg">성분을 다룬 논문</h3>
+      {papers.length > 0 ? (
+        <>
+          <p className="mt-1 text-[15px] leading-relaxed text-sub">
+            이 제품이나 루틴이 아니라 성분을 시험한 연구예요. 제품에 든 양은 연구와
+            다를 수 있어요.
+          </p>
+          <ul>
+            {papers.map(({ product, ingredient, paper }) => (
+              <li key={paper.pmid} className="border-b border-line py-4 last:border-0">
+                <p className="text-[15px] text-sub">
+                  <span className="emph text-ink">{ingredient}</span> {product}
+                </p>
+                <PaperItem paper={paper} />
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : (
+        <p className="mt-1 text-[15px] leading-relaxed text-sub">
+          오늘 피부 상태와 이어지는 논문은 찾은 것이 없어요. 제품 추가에서 AI로
+          찾으면 성분 논문도 같이 찾아 둬요.
+        </p>
+      )}
+    </div>
+  );
 }
 
 /** 바르는 순서대로 선반에 하나씩 놓는다 */

@@ -1,6 +1,5 @@
 import "server-only";
 
-import Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
 import { ask } from "./ai";
 import type { Product } from "./product";
@@ -73,10 +72,10 @@ export async function chooseWithAi(
     })),
   };
 
-  const client = new Anthropic({ timeout: 40_000, maxRetries: 0 });
-  const { answer } = await ask(client, Answer, {
+  const answer = await ask(Answer, {
     system: SYSTEM,
-    messages: [{ role: "user", content: JSON.stringify(request) }],
+    parts: [{ text: JSON.stringify(request) }],
+    signal: AbortSignal.timeout(40_000),
   });
 
   return plans.map((plan, i) => {

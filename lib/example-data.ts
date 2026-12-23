@@ -3,6 +3,7 @@ import type { DailyLog, Morning } from "./daily-log.ts";
 import { addDays } from "./date.ts";
 import type { Look } from "./look.ts";
 import type { Product } from "./product.ts";
+import type { Evidence, Run } from "./research.ts";
 import type { SkinState } from "./skin-states.ts";
 
 /**
@@ -147,11 +148,98 @@ const NIGHTS: { states: SkinState[]; night: Key[]; next: Morning | null }[] = [
   { states: ["번들거림"], night: ["폼", "물토너", "젤크림"], next: "good" },
 ];
 
+/**
+ * 예시 제품에 든 성분의 논문 근거. 제품은 지어낸 것이지만 논문은 PubMed에 있는
+ * 실제 논문이고, 요약은 초록을 읽고 직접 적었다 (2026-12-23 확인).
+ */
+const EVIDENCE: Omit<Evidence, "searched_at">[] = [
+  {
+    ingredient: "글리세린",
+    aliases: ["Glycerin", "Glycerol", "글리세롤"],
+    queries: ["glycerin cream skin hydration"],
+    papers: [
+      {
+        pmid: "18498456",
+        title: "The influence of a cream containing 20% glycerin and its vehicle on skin barrier properties.",
+        journal: "International journal of cosmetic science",
+        year: "2001",
+        summary: "글리세린 20% 크림을 열흘 바르자 피부 수분은 늘었지만, 장벽에는 차이가 없었어요.",
+        quote:
+          "Ten days treatment of normal skin with 20% glycerin significantly increased skin corneometer values, indicating an increased hydration.",
+        study: "human",
+        participants: 17,
+        topic: "보습",
+      },
+    ],
+  },
+  {
+    ingredient: "판테놀",
+    aliases: ["Panthenol", "D-Panthenol", "디-판테놀"],
+    queries: ["panthenol topical transepidermal water loss"],
+    papers: [
+      {
+        pmid: "21982351",
+        title: "Skin moisturizing effects of panthenol-based formulations.",
+        journal: "Journal of cosmetic science",
+        year: "2011",
+        summary: "판테놀을 1% 이상 넣은 제품을 30일 바르자 피부에서 날아가는 수분이 줄었어요.",
+        quote:
+          "Panthenol-containing formulations (1.0% and 5.0%) produced significant decreases in TEWL after 30-day applications.",
+        study: "human",
+        participants: null,
+        topic: "장벽",
+      },
+    ],
+  },
+  {
+    ingredient: "소듐하이알루로네이트",
+    aliases: ["Sodium Hyaluronate", "Hyaluronic Acid", "히알루론산"],
+    queries: ["hyaluronic acid topical skin hydration"],
+    papers: [
+      {
+        pmid: "28860834",
+        title:
+          "The 24-hour skin hydration and barrier function effects of a hyaluronic 1%, glycerin 5%, and Centella asiatica stem cells extract moisturizing fluid: an intra-subject, randomized, assessor-blinded study.",
+        journal: "Clinical, cosmetic and investigational dermatology",
+        year: "2017",
+        summary: "히알루론산을 글리세린, 병풀과 섞은 제품을 한 번 바르자 24시간 뒤에도 수분이 더 많았어요.",
+        quote:
+          "A single application of JCS significantly improves skin hydration for up to 24 hours at the same time as improving skin barrier function.",
+        study: "human",
+        participants: null,
+        topic: "보습",
+      },
+    ],
+  },
+  {
+    ingredient: "세라마이드엔피",
+    aliases: ["Ceramide NP", "세라마이드"],
+    queries: ["ceramide moisturizing cream dry skin randomized"],
+    papers: [
+      {
+        pmid: "32272513",
+        title: "The Effect of a Ceramide-Containing Product on Stratum Corneum Lipid Levels in Dry Legs.",
+        journal: "Journal of drugs in dermatology : JDD",
+        year: "2020",
+        summary: "세라마이드가 든 크림을 건조한 다리에 4주 바르자 각질층의 세라마이드와 지방이 늘었어요.",
+        quote:
+          "Additionally, ceramide, cholesterol and free fatty acid levels in the SC significantly increased after 4 weeks of moisturizer application.",
+        study: "human",
+        participants: null,
+        topic: "장벽",
+      },
+    ],
+  },
+];
+
 export type ExampleData = {
   products: Product[];
   product_uses: Use[];
   active_settings: ActiveSetting[];
   daily_logs: DailyLog[];
+  ingredient_evidence: Evidence[];
+  /** 예시에서는 조사한 척하지 않는다. 직접 찾으면 쌓인다. */
+  agent_runs: Run[];
 };
 
 export function exampleData(today: string): ExampleData {
@@ -225,5 +313,7 @@ export function exampleData(today: string): ExampleData {
       skin_states: states.get(date) ?? [],
       morning: mornings.get(date) ?? null,
     })),
+    ingredient_evidence: EVIDENCE.map((item) => ({ ...item, searched_at: "2026-12-23" })),
+    agent_runs: [],
   };
 }

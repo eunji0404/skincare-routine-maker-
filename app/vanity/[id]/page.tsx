@@ -3,12 +3,15 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Bottle } from "@/components/bottle";
 import { secondaryButton } from "@/components/button-style";
+import { PaperItem } from "@/components/paper-item";
 import { SourceLinks } from "@/components/source-links";
 import { Shelf, Wall } from "@/components/wall";
 import { formatIsoDate, todayIso } from "@/lib/date";
 import { expiryOf } from "@/lib/expiry";
 import { lookOf, TEXTURES } from "@/lib/product";
 import { productStore } from "@/lib/products-db";
+import { evidenceFor } from "@/lib/research";
+import { researchStore } from "@/lib/research-db";
 import { understand } from "@/lib/understand";
 import { UnderstandingView } from "../understanding-view";
 import { DeleteButton } from "./delete-button";
@@ -25,6 +28,10 @@ export default async function ProductPage({
 
   const expiry = expiryOf(product.expires_on, todayIso());
   const understanding = understand(product);
+  const evidence = evidenceFor(
+    product.ingredients,
+    await (await researchStore()).evidence(),
+  );
   const sameRoleCount = (await store.list()).filter(
     (other) =>
       other.id !== id && understand(other).role === understanding.role,
@@ -143,6 +150,29 @@ export default async function ProductPage({
               : "정보 없음"}
           </p>
         </section>
+
+        {evidence.length > 0 && (
+          <section className="mt-9">
+            <h2 className="emph text-lg">성분을 다룬 논문</h2>
+            <p className="mt-1 text-[13px] leading-relaxed text-sub">
+              이 제품이 아니라 성분을 시험한 연구예요. 제품에 든 양은 연구와 다를 수
+              있어요.
+            </p>
+            <ul>
+              {evidence.map(({ ingredient, papers }) => (
+                <li key={ingredient} className="border-b border-line py-4 last:border-0">
+                  <h3 className="emph text-[15px]">{ingredient}</h3>
+                  {papers.length === 0 && (
+                    <p className="text-[15px] text-sub">찾은 논문 없음</p>
+                  )}
+                  {papers.map((paper) => (
+                    <PaperItem key={paper.pmid} paper={paper} />
+                  ))}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         {product.source_urls.length > 0 && (
           <section className="mt-9">

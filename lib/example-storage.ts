@@ -39,19 +39,23 @@ export function exampleTable<T>(name: TableName): JsonTable<T> {
       if (JSON.stringify(rows).length > MAX_LENGTH) {
         throw new Error("예시 화장대에 저장할 수 있는 크기를 넘었습니다.");
       }
-      let id = await spaceId();
-      if (!id) {
-        id = randomUUID();
-        (await cookies()).set(COOKIE, id, {
-          httpOnly: true,
-          sameSite: "lax",
-          secure: Boolean(process.env.VERCEL),
-          path: "/",
-        });
-      }
-      await store({ space_id: id, table_name: name, date: todayIso(), rows });
+      await store({ space_id: await openSpace(), table_name: name, date: todayIso(), rows });
     },
   };
+}
+
+/** 이 브라우저의 번호. 없으면 새로 만든다. 답을 보내기 시작하면 쿠키를 만들 수 없으니 그 전에 부른다. */
+export async function openSpace(): Promise<string> {
+  const saved = await spaceId();
+  if (saved) return saved;
+  const id = randomUUID();
+  (await cookies()).set(COOKIE, id, {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: Boolean(process.env.VERCEL),
+    path: "/",
+  });
+  return id;
 }
 
 /** 예시에서 바꾼 것을 모두 지우고 처음 상태로 돌린다 */

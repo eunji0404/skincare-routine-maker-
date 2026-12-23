@@ -72,6 +72,8 @@ export type FoundProduct = Omit<
   category: Category | null;
   ingredients_from: "photo" | "web" | null;
   ingredients_complete: boolean;
+  /** 어느 제품인지 하나로 정하지 못했을 때의 후보 이름 */
+  candidates: string[];
 };
 
 /** 한 번에 AI에게 보낼 수 있는 사진 조각 수와 전체 크기 (Vercel 한도 4.5MB) */

@@ -18,7 +18,13 @@ type Storage = {
   table<Row>(name: TableName): JsonTable<Row>;
 };
 
-export type TableName = "products" | "product_uses" | "active_settings" | "daily_logs";
+export type TableName =
+  | "products"
+  | "product_uses"
+  | "active_settings"
+  | "daily_logs"
+  | "ingredient_evidence"
+  | "agent_runs";
 
 /**
  * 지금 화면이 쓸 저장소를 연다. 서버에서만 쓸 수 있다.
@@ -69,6 +75,9 @@ export function fileTable<Row>(name: string): JsonTable<Row> {
     },
   };
 }
+
+/** Supabase에 표를 아직 만들지 않았을 때의 오류 번호 */
+export const NO_TABLE = "PGRST205";
 
 export function isUuid(id: string): boolean {
   return /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id);

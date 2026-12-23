@@ -2,7 +2,7 @@ import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { DailyLog } from "./daily-log";
-import { openStorage, type JsonTable } from "./storage";
+import { NO_TABLE, openStorage, type JsonTable } from "./storage";
 
 /** 날마다 한 줄인 피부 기록을 읽고 쓰는 곳 */
 type Store = {
@@ -16,9 +16,6 @@ export async function dailyLogStore(): Promise<Store> {
   const { client, table } = await openStorage();
   return client ? supabaseStore(client) : jsonStore(table("daily_logs"));
 }
-
-/** Supabase에 표를 아직 만들지 않았을 때의 오류 번호 */
-const NO_TABLE = "PGRST205";
 
 function supabaseStore(client: SupabaseClient): Store {
   return {
