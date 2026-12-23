@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
-import { ShelfBoard, Wall } from "@/components/wall";
+import { Wall } from "@/components/wall";
 import { lastSevenDays } from "@/lib/date";
 
 export const metadata: Metadata = { title: "기록" };
@@ -22,7 +22,7 @@ export default async function LogsPage() {
                 <p className="text-sm text-sub">{weekday}</p>
                 <p
                   className={`mx-auto mt-2 flex size-10 items-center justify-center rounded-full text-lg ${
-                    today ? "bg-ink text-white" : ""
+                    today ? "bg-rose text-white" : ""
                   }`}
                 >
                   {day}
@@ -32,7 +32,6 @@ export default async function LogsPage() {
           })}
         </ol>
       </Wall>
-      <ShelfBoard />
       <div className="px-6 pt-8">
         <h2 className="emph text-xl">아직 남긴 기록이 없어요</h2>
         <p className="mt-2 leading-relaxed text-sub">

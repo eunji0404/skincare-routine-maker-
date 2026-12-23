@@ -1,118 +1,339 @@
 import { useId } from "react";
-import type { Build, Look, Shape } from "@/lib/look";
+import { containerOf, type Container } from "@/lib/container";
+import { brightness, mix, type Look } from "@/lib/look";
+
+/** 용기 둘레에 그림자가 번질 자리 */
+const PAD = { left: 32, right: 32, top: 2, bottom: 5 };
+
+const DARK = "#1d1420";
+const LIGHT = "#ffffff";
 
 /**
- * 선반에 놓는 화장품 용기 그림. 모양과 색은 Look을 따른다.
- * 바닥이 그림의 맨 아래에 맞춰져 있어서 아래쪽 정렬(items-end)만 하면
- * 선반 위에 서 있는 것처럼 보인다.
+ * 선반에 놓는 화장품 용기 그림. 모양과 색은 Look을 따르고, 빛과 그림자는
+ * 모든 용기가 같은 규칙을 쓴다. 그래서 어떤 제품이든 같은 그림체로 나온다.
+ * PAD.bottom만큼 아래로 내려 놓으면 바닥이 선반에 닿는다.
  */
 export function Bottle({ look, className }: { look: Look; className?: string }) {
   const id = useId();
-  const { height, body, cap, label } = GEOMETRY[look.shape];
-  const width = BASE_WIDTH[look.shape] * BUILD_SCALE[look.build];
-  // 모든 좌표는 너비 100 기준으로 적고, 가로만 늘이거나 줄인다
-  const stretch = `scale(${width / 100} 1)`;
+  const container = containerOf(look);
+  const { width, height, caps } = container;
+  const box = {
+    x: -width / 2 - PAD.left,
+    y: -PAD.top,
+    width: width + PAD.left + PAD.right,
+    height: height + PAD.top + PAD.bottom,
+  };
+  const outline = [container.body(), ...caps.map(({ path }) => path)].join("");
+  const tint = mix(look.body, "#8d6470", 0.45);
 
   return (
     <svg
       aria-hidden="true"
-      viewBox={`0 0 ${width} ${height}`}
-      width={width}
-      height={height}
+      viewBox={`${box.x} ${box.y} ${box.width} ${box.height}`}
+      width={box.width}
+      height={box.height}
       className={className}
     >
       <defs>
-        {/* 어떤 색 위에도 얹을 수 있는 빛과 그늘 */}
-        <linearGradient id={`${id}shade`} x2="1">
-          <stop offset="0" stopColor="#3a1c28" stopOpacity=".2" />
-          <stop offset=".12" stopColor="#3a1c28" stopOpacity=".04" />
-          <stop offset=".28" stopColor="#fff" stopOpacity=".55" />
-          <stop offset=".48" stopColor="#fff" stopOpacity=".08" />
-          <stop offset=".78" stopColor="#3a1c28" stopOpacity=".05" />
-          <stop offset="1" stopColor="#3a1c28" stopOpacity=".28" />
-        </linearGradient>
         <clipPath id={`${id}body`}>
-          <path d={body} transform={stretch} />
+          <path d={container.body()} />
         </clipPath>
-        <clipPath id={`${id}label`}>
-          <rect x={width * 0.1} y={label.y} width={width * 0.8} height={label.h} />
-        </clipPath>
+        <filter id={`${id}far`} x="-30%" y="-10%" width="170%" height="125%">
+          <feGaussianBlur stdDeviation="7" />
+        </filter>
+        <filter id={`${id}near`} x="-20%" y="-200%" width="140%" height="500%">
+          <feGaussianBlur stdDeviation="1.8" />
+        </filter>
+        <filter id={`${id}soft`} x="-40%" y="-10%" width="180%" height="120%">
+          <feGaussianBlur stdDeviation=".7" />
+        </filter>
       </defs>
 
-      <g transform={stretch}>
-        {look.shape === "dropper" && (
-          <path d="M39 22C39 6 44 0 50 0s11 6 11 22z" fill={look.cap} />
-        )}
-        {[look.cap, `url(#${id}shade)`].map((fill) => (
-          <path key={fill} d={cap} fill={fill} />
-        ))}
-      </g>
-
-      {look.clear ? (
-        <>
-          <path d={body} transform={stretch} fill="#fff" opacity=".7" />
-          <g clipPath={`url(#${id}body)`}>
-            <rect
-              x={4}
-              y={label.y - 34}
-              width={width - 8}
-              height={height - label.y + 30}
-              rx="8"
-              fill={look.body}
-            />
-          </g>
-        </>
-      ) : (
-        <path d={body} transform={stretch} fill={look.body} />
-      )}
-
-      {look.label && (
-        <rect
-          x={width * 0.14}
-          y={label.y}
-          width={width * 0.72}
-          height={label.h}
-          fill={look.label}
-        />
-      )}
-      <LabelText look={look} width={width} y={label.y} h={label.h} clip={`url(#${id}label)`} />
-
-      <path d={body} transform={stretch} fill={`url(#${id}shade)`} />
-      {/* 흰 용기도 벽과 구분되게 얇은 테두리를 둔다 */}
+      {/* 벽에 비스듬히 지는 그림자와 바닥에 닿은 그림자 */}
       <path
-        d={body}
-        transform={stretch}
-        fill="none"
-        stroke="#4a2b38"
-        strokeOpacity=".14"
-        vectorEffect="non-scaling-stroke"
+        d={outline}
+        transform={`translate(12 ${height * 0.05}) scale(1 .95)`}
+        fill={tint}
+        opacity=".34"
+        filter={`url(#${id}far)`}
       />
+      <ellipse
+        cx="4"
+        cy={height - 1}
+        rx={width * 0.5}
+        ry="3"
+        fill={mix(tint, DARK, 0.45)}
+        opacity=".5"
+        filter={`url(#${id}near)`}
+      />
+
+      {look.material === "opaque" ? (
+        <OpaqueBody id={id} look={look} container={container} />
+      ) : (
+        <GlassBody id={id} look={look} container={container} />
+      )}
+      <Label look={look} container={container} />
+      <Shine id={id} look={look} container={container} />
+      {caps.map((cap, i) => (
+        <Cap key={i} id={`${id}cap${i}`} color={look.cap} {...cap} />
+      ))}
+      {look.shape === "bottle" && look.build !== "slim" && (
+        <FlipCap color={look.cap} right={caps[0].right} />
+      )}
     </svg>
   );
 }
 
-/** 글자가 길면 두 줄로 나누고, 라벨 너비에 맞춰 줄인다. 글자가 없으면 줄무늬로 대신한다. */
-function LabelText({
-  look,
-  width,
-  y,
-  h,
-  clip,
-}: {
-  look: Look;
-  width: number;
-  y: number;
-  h: number;
-  clip: string;
-}) {
-  if (!look.text) {
-    return (
-      <g fill={look.ink}>
-        <rect x={width / 2 - 14} y={y + h / 2 - 6} width="28" height="2.5" />
-        <rect x={width / 2 - 14} y={y + h / 2 + 3} width="18" height="2.5" opacity=".5" />
+type PartProps = { id: string; look: Look; container: Container };
+
+/** 속이 비치는 용기: 가장자리는 진하고 가운데는 밝으며, 내용물 높이가 보인다 */
+function GlassBody({ id, look, container }: PartProps) {
+  const { width, height, body, bodyTop, shoulder } = container;
+  const w = width / 2;
+  const clear = look.material === "clear";
+  const dark = brightness(look.body) < 0.45;
+  const liquid = look.body;
+  const edge = clear
+    ? mix(liquid, "#8f8a92", 0.45)
+    : mix(liquid, dark ? "#04140c" : mix(liquid, "#1c3f86", 0.75), dark ? 0.68 : 0.42);
+  const core = mix(liquid, LIGHT, dark ? 0.09 : 0.34);
+  const level = look.shape === "tube" ? 0 : (bodyTop + shoulder) / 2 + 3;
+  // 두꺼운 유리 바닥
+  const base = height - (look.shape === "dropper" ? 19 : 9);
+
+  return (
+    <g>
+      <linearGradient id={`${id}glass`} x2="1">
+        <stop offset="0" stopColor={edge} />
+        <stop offset=".06" stopColor={mix(edge, liquid, 0.5)} />
+        <stop offset=".18" stopColor={mix(liquid, core, 0.1)} />
+        <stop offset=".36" stopColor={mix(liquid, core, 0.6)} />
+        <stop offset=".56" stopColor={core} />
+        <stop offset=".74" stopColor={mix(liquid, core, 0.55)} />
+        <stop offset=".87" stopColor={liquid} />
+        <stop offset=".95" stopColor={mix(edge, liquid, 0.45)} />
+        <stop offset="1" stopColor={edge} />
+      </linearGradient>
+      <linearGradient id={`${id}depth`} x2="0" y2="1">
+        <stop offset=".45" stopColor={edge} stopOpacity="0" />
+        <stop offset="1" stopColor={edge} stopOpacity=".5" />
+      </linearGradient>
+
+      <path d={body()} fill={`url(#${id}glass)`} />
+      <g clipPath={`url(#${id}body)`}>
+        <rect x={-w} y={bodyTop} width={width} height={height} fill={`url(#${id}depth)`} />
+
+        {/* 내용물이 없는 윗부분 */}
+        <rect
+          x={-w}
+          y={bodyTop}
+          width={width}
+          height={level - bodyTop}
+          fill={dark ? mix(liquid, LIGHT, 0.12) : LIGHT}
+          opacity={clear ? 0.72 : dark ? 0.25 : 0.42}
+        />
+        <ellipse
+          cy={level}
+          rx={w - 5}
+          ry="2.6"
+          fill={mix(liquid, edge, 0.35)}
+          opacity=".55"
+        />
+        <path
+          d={`M${5 - w} ${level}A${w - 5} 2.6 0 0 0 ${w - 5} ${level}`}
+          fill="none"
+          stroke={mix(edge, DARK, dark ? 0.5 : 0.1)}
+          strokeWidth="1"
+          opacity=".75"
+        />
+
+        {look.shape === "dropper" && (
+          // 병 속에 비치는 스포이드 관
+          <path
+            d={`M-5 ${bodyTop}V${height * 0.68}M5 ${bodyTop}V${height * 0.68}`}
+            stroke={edge}
+            strokeWidth="1.3"
+            opacity=".4"
+            filter={`url(#${id}soft)`}
+          />
+        )}
+        {look.shape === "pump" && (
+          <path
+            d={`M0 ${bodyTop}C0 ${height * 0.6} 3 ${height * 0.8} 12 ${height - 8}`}
+            fill="none"
+            stroke={edge}
+            strokeWidth="4"
+            opacity=".22"
+          />
+        )}
+
+        <g opacity=".7">
+          <path
+            d={`M${-w} ${base - 3}Q0 ${base + 5} ${w} ${base - 3}`}
+            fill="none"
+            stroke={mix(edge, DARK, dark ? 0.55 : 0)}
+            strokeWidth="1.6"
+          />
+          <path
+            d={`M${-w} ${base - 1}Q0 ${base + 7} ${w} ${base - 1}V${height + 3}H${-w}Z`}
+            fill={dark ? mix(liquid, LIGHT, 0.14) : edge}
+            opacity=".4"
+          />
+        </g>
+        {/* 유리 두께를 나타내는 안쪽 벽 */}
+        <path
+          d={body(4.5)}
+          fill="none"
+          stroke={edge}
+          strokeWidth="2.6"
+          opacity={dark ? 0.75 : 0.45}
+          filter={`url(#${id}soft)`}
+        />
       </g>
-    );
-  }
+      <path
+        d={body(0.4)}
+        fill="none"
+        stroke={mix(edge, DARK, 0.18)}
+        strokeWidth=".8"
+        opacity=".6"
+      />
+    </g>
+  );
+}
+
+/** 속이 비치지 않는 용기: 색은 그대로 두고 둥근 느낌만 준다 */
+function OpaqueBody({ id, look, container }: PartProps) {
+  const { width, body, bodyTop } = container;
+  const w = width / 2;
+  const shade = mix(look.body, "#6b4038", 0.3);
+
+  return (
+    <g>
+      <linearGradient id={`${id}solid`} x2="1">
+        <stop offset="0" stopColor={mix(look.body, shade, 0.7)} />
+        <stop offset=".08" stopColor={mix(look.body, shade, 0.34)} />
+        <stop offset=".2" stopColor={mix(look.body, LIGHT, 0.08)} />
+        <stop offset=".38" stopColor={mix(look.body, LIGHT, 0.24)} />
+        <stop offset=".58" stopColor={mix(look.body, LIGHT, 0.12)} />
+        <stop offset=".78" stopColor={mix(look.body, shade, 0.18)} />
+        <stop offset=".92" stopColor={mix(look.body, shade, 0.6)} />
+        <stop offset="1" stopColor={shade} />
+      </linearGradient>
+      <linearGradient id={`${id}ground`} x2="0" y2="1">
+        <stop offset=".8" stopColor={shade} stopOpacity="0" />
+        <stop offset="1" stopColor={shade} stopOpacity=".55" />
+      </linearGradient>
+      <path d={body()} fill={`url(#${id}solid)`} />
+      <path d={body()} fill={`url(#${id}ground)`} />
+      <g clipPath={`url(#${id}body)`}>
+        {look.shape === "tube" ? (
+          <>
+            {/* 납작하게 눌러 붙인 끝 */}
+            <rect x={-w} width={width} height="9" fill={shade} opacity=".22" />
+            {[2.4, 4.8, 7.2].map((y) => (
+              <rect key={y} x={-w} y={y} width={width} height=".7" fill={LIGHT} opacity=".5" />
+            ))}
+          </>
+        ) : (
+          // 뚜껑 아래에 지는 그늘
+          <rect x={-w} y={bodyTop} width={width} height="4" fill={shade} opacity=".35" filter={`url(#${id}soft)`} />
+        )}
+      </g>
+      <path d={body(0.3)} fill="none" stroke={shade} strokeWidth=".6" opacity=".55" />
+    </g>
+  );
+}
+
+/** 왼쪽 창에서 들어온 듯한 부드러운 빛 */
+function Shine({ id, look, container }: PartProps) {
+  const { width, height, shoulder, bodyTop } = container;
+  const w = width / 2;
+  const glass = look.material !== "opaque";
+  const strength = glass ? (brightness(look.body) < 0.45 ? 0.4 : 0.62) : 0.28;
+  const top = look.shape === "jar" ? bodyTop + 5 : Math.max(shoulder - w * 0.32, bodyTop + 12);
+  const [x0, x1] = [-w * 0.72, -w * 0.36];
+  const curve = Math.min(w * 0.42, height * 0.12);
+
+  return (
+    <g clipPath={`url(#${id}body)`}>
+      <linearGradient id={`${id}shine`} x2="0" y2="1">
+        <stop offset="0" stopColor={LIGHT} stopOpacity={strength} />
+        <stop offset=".3" stopColor={LIGHT} stopOpacity={strength * 0.42} />
+        <stop offset="1" stopColor={LIGHT} stopOpacity={strength * 0.12} />
+      </linearGradient>
+      <path
+        d={`M${x0} ${top + curve}C${x0} ${top + curve * 0.4} ${x0 + (x1 - x0) * 0.4} ${top} ${x1} ${top}V${height - 12}H${x0}Z`}
+        fill={`url(#${id}shine)`}
+        filter={`url(#${id}soft)`}
+      />
+      {glass && (
+        <rect
+          x={w * 0.76}
+          y={shoulder}
+          width={w * 0.08}
+          height={height - shoulder - 16}
+          fill={LIGHT}
+          opacity=".22"
+          filter={`url(#${id}soft)`}
+        />
+      )}
+    </g>
+  );
+}
+
+function Cap({
+  id,
+  color,
+  path,
+  left,
+  right,
+}: { id: string; color: string } & Container["caps"][number]) {
+  const shade = mix(color, brightness(color) > 0.8 ? "#7c7078" : DARK, 0.38);
+  return (
+    <g>
+      <linearGradient id={id} gradientUnits="userSpaceOnUse" x1={left} x2={right}>
+        <stop offset="0" stopColor={mix(color, shade, 0.65)} />
+        <stop offset=".14" stopColor={mix(color, shade, 0.12)} />
+        <stop offset=".34" stopColor={mix(color, LIGHT, 0.26)} />
+        <stop offset=".62" stopColor={color} />
+        <stop offset="1" stopColor={mix(color, shade, 0.85)} />
+      </linearGradient>
+      <path d={path} fill={`url(#${id})`} stroke={shade} strokeWidth=".5" strokeOpacity=".55" />
+    </g>
+  );
+}
+
+/** 병뚜껑이 열리는 금 */
+function FlipCap({ color, right }: { color: string; right: number }) {
+  return (
+    <g fill="none" stroke={mix(color, DARK, 0.4)} strokeWidth=".7" opacity=".45">
+      <path d={`M${-right} 13Q0 15 ${right} 13M${-right} 40Q0 42 ${right} 40`} />
+      <path
+        d="M-10 14.3C-10 23-8 25 0 25S10 23 10 14.3"
+        fill={LIGHT}
+        fillOpacity=".3"
+      />
+    </g>
+  );
+}
+
+/** 글자가 길면 두 줄로 나누고, 라벨 너비에 맞춰 줄인다 */
+function Label({ look, container }: { look: Look; container: Container }) {
+  const { width, label } = container;
+  const half = width * 0.37;
+  const paper = look.label && (
+    <rect
+      x={-half}
+      y={label.y}
+      width={half * 2}
+      height={label.height}
+      rx="2.5"
+      fill={look.label}
+      opacity={look.material === "opaque" ? 1 : labelOpacity(look)}
+    />
+  );
+  if (!look.text) return paper;
+
   const words = look.text.split(/\s+/);
   const lines =
     words.length > 1 ? [words[0], words.slice(1).join(" ")] : [look.text];
@@ -122,72 +343,29 @@ function LabelText({
       [...line].reduce((sum, c) => sum + (/[ -~]/.test(c) ? 0.62 : 1), 0),
     ),
   );
-  const size = Math.min(20, (width * 0.66) / units, h / lines.length / 1.2);
+  const size = Math.min(17, (width * 0.6) / units, label.height / lines.length / 1.3);
+  const middle = label.y + label.height / 2;
 
   return (
-    <text
-      clipPath={clip}
-      textAnchor="middle"
-      fill={look.ink}
-      stroke={look.ink}
-      strokeWidth=".4"
-      fontSize={size}
-    >
-      {lines.map((line, i) => (
-        <tspan
-          key={i}
-          x={width / 2}
-          y={y + h / 2 + size * 0.35 + (i - (lines.length - 1) / 2) * size * 1.2}
-        >
-          {line}
-        </tspan>
-      ))}
-    </text>
+    <>
+      {paper}
+      <text textAnchor="middle" fill={look.ink} fontSize={size} fontWeight="500">
+        {lines.map((line, i) => (
+          <tspan
+            key={i}
+            x="0"
+            y={middle + size * 0.35 + (i - (lines.length - 1) / 2) * size * 1.3}
+          >
+            {line}
+          </tspan>
+        ))}
+      </text>
+    </>
   );
 }
 
-const BUILD_SCALE: Record<Build, number> = { slim: 0.78, normal: 1, wide: 1.2 };
-
-const BASE_WIDTH: Record<Shape, number> = {
-  bottle: 84,
-  pump: 84,
-  dropper: 84,
-  tube: 76,
-  jar: 100,
-};
-
-const GEOMETRY: Record<
-  Shape,
-  { height: number; body: string; cap: string; label: { y: number; h: number } }
-> = {
-  bottle: {
-    height: 240,
-    cap: "M28 0h44a5 5 0 0 1 5 5v41H23V5a5 5 0 0 1 5-5z",
-    body: "M30 46h40v8c20 4 30 14 30 30v142a14 14 0 0 1-14 14H14a14 14 0 0 1-14-14V84c0-16 10-26 30-30z",
-    label: { y: 118, h: 84 },
-  },
-  pump: {
-    height: 232,
-    cap: "M16 0h46a8 8 0 0 1 8 8v7H56v22h16v25H28V37h16V15H16A7.5 7.5 0 0 1 16 0z",
-    body: "M16 62h68a16 16 0 0 1 16 16v140a14 14 0 0 1-14 14H14a14 14 0 0 1-14-14V78a16 16 0 0 1 16-16z",
-    label: { y: 104, h: 90 },
-  },
-  dropper: {
-    height: 206,
-    cap: "M31 22h38v30H31z",
-    body: "M33 52h34v7c23 3 33 12 33 26v107a14 14 0 0 1-14 14H14a14 14 0 0 1-14-14V85c0-14 10-23 33-26z",
-    label: { y: 112, h: 66 },
-  },
-  tube: {
-    height: 226,
-    cap: "M14 178h72v44a4 4 0 0 1-4 4H18a4 4 0 0 1-4-4z",
-    body: "M0 0h100v12h-3l-10 166H13L3 12H0z",
-    label: { y: 44, h: 96 },
-  },
-  jar: {
-    height: 88,
-    cap: "M5 0h90a4 4 0 0 1 4 4v27H1V4a4 4 0 0 1 4-4z",
-    body: "M0 33h100v37a18 18 0 0 1-18 18H18A18 18 0 0 1 0 70z",
-    label: { y: 42, h: 34 },
-  },
-};
+/** 병과 비슷한 색의 라벨은 반투명 필름, 다른 색이면 종이로 본다 */
+function labelOpacity({ label, body }: Look): number {
+  if (!label) return 0;
+  return Math.abs(brightness(label) - brightness(body)) < 0.25 ? 0.34 : 0.96;
+}

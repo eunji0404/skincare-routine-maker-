@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ShelfBoard, Wall } from "@/components/wall";
+import { Wall } from "@/components/wall";
 import { productStore } from "@/lib/products-db";
 import { ProductForm } from "../../product-form";
 
@@ -18,7 +18,6 @@ export default async function EditProductPage({
       <Wall>
         <h1 className="emph pb-6 text-[29px] tracking-tight">제품 수정</h1>
       </Wall>
-      <ShelfBoard />
       <ProductForm id={product.id} initial={product} />
     </>
   );

@@ -11,6 +11,7 @@ import {
   type FoundProduct,
 } from "@/lib/product";
 import { understand } from "@/lib/understand";
+import { ExpiryField } from "../expiry-field";
 import { ProductForm } from "../product-form";
 import { UnderstandingView } from "../understanding-view";
 
@@ -26,6 +27,7 @@ export function ProductFinder({
   ownedRoles: string[];
 }) {
   const [name, setName] = useState("");
+  const [expiresOn, setExpiresOn] = useState("");
   const [photos, setPhotos] = useState<File[]>([]);
   const [searching, setSearching] = useState(false);
   const [error, setError] = useState<string>();
@@ -74,9 +76,16 @@ export function ProductFinder({
               maxLength={100}
               autoComplete="off"
               placeholder="브랜드까지 적으면 더 잘 찾아요"
-              className="mt-2 w-full border-b border-shelf bg-transparent py-2 text-lg placeholder:text-sub/70 focus:border-ink focus:outline-none"
+              className="mt-2 w-full border-b border-line bg-transparent py-2 text-lg placeholder:text-sub/70 focus:border-rose focus:outline-none"
             />
           </label>
+
+          <div className="mt-8">
+            <ExpiryField
+              value={expiresOn}
+              onChange={(e) => setExpiresOn(e.target.value)}
+            />
+          </div>
 
           <PhotoPicker photos={photos} onChange={setPhotos} />
 
@@ -118,11 +127,12 @@ export function ProductFinder({
           // 새로 찾을 때마다 찾은 값으로 다시 채운다
           <ProductForm
             key={found ? JSON.stringify(found) : "manual"}
-            initial={
-              found
-                ? { ...found, category: found.category ?? initialCategory }
-                : { category: initialCategory }
-            }
+            initial={{
+              name,
+              ...found,
+              category: found?.category ?? initialCategory,
+              expires_on: expiresOn || null,
+            }}
           />
         )}
       </div>
@@ -195,7 +205,7 @@ function PhotoPicker({
           {photos.map((photo, i) => (
             <li
               key={`${photo.name}-${i}`}
-              className="flex items-center justify-between border-b border-shelf"
+              className="flex items-center justify-between border-b border-line"
             >
               <span className="truncate text-[15px]">{photo.name}</span>
               <button

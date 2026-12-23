@@ -3,13 +3,15 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Bottle } from "@/components/bottle";
 import { primaryButton } from "@/components/button-style";
-import { ShelfBoard, Wall } from "@/components/wall";
+import { Shelf, Wall } from "@/components/wall";
+import { todayIso } from "@/lib/date";
+import { expiryOf } from "@/lib/expiry";
 import type { Look } from "@/lib/look";
 import {
   CATEGORIES,
   defaultLook,
   lookOf,
-  traitOf,
+  traitsOf,
   type Category,
   type Product,
 } from "@/lib/product";
@@ -43,8 +45,9 @@ export default async function VanityPage() {
           </div>
           <Link
             href="/vanity/new"
-            className="mt-1 flex h-11 items-center rounded-full bg-ink px-5 text-white"
+            className="emph mt-1 flex h-11 items-center gap-2 rounded-full bg-rose pr-5 pl-4 text-white"
           >
+            <PlusIcon />
             제품 추가
           </Link>
         </div>
@@ -57,7 +60,7 @@ export default async function VanityPage() {
 
       {shelves.map(({ category, items }) =>
         items.length > 0 ? (
-          <Shelf key={category} category={category} items={items} />
+          <CategoryShelf key={category} category={category} items={items} />
         ) : (
           <EmptyShelf key={category} category={category} />
         ),
@@ -74,11 +77,14 @@ export default async function VanityPage() {
   );
 }
 
-function Shelf({ category, items }: { category: Category; items: Product[] }) {
+function CategoryShelf({ category, items }: { category: Category; items: Product[] }) {
   const rows: Product[][] = [];
   for (let i = 0; i < items.length; i += PER_SHELF) {
     rows.push(items.slice(i, i + PER_SHELF));
   }
+
+  // 단지만 있으면 선반 사이를 좁힌다
+  const low = items.every((product) => lookOf(product).shape === "jar");
 
   return (
     <section className="pt-8">
@@ -89,30 +95,32 @@ function Shelf({ category, items }: { category: Category; items: Product[] }) {
         <Link
           href={`/vanity/new?category=${encodeURIComponent(category)}`}
           aria-label={`${category} 추가`}
-          className="flex h-11 items-center px-6 text-[15px] text-sub"
+          className="flex h-11 items-center gap-1.5 px-6 text-[15px] text-sub"
         >
+          <PlusIcon />
           추가
         </Link>
       </div>
       {rows.map((row) => (
         <div key={row[0].id} className="relative">
-          {/* 병이 서 있는 높이(h-28)에 맞춰 선반 판을 뒤에 깐다 */}
-          <div className="absolute inset-x-0 top-28">
-            <ShelfBoard />
+          {/* 물건 바닥이 선반 윗면에 오도록 물건 높이보다 3만큼 위에 깐다 */}
+          <div className={`absolute inset-x-3 ${low ? "top-13" : "top-25"}`}>
+            <Shelf ends />
           </div>
           <ul className="relative grid grid-cols-4 px-3">
             {row.map((product) => (
               <li key={product.id} className="min-w-0">
                 <Link href={`/vanity/${product.id}`} className="block px-1 pb-3">
-                  <span className="flex h-28 items-end justify-center">
+                  <span
+                    className={`flex items-end justify-center ${low ? "h-16" : "h-28"}`}
+                  >
                     <ShelfBottle look={lookOf(product)} />
                   </span>
-                  <span className="mt-4 line-clamp-2 text-center text-[13px] leading-snug">
+                  <span className="mt-6 line-clamp-2 text-center text-[13px] leading-snug">
                     {product.name}
                   </span>
-                  <span className="mt-0.5 block text-center text-xs text-sub">
-                    {traitOf(product)}
-                  </span>
+                  <Traits items={traitsOf(product)} />
+                  <ExpiryNote expiresOn={product.expires_on} />
                 </Link>
               </li>
             ))}
@@ -123,19 +131,64 @@ function Shelf({ category, items }: { category: Category; items: Product[] }) {
   );
 }
 
+function Traits({ items }: { items: string[] }) {
+  return (
+    <span className="mt-1.5 flex flex-wrap justify-center gap-1 empty:hidden">
+      {items.map((item) => (
+        <span
+          key={item}
+          className="rounded-full border border-line bg-paper/60 px-2 py-0.5 text-xs text-sub"
+        >
+          {item}
+        </span>
+      ))}
+    </span>
+  );
+}
+
+function PlusIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 16 16"
+      className="size-3.5"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+    >
+      <path d="M8 2v12M2 8h12" />
+    </svg>
+  );
+}
+
+/** 유통기한이 가깝거나 지난 제품에만 표시한다 */
+function ExpiryNote({ expiresOn }: { expiresOn: string | null }) {
+  const expiry = expiryOf(expiresOn, todayIso());
+  if (!expiry || expiry.state === "ok") return null;
+  return (
+    <span className="mt-0.5 block text-center text-xs text-rest">
+      <span className="sr-only">유통기한 </span>
+      {expiry.label}
+    </span>
+  );
+}
+
 function EmptyShelf({ category }: { category: Category }) {
   return (
     <section>
       <div className="flex h-29 items-end justify-between px-6">
-        <div className="pb-4">
+        <div className="pb-6">
           <h2 className="emph text-lg">{category}</h2>
           <p className="text-sm text-sub">비어 있어요</p>
         </div>
-        <div className="flex w-24 justify-center opacity-35">
+        <div className="relative z-10 flex w-24 justify-center opacity-45">
           <ShelfBottle look={defaultLook(category)} />
         </div>
       </div>
-      <ShelfBoard />
+      <div className="-mt-3 px-3">
+        <Shelf ends />
+      </div>
     </section>
   );
 }
@@ -145,7 +198,7 @@ function ShelfBottle({ look }: { look: Look }) {
   return (
     <Bottle
       look={look}
-      className={look.shape === "jar" ? "h-13 w-auto" : "h-24 w-auto"}
+      className={look.shape === "jar" ? "h-12 w-auto" : "h-27 w-auto"}
     />
   );
 }

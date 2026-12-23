@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import "@fontsource/gowun-dodum/index.css";
+import "@fontsource-variable/pretendard/index.css";
 import "./globals.css";
 import { BottomNav } from "@/components/bottom-nav";
 
@@ -12,7 +12,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#f6e9ea",
+  themeColor: "#f8ecea",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

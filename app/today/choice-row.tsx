@@ -15,7 +15,7 @@ export function ChoiceRow({
       type="button"
       aria-pressed={on}
       onClick={onToggle}
-      className={`flex min-h-17 w-full items-center gap-3 border-b border-shelf px-6 text-left -outline-offset-2 ${
+      className={`flex min-h-17 w-full items-center gap-3 border-b border-line px-6 text-left -outline-offset-2 ${
         on ? "bg-wall" : ""
       }`}
     >
@@ -24,7 +24,7 @@ export function ChoiceRow({
       <svg
         aria-hidden="true"
         viewBox="0 0 24 24"
-        className={`size-6 shrink-0 ${on ? "" : "invisible"}`}
+        className={`size-6 shrink-0 text-rose ${on ? "" : "invisible"}`}
         fill="none"
         stroke="currentColor"
         strokeWidth="1.8"

@@ -60,7 +60,7 @@ export function TodayForm({ cleansers }: { cleansers: Cleanser[] }) {
       <div
         role="group"
         aria-labelledby="cleansing"
-        className="-mx-6 mt-5 border-t border-shelf"
+        className="-mx-6 mt-5 border-t border-line"
       >
         {cleansers.map(({ id, name, type }) => (
           <ChoiceRow

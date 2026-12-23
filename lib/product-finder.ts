@@ -3,7 +3,7 @@ import "server-only";
 import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { z } from "zod";
-import { BUILDS, parseLook, SHAPES, type Look } from "./look";
+import { BUILDS, MATERIALS, parseLook, SHAPES, type Look } from "./look";
 import {
   CATEGORIES,
   CLEANSER_TYPES,
@@ -56,7 +56,9 @@ const LookSchema = z.object({
   build: z.enum(BUILDS),
   body: z.string().describe("몸통 색 #rrggbb. 색이 든 용기는 용기 색, 색 없는 투명 용기는 내용물 색"),
   cap: z.string().describe("뚜껑 색 #rrggbb"),
-  clear: z.boolean().describe("색 없이 투명한 용기면 true. 파란 유리처럼 색이 들었으면 false"),
+  material: z
+    .enum(MATERIALS.map(({ key }) => key))
+    .describe("clear: 색 없이 투명, tinted: 색이 들어간 채로 속이 비침, opaque: 속이 안 비침"),
   label: z.string().nullable().describe("붙인 라벨의 색 #rrggbb. 몸통에 바로 인쇄했으면 null"),
   ink: z.string().describe("글자 색 #rrggbb"),
   text: z.string().describe("용기에서 가장 크게 보이는 글자, 20자까지"),

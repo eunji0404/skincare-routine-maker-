@@ -29,7 +29,9 @@ alter table public.products
   -- 광고에서 앞세우는 성분과 공개된 함량
   add column if not exists concepts jsonb not null default '[]',
   -- 선반에 그릴 용기 모습
-  add column if not exists look jsonb;
+  add column if not exists look jsonb,
+  -- 유통기한. 모르면 비워 둔다.
+  add column if not exists expires_on date;
 
 -- 브라우저에서는 이 표를 직접 읽거나 쓸 수 없고, 앱 서버(secret key)만 쓸 수 있다.
 alter table public.products enable row level security;

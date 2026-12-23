@@ -12,6 +12,29 @@ export function formatToday(now: Date = new Date()): string {
   }).format(now);
 }
 
+/** 한국 날짜를 "2026-12-23" 모양으로. 날짜끼리 비교하거나 저장할 때 쓴다. */
+export function todayIso(now: Date = new Date()): string {
+  return new Intl.DateTimeFormat("sv-SE", { timeZone: TIME_ZONE }).format(now);
+}
+
+/** "2026-02-30"처럼 달력에 없는 날짜는 걸러 낸다 */
+export function isIsoDate(text: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) return false;
+  const date = new Date(`${text}T00:00:00Z`);
+  return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(text);
+}
+
+/** from에서 to까지 며칠인지. to가 더 이르면 음수 */
+export function daysBetween(from: string, to: string): number {
+  return Math.round((Date.parse(to) - Date.parse(from)) / DAY_MS);
+}
+
+/** "2027-03-01" → "2027년 3월 1일" */
+export function formatIsoDate(iso: string): string {
+  const [year, month, day] = iso.split("-").map(Number);
+  return `${year}년 ${month}월 ${day}일`;
+}
+
 /** 오늘까지 최근 7일의 요일과 날짜. 마지막이 오늘이다. */
 export function lastSevenDays(
   now: Date = new Date(),

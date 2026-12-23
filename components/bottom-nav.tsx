@@ -4,10 +4,14 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const TABS = [
-  { href: "/", label: "홈" },
-  { href: "/vanity", label: "내 화장대" },
-  { href: "/today", label: "오늘의 조합" },
-  { href: "/logs", label: "기록" },
+  { href: "/", label: "홈", icon: "M4 10.5 12 4l8 6.5V20h-5.5v-6h-5v6H4z" },
+  { href: "/vanity", label: "내 화장대",
+    // 스포이드 병
+    icon: "M10.5 7V4.5a1.5 1.5 0 0 1 3 0V7M9 7h6v3H9zM9.5 10c-2 .6-3 1.8-3 3.6V19a1.5 1.5 0 0 0 1.5 1.5h8a1.5 1.5 0 0 0 1.5-1.5v-5.4c0-1.8-1-3-3-3.6M6.5 15h11" },
+  { href: "/today", label: "오늘의 조합",
+    icon: "M4.5 7.5a3 3 0 1 0 6 0a3 3 0 1 0-6 0M13.5 7.5a3 3 0 1 0 6 0a3 3 0 1 0-6 0M4.5 16.5a3 3 0 1 0 6 0a3 3 0 1 0-6 0M13.5 16.5a3 3 0 1 0 6 0a3 3 0 1 0-6 0" },
+  { href: "/logs", label: "기록",
+    icon: "M9 5H6v15.5h12V5h-3M9 3.5h6V7H9zM9 11.5h6M9 15.5h4" },
 ];
 
 export function BottomNav() {
@@ -16,7 +20,7 @@ export function BottomNav() {
   return (
     <nav
       aria-label="주요 메뉴"
-      className="fixed inset-x-0 bottom-0 mx-auto max-w-md bg-paper pb-[env(safe-area-inset-bottom)]"
+      className="fixed inset-x-0 bottom-0 mx-auto max-w-md border-t border-line bg-paper pb-[env(safe-area-inset-bottom)]"
     >
       <ul className="flex justify-between px-3">
         {TABS.map((tab) => {
@@ -31,10 +35,23 @@ export function BottomNav() {
               <Link
                 href={tab.href}
                 aria-current={active ? "page" : undefined}
-                className={`flex h-16 min-w-14 items-center justify-center px-3 text-[15px] ${
-                  active ? "emph text-ink" : "text-sub"
+                className={`flex h-17 min-w-16 flex-col items-center justify-center gap-1 px-2 text-[13px] ${
+                  active ? "emph text-rose" : "text-sub"
                 }`}
               >
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  className="size-6"
+                  fill={active ? "currentColor" : "none"}
+                  fillOpacity=".22"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinejoin="round"
+                  strokeLinecap="round"
+                >
+                  <path d={tab.icon} />
+                </svg>
                 {tab.label}
               </Link>
             </li>

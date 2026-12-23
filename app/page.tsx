@@ -3,7 +3,7 @@ import { connection } from "next/server";
 import { Bottle } from "@/components/bottle";
 import { primaryButton } from "@/components/button-style";
 import { SafetyNotice } from "@/components/safety-notice";
-import { ShelfBoard, Wall } from "@/components/wall";
+import { Shelf, Wall } from "@/components/wall";
 import { formatToday } from "@/lib/date";
 import type { Look } from "@/lib/look";
 import { defaultLook } from "@/lib/product";
@@ -28,13 +28,15 @@ export default async function HomePage() {
           <br />
           무엇을 바를까요?
         </h1>
-        <div className="-mx-2 mt-14 grid grid-cols-3 items-end justify-items-center">
+        <div className="-mx-2 relative z-10 mt-14 grid grid-cols-3 items-end justify-items-center">
           {ACTIVES.map(({ name, look }) => (
-            <Bottle key={name} look={look} />
+            <Bottle key={name} look={look} className="h-auto max-w-full" />
           ))}
         </div>
       </Wall>
-      <ShelfBoard />
+      <div className="-mt-3">
+        <Shelf />
+      </div>
 
       <div className="px-6">
         <h2 className="sr-only">액티브 기록판</h2>

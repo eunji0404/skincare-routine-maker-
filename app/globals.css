@@ -2,15 +2,18 @@
 
 /* 앱 전체에서 쓰는 색. 색을 바꾸고 싶으면 여기만 고치면 됩니다. */
 @theme {
-  --color-room: #ecdcde; /* PC에서 앱 바깥쪽 */
-  --color-wall: #f6e9ea; /* 선반 뒤 벽 */
-  --color-paper: #fffafa; /* 글이 놓이는 바탕 */
-  --color-shelf: #e6cdd2; /* 선반과 구분선 */
-  --color-ink: #4a2b38;
-  --color-sub: #8a6270;
-  --color-rest: #b83c60; /* 쉬는 날, 주의 표시 */
+  --color-room: #f3d9d8; /* PC에서 앱 바깥쪽 */
+  --color-wall: #f8ecea; /* 선반 뒤 벽 */
+  --color-paper: #fffaf9; /* 글이 놓이는 바탕 */
+  --color-blush: #f5dedf; /* 고를 수 있는 칸, 비어 있는 막대 */
+  --color-line: #ecd3d2; /* 구분선 */
+  --color-shelf: #f3e1d8; /* 나무 선반 */
+  --color-rose: #a85a64; /* 버튼, 고른 것 */
+  --color-ink: #2b1b20;
+  --color-sub: #7b6268;
+  --color-rest: #b83252; /* 쉬는 날, 주의 표시 */
 
-  --font-sans: "Gowun Dodum", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  --font-sans: "Pretendard Variable", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
 }
 
 :root {
@@ -26,9 +29,8 @@ body {
   overflow-wrap: break-word;
 }
 
-/* 고운돋움은 굵은 글씨가 없어서 테두리를 살짝 둘러 강조한다 */
 @utility emph {
-  -webkit-text-stroke: 0.4px currentColor;
+  font-weight: 600;
 }
 
 @layer base {

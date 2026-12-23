@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ShelfBoard, Wall } from "@/components/wall";
+import { Wall } from "@/components/wall";
 import { CATEGORIES } from "@/lib/product";
 import { productStore } from "@/lib/products-db";
 import { understand } from "@/lib/understand";
@@ -21,7 +21,6 @@ export default async function NewProductPage({
       <Wall>
         <h1 className="emph pb-6 text-[29px] tracking-tight">제품 추가</h1>
       </Wall>
-      <ShelfBoard />
       <ProductFinder
         initialCategory={CATEGORIES.find((c) => c === category)}
         ownedRoles={ownedRoles}

@@ -4,7 +4,9 @@ import { notFound } from "next/navigation";
 import { Bottle } from "@/components/bottle";
 import { secondaryButton } from "@/components/button-style";
 import { SourceLinks } from "@/components/source-links";
-import { ShelfBoard, Wall } from "@/components/wall";
+import { Shelf, Wall } from "@/components/wall";
+import { formatIsoDate, todayIso } from "@/lib/date";
+import { expiryOf } from "@/lib/expiry";
 import { lookOf, TEXTURES } from "@/lib/product";
 import { productStore } from "@/lib/products-db";
 import { understand } from "@/lib/understand";
@@ -21,6 +23,7 @@ export default async function ProductPage({
   const product = await store.get(id);
   if (!product) notFound();
 
+  const expiry = expiryOf(product.expires_on, todayIso());
   const understanding = understand(product);
   const sameRoleCount = (await store.list()).filter(
     (other) =>
@@ -40,20 +43,34 @@ export default async function ProductPage({
         >
           내 화장대로
         </Link>
-        <div className="mt-6 flex justify-center">
+        <div className="relative z-10 mt-6 flex justify-center">
           <Bottle look={lookOf(product)} />
         </div>
       </Wall>
-      <ShelfBoard />
+      <div className="-mt-3">
+        <Shelf />
+      </div>
 
-      <div className="px-6 pt-7">
+      <div className="bg-wall px-6 pt-8 pb-7">
         <p className="text-[15px] text-sub">
           {[product.brand, kind].filter(Boolean).join(" · ")}
         </p>
         <h1 className="emph mt-1 text-2xl leading-snug">{product.name}</h1>
+        {product.expires_on && expiry && (
+          <p
+            className={`mt-2 text-[15px] ${
+              expiry.state === "ok" ? "text-sub" : "text-rest"
+            }`}
+          >
+            유통기한 {formatIsoDate(product.expires_on)}, {expiry.label}
+          </p>
+        )}
 
+      </div>
+
+      <div className="px-6">
         {(understanding.role || understanding.verdicts.length > 0) && (
-          <div className="-mx-6 mt-6 bg-wall px-6 py-6">
+          <div className="-mx-6 border-b-12 border-wall px-6 py-7">
             <UnderstandingView
               understanding={understanding}
               sameRoleCount={sameRoleCount}
@@ -85,7 +102,7 @@ export default async function ProductPage({
                         <span
                           key={n}
                           className={`h-2 rounded-full ${
-                            score && n <= score ? "bg-ink" : "bg-wall"
+                            score && n <= score ? "bg-rose" : "bg-blush"
                           }`}
                         />
                       ))}

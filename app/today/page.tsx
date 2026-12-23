@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { SafetyNotice } from "@/components/safety-notice";
-import { ShelfBoard, Wall } from "@/components/wall";
+import { Wall } from "@/components/wall";
 import { productStore } from "@/lib/products-db";
 import { TodayForm } from "./today-form";
 
@@ -20,7 +20,6 @@ export default async function TodayPage() {
         <h1 className="emph text-[29px] tracking-tight">오늘 피부는 어때요?</h1>
         <p className="mt-1 pb-7 text-[15px] text-sub">여러 개를 골라도 돼요.</p>
       </Wall>
-      <ShelfBoard />
       <div className="px-6">
         <TodayForm cleansers={cleansers} />
         <SafetyNotice />

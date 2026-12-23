@@ -12,10 +12,11 @@ import {
   type ProductInput,
 } from "@/lib/product";
 import { saveProduct } from "./actions";
+import { ExpiryField } from "./expiry-field";
 import { LookEditor } from "./look-editor";
 
 const INPUT =
-  "mt-2 w-full border-b border-shelf bg-transparent py-2 text-lg placeholder:text-sub/70 focus:border-ink focus:outline-none";
+  "mt-2 w-full border-b border-line bg-transparent py-2 text-lg placeholder:text-sub/70 focus:border-rose focus:outline-none";
 
 export function ProductForm({
   id,
@@ -90,6 +91,11 @@ export function ProductForm({
           className={INPUT}
         />
       </label>
+
+      <ExpiryField
+        name="expires_on"
+        defaultValue={product.expires_on ?? undefined}
+      />
 
       <label className="block">
         <span className="emph">브랜드</span> <Optional />
@@ -193,7 +199,7 @@ function Choices({
       {options.map((option) => (
         <label
           key={option}
-          className="relative flex h-11 cursor-pointer items-center rounded-full border border-shelf px-4 has-checked:border-ink has-checked:bg-ink has-checked:text-white has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink"
+          className="relative flex h-11 cursor-pointer items-center rounded-full bg-blush px-4 has-checked:bg-rose has-checked:text-white has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink"
         >
           <input
             type="radio"
@@ -244,7 +250,7 @@ function ScoreInput({
               onEdit();
             }}
             className={`h-11 rounded-lg ${
-              value !== null && n <= value ? "bg-ink text-white" : "bg-wall"
+              value !== null && n <= value ? "bg-rose text-white" : "bg-blush"
             }`}
           >
             {n}

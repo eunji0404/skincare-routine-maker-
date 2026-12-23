@@ -1,3 +1,4 @@
+import { isIsoDate } from "./date";
 import { parseLook, type Look, type Shape } from "./look";
 import { detectActives } from "./understand";
 
@@ -53,6 +54,8 @@ export type ProductInput = {
   actives: string[];
   /** 선반에 그릴 용기 모습. 모르면 null이고 종류별 기본 그림을 쓴다. */
   look: Look | null;
+  /** 유통기한 (예: 2027-03-01). 모르면 null */
+  expires_on: string | null;
 };
 
 export type Product = ProductInput & {
@@ -62,7 +65,10 @@ export type Product = ProductInput & {
 };
 
 /** AI가 찾은 결과. 사용자가 확인하고 저장하기 전의 값이다. */
-export type FoundProduct = Omit<ProductInput, "category" | "actives"> & {
+export type FoundProduct = Omit<
+  ProductInput,
+  "category" | "actives" | "expires_on"
+> & {
   category: Category | null;
   ingredients_from: "photo" | "web" | null;
   ingredients_complete: boolean;
@@ -120,6 +126,11 @@ export function parseProductForm(
   if (name.length > 100) return { error: "제품 이름은 100자까지 적을 수 있어요." };
   if (!category) return { error: "제품 종류를 골라 주세요." };
 
+  const expiresOn = text("expires_on");
+  if (expiresOn && !isIsoDate(expiresOn)) {
+    return { error: "유통기한 날짜를 다시 확인해 주세요." };
+  }
+
   const cleansing = category === "클렌징";
   const cleanserType = oneOf(CLEANSER_TYPES, text("cleanser_type"));
   if (cleansing && !cleanserType) {
@@ -154,18 +165,19 @@ export function parseProductForm(
         .slice(0, 10),
       concepts: parseConcepts(text("concepts")),
       look: parseLook(parseJson(text("look"))),
+      expires_on: expiresOn || null,
     },
   };
 }
 
-const CATEGORY_LOOK: Record<Category, Pick<Look, "shape" | "body" | "clear">> = {
-  클렌징: { shape: "pump", body: "#c9dae8", clear: false },
-  토너: { shape: "bottle", body: "#f0b9c8", clear: true },
-  세럼: { shape: "dropper", body: "#eeb464", clear: false },
-  로션: { shape: "pump", body: "#f3e3d3", clear: false },
-  크림: { shape: "jar", body: "#f3edf4", clear: false },
-  선크림: { shape: "tube", body: "#f7dc8e", clear: false },
-  기타: { shape: "tube", body: "#e9e2ec", clear: false },
+const CATEGORY_LOOK: Record<Category, Pick<Look, "shape" | "body" | "material">> = {
+  클렌징: { shape: "pump", body: "#c9dae8", material: "opaque" },
+  토너: { shape: "bottle", body: "#f0b9c8", material: "clear" },
+  세럼: { shape: "dropper", body: "#d98f3c", material: "tinted" },
+  로션: { shape: "pump", body: "#f3e3d3", material: "opaque" },
+  크림: { shape: "jar", body: "#f3edf4", material: "opaque" },
+  선크림: { shape: "tube", body: "#f7dc8e", material: "opaque" },
+  기타: { shape: "tube", body: "#e9e2ec", material: "opaque" },
 };
 
 const CLEANSER_SHAPE: Partial<Record<CleanserType, Shape>> = {
@@ -194,12 +206,13 @@ export function defaultLook(
 /** 선반에 그릴 모습 */
 export function lookOf(product: Product): Look {
   return (
-    product.look ?? defaultLook(product.category, product.cleanser_type)
+    parseLook(product.look) ??
+    defaultLook(product.category, product.cleanser_type)
   );
 }
 
-/** 비슷한 제품끼리 구분하는 짧은 특징 (예: "AHA · 쫀쫀") */
-export function traitOf({ actives, viscosity, weight }: Product): string {
+/** 비슷한 제품끼리 구분하는 짧은 특징 (예: "AHA", "쫀쫀") */
+export function traitsOf({ actives, viscosity, weight }: Product): string[] {
   const texture =
     viscosity !== null && viscosity >= 4
       ? "쫀쫀"
@@ -210,5 +223,5 @@ export function traitOf({ actives, viscosity, weight }: Product): string {
           : weight !== null && weight <= 2
             ? "가벼움"
             : null;
-  return [...actives.slice(0, 2), texture].filter(Boolean).join(" · ");
+  return [...actives.slice(0, 2), ...(texture ? [texture] : [])];
 }

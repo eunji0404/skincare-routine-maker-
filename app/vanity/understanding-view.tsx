@@ -65,7 +65,7 @@ function EvidenceLink({
       href={href}
       target="_blank"
       rel="noreferrer"
-      className="inline-flex min-h-11 items-center underline underline-offset-4"
+      className="inline-flex min-h-11 items-center text-rose underline underline-offset-4"
     >
       {children}
     </a>
