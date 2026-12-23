@@ -23,9 +23,9 @@ export type BoardItem = {
  * 액티브를 보여 준다.
  */
 export async function loadBoard(): Promise<BoardItem[]> {
-  const store = activeStore();
+  const store = await activeStore();
   const [products, uses, settings] = await Promise.all([
-    productStore().list(),
+    productStore().then((store) => store.list()),
     store.uses(),
     store.settings(),
   ]);

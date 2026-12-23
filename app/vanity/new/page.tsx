@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Wall } from "@/components/wall";
+import { canUseAi } from "@/lib/access";
 import { CATEGORIES } from "@/lib/product";
 import { productStore } from "@/lib/products-db";
 import { understand } from "@/lib/understand";
@@ -11,7 +12,7 @@ export default async function NewProductPage({
   searchParams,
 }: PageProps<"/vanity/new">) {
   const { category } = await searchParams;
-  const products = await productStore().list();
+  const products = await (await productStore()).list();
   const ownedRoles = products
     .map((product) => understand(product).role)
     .filter((role) => role !== null);
@@ -24,7 +25,7 @@ export default async function NewProductPage({
       <ProductFinder
         initialCategory={CATEGORIES.find((c) => c === category)}
         ownedRoles={ownedRoles}
-        aiReady={Boolean(process.env.ANTHROPIC_API_KEY)}
+        aiReady={await canUseAi()}
       />
     </>
   );

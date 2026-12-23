@@ -3,7 +3,9 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Bottle } from "@/components/bottle";
 import { primaryButton } from "@/components/button-style";
+import { ExampleLink } from "@/components/example-link";
 import { Shelf, Wall } from "@/components/wall";
+import { inExample } from "@/lib/access";
 import { todayIso } from "@/lib/date";
 import { expiryOf } from "@/lib/expiry";
 import type { Look } from "@/lib/look";
@@ -25,7 +27,7 @@ const PER_SHELF = 4;
 
 export default async function VanityPage() {
   await connection();
-  const products = await productStore().list();
+  const products = await (await productStore()).list();
   // 제품이 하나라도 있으면 빈 선반은 숨긴다
   const shelves = CATEGORIES.map((category) => ({
     category,
@@ -52,7 +54,7 @@ export default async function VanityPage() {
             제품 추가
           </Link>
         </div>
-        {usesLocalFile() && (
+        {usesLocalFile() && !(await inExample()) && (
           <p className="mt-4 text-[13px] leading-relaxed text-rest">
             아직 Supabase를 연결하지 않아서 이 컴퓨터에만 저장돼요.
           </p>
@@ -74,6 +76,7 @@ export default async function VanityPage() {
           </Link>
         </div>
       )}
+      <ExampleLink />
     </div>
   );
 }

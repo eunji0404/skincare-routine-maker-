@@ -2,6 +2,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Bottle } from "@/components/bottle";
 import { primaryButton, secondaryButton } from "@/components/button-style";
+import { ExampleLink } from "@/components/example-link";
 import { MorningPicker } from "@/components/morning-picker";
 import { SafetyNotice } from "@/components/safety-notice";
 import { Shelf, Wall } from "@/components/wall";
@@ -17,7 +18,7 @@ export default async function HomePage() {
   // 빌드한 날이 아니라 접속한 날의 날짜가 나오게 한다
   await connection();
   const today = todayIso();
-  const [board, logs] = await Promise.all([loadBoard(), dailyLogStore().list()]);
+  const [board, logs] = await Promise.all([loadBoard(), dailyLogStore().then((store) => store.list())]);
   const morning = logs.find(({ date }) => date === today)?.morning ?? null;
   const rows: BoardItem[][] = [];
   for (let i = 0; i < board.length; i += PER_SHELF) {
@@ -128,6 +129,7 @@ function EmptyBoard() {
       <Link href="/vanity/new" className={`mt-6 ${secondaryButton}`}>
         제품 추가하기
       </Link>
+      <ExampleLink />
     </div>
   );
 }

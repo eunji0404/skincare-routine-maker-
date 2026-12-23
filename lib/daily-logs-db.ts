@@ -2,7 +2,7 @@ import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { DailyLog } from "./daily-log";
-import { localTable, supabase } from "./storage";
+import { openStorage, type JsonTable } from "./storage";
 
 /** 날마다 한 줄인 피부 기록을 읽고 쓰는 곳 */
 type Store = {
@@ -12,9 +12,9 @@ type Store = {
   update(date: string, change: Partial<Omit<DailyLog, "date">>): Promise<void>;
 };
 
-export function dailyLogStore(): Store {
-  const client = supabase();
-  return client ? supabaseStore(client) : localStore;
+export async function dailyLogStore(): Promise<Store> {
+  const { client, table } = await openStorage();
+  return client ? supabaseStore(client) : jsonStore(table("daily_logs"));
 }
 
 /** Supabase에 표를 아직 만들지 않았을 때의 오류 번호 */
@@ -43,18 +43,18 @@ function supabaseStore(client: SupabaseClient): Store {
   };
 }
 
-const table = localTable<DailyLog>("daily_logs");
-
-const localStore: Store = {
-  async list() {
-    return (await table.readAll()).sort((a, b) => b.date.localeCompare(a.date));
-  },
-  async update(date, change) {
-    const logs = await table.readAll();
-    const old = logs.find((log) => log.date === date);
-    await table.writeAll([
-      ...logs.filter((log) => log.date !== date),
-      { date, skin_states: [], morning: null, ...old, ...change },
-    ]);
-  },
-};
+function jsonStore(table: JsonTable<DailyLog>): Store {
+  return {
+    async list() {
+      return (await table.readAll()).sort((a, b) => b.date.localeCompare(a.date));
+    },
+    async update(date, change) {
+      const logs = await table.readAll();
+      const old = logs.find((log) => log.date === date);
+      await table.writeAll([
+        ...logs.filter((log) => log.date !== date),
+        { date, skin_states: [], morning: null, ...old, ...change },
+      ]);
+    },
+  };
+}

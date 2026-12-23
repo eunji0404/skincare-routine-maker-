@@ -26,9 +26,9 @@ export default async function LogsPage({ searchParams }: PageProps<"/logs">) {
     typeof asked === "string" && isIsoDate(asked) && asked <= today ? asked : today;
 
   const [products, uses, logs] = await Promise.all([
-    productStore().list(),
-    activeStore().uses(),
-    dailyLogStore().list(),
+    productStore().then((store) => store.list()),
+    activeStore().then((store) => store.uses()),
+    dailyLogStore().then((store) => store.list()),
   ]);
   const productOf = (id: string | null) => products.find((p) => p.id === id);
   /** 바르는 순서. 화장대에서 뺀 제품은 맨 뒤 */

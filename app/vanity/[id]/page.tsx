@@ -19,7 +19,7 @@ export default async function ProductPage({
   params,
 }: PageProps<"/vanity/[id]">) {
   const { id } = await params;
-  const store = productStore();
+  const store = await productStore();
   const product = await store.get(id);
   if (!product) notFound();
 

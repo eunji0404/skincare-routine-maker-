@@ -34,6 +34,11 @@ body {
 }
 
 @layer base {
+  /* 화면 위에 붙은 예시 띠가 옮겨 간 자리를 가리지 않게 한다 */
+  html:has([data-example]) {
+    scroll-padding-top: 3.25rem;
+  }
+
   :focus-visible {
     outline: 2px solid var(--color-ink);
     outline-offset: 2px;

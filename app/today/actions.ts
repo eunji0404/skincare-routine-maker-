@@ -1,5 +1,6 @@
 "use server";
 
+import { canUseAi } from "@/lib/access";
 import type { Time } from "@/lib/actives";
 import { activeStore } from "@/lib/actives-db";
 import { currentSlot } from "@/lib/date";
@@ -58,9 +59,9 @@ export async function recommend(input: {
   if (states.length === 0) return { error: "오늘 피부 상태를 하나 이상 골라 주세요." };
 
   try {
-    const store = activeStore();
+    const store = await activeStore();
     const [products, uses, settings] = await Promise.all([
-      productStore().list(),
+      productStore().then((store) => store.list()),
       store.uses(),
       store.settings(),
     ]);
@@ -81,7 +82,7 @@ export async function recommend(input: {
     const cleansers = products.filter(({ id }) => input.cleanserIds.includes(id));
 
     let choices: (AiChoice | null)[] = plans.map(() => null);
-    if (process.env.ANTHROPIC_API_KEY) {
+    if (await canUseAi()) {
       try {
         choices = await chooseWithAi(plans, states, cleansers);
       } catch (error) {

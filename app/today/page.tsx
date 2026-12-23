@@ -12,7 +12,7 @@ export const maxDuration = 60;
 
 export default async function TodayPage() {
   await connection();
-  const products = await productStore().list();
+  const products = await (await productStore()).list();
   const cleansers = products
     .filter((p) => p.category === "클렌징")
     .map(({ id, name, cleanser_type }) => ({ id, name, type: cleanser_type }));

@@ -3,7 +3,7 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { ActiveSetting, Time, Use } from "./actives";
-import { isUuid, localTable, supabase } from "./storage";
+import { isUuid, openStorage, type JsonTable } from "./storage";
 
 /** 사용 기록과 액티브 간격 설정을 읽고 쓰는 곳 */
 type Store = {
@@ -19,9 +19,11 @@ type Store = {
   removeSetting(activeName: string): Promise<void>;
 };
 
-export function activeStore(): Store {
-  const client = supabase();
-  return client ? supabaseStore(client) : localStore;
+export async function activeStore(): Promise<Store> {
+  const { client, table } = await openStorage();
+  return client
+    ? supabaseStore(client)
+    : jsonStore(table("product_uses"), table("active_settings"));
 }
 
 /** 화면에 쓸 만큼만 읽는다 */
@@ -82,49 +84,51 @@ function supabaseStore(client: SupabaseClient): Store {
   };
 }
 
-const useTable = localTable<Use>("product_uses");
-const settingTable = localTable<ActiveSetting>("active_settings");
-
-const localStore: Store = {
-  async uses() {
-    // 나중에 적은 것이 앞에 오게 뒤집은 뒤 날짜순으로 놓는다
-    const uses = (await useTable.readAll()).reverse();
-    return uses.sort((a, b) => b.date.localeCompare(a.date));
-  },
-  async addUse(use) {
-    const uses = await useTable.readAll();
-    const same = uses.some(
-      ({ date, time, product_id }) =>
-        date === use.date && time === use.time && product_id === use.product_id,
-    );
-    if (!same) await useTable.writeAll([...uses, { ...use, id: randomUUID() }]);
-  },
-  async removeUse(id) {
-    await useTable.writeAll((await useTable.readAll()).filter((u) => u.id !== id));
-  },
-  async keepOnly(date, time, productIds) {
-    await useTable.writeAll(
-      (await useTable.readAll()).filter(
-        (use) =>
-          use.date !== date ||
-          use.time !== time ||
-          use.product_id === null ||
-          productIds.includes(use.product_id),
-      ),
-    );
-  },
-  settings: settingTable.readAll,
-  async saveSetting(setting) {
-    const others = (await settingTable.readAll()).filter(
-      ({ active_name }) => active_name !== setting.active_name,
-    );
-    await settingTable.writeAll([...others, setting]);
-  },
-  async removeSetting(activeName) {
-    await settingTable.writeAll(
-      (await settingTable.readAll()).filter(
-        ({ active_name }) => active_name !== activeName,
-      ),
-    );
-  },
-};
+function jsonStore(
+  useTable: JsonTable<Use>,
+  settingTable: JsonTable<ActiveSetting>,
+): Store {
+  return {
+    async uses() {
+      // 나중에 적은 것이 앞에 오게 뒤집은 뒤 날짜순으로 놓는다
+      const uses = (await useTable.readAll()).reverse();
+      return uses.sort((a, b) => b.date.localeCompare(a.date));
+    },
+    async addUse(use) {
+      const uses = await useTable.readAll();
+      const same = uses.some(
+        ({ date, time, product_id }) =>
+          date === use.date && time === use.time && product_id === use.product_id,
+      );
+      if (!same) await useTable.writeAll([...uses, { ...use, id: randomUUID() }]);
+    },
+    async removeUse(id) {
+      await useTable.writeAll((await useTable.readAll()).filter((u) => u.id !== id));
+    },
+    async keepOnly(date, time, productIds) {
+      await useTable.writeAll(
+        (await useTable.readAll()).filter(
+          (use) =>
+            use.date !== date ||
+            use.time !== time ||
+            use.product_id === null ||
+            productIds.includes(use.product_id),
+        ),
+      );
+    },
+    settings: settingTable.readAll,
+    async saveSetting(setting) {
+      const others = (await settingTable.readAll()).filter(
+        ({ active_name }) => active_name !== setting.active_name,
+      );
+      await settingTable.writeAll([...others, setting]);
+    },
+    async removeSetting(activeName) {
+      await settingTable.writeAll(
+        (await settingTable.readAll()).filter(
+          ({ active_name }) => active_name !== activeName,
+        ),
+      );
+    },
+  };
+}

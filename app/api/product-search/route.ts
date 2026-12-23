@@ -1,4 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
+import { isOwner } from "@/lib/access";
 import { UnusableAnswerError } from "@/lib/ai";
 import { findProduct, type Photo } from "@/lib/product-finder";
 import { MAX_PHOTO_PARTS } from "@/lib/product";
@@ -13,6 +14,9 @@ function fail(status: number, error: string) {
 }
 
 export async function POST(request: Request) {
+  if (!(await isOwner())) {
+    return fail(403, "AI로 찾기는 화장대 주인만 쓸 수 있어요. 직접 입력해 주세요.");
+  }
   if (!process.env.ANTHROPIC_API_KEY) {
     return fail(503, "AI 키가 아직 없어요. 아래에서 직접 입력해 주세요.");
   }

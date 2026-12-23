@@ -15,7 +15,7 @@ export async function saveProduct(
 
   let savedId = id;
   try {
-    const store = productStore();
+    const store = await productStore();
     if (savedId) await store.update(savedId, parsed.input);
     else savedId = await store.create(parsed.input);
   } catch (error) {
@@ -29,7 +29,7 @@ export async function saveProduct(
 
 export async function deleteProduct(id: string): Promise<{ error: string }> {
   try {
-    await productStore().remove(id);
+    await (await productStore()).remove(id);
   } catch (error) {
     console.error("제품 삭제 실패:", error);
     return { error: "삭제하지 못했어요. 잠시 뒤 다시 눌러 주세요." };

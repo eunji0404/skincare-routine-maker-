@@ -32,8 +32,9 @@ export async function recordRoutine(input: {
   const states = SKIN_STATES.filter((state) => input.states?.includes(state));
 
   return save(async () => {
-    const store = activeStore();
-    const used = (await productStore().list()).filter(({ id }) => productIds.includes(id));
+    const store = await activeStore();
+    const products = await (await productStore()).list();
+    const used = products.filter(({ id }) => productIds.includes(id));
     for (const product of used) {
       await store.addUse({
         date,
@@ -44,7 +45,9 @@ export async function recordRoutine(input: {
       });
     }
     if (replace) await store.keepOnly(date, time, used.map(({ id }) => id));
-    if (states.length > 0) await dailyLogStore().update(date, { skin_states: states });
+    if (states.length > 0) {
+      await (await dailyLogStore()).update(date, { skin_states: states });
+    }
   });
 }
 
@@ -56,5 +59,5 @@ export async function recordMorning(input: {
   const problem = checkDate(input.date);
   if (problem) return { error: problem };
   const morning = MORNINGS.find(({ key }) => key === input.morning)?.key ?? null;
-  return save(() => dailyLogStore().update(input.date, { morning }));
+  return save(async () => (await dailyLogStore()).update(input.date, { morning }));
 }

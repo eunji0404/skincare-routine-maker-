@@ -3,7 +3,7 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Product, ProductInput } from "./product";
-import { isUuid, localTable, supabase } from "./storage";
+import { isUuid, openStorage, type JsonTable } from "./storage";
 
 /** 제품을 읽고 쓰는 곳. 어디에 저장할지는 lib/storage.ts 가 정한다. */
 type Store = {
@@ -14,9 +14,9 @@ type Store = {
   remove(id: string): Promise<void>;
 };
 
-export function productStore(): Store {
-  const client = supabase();
-  return client ? supabaseStore(client) : localStore;
+export async function productStore(): Promise<Store> {
+  const { client, table } = await openStorage();
+  return client ? supabaseStore(client) : jsonStore(table("products"));
 }
 
 function supabaseStore(client: SupabaseClient): Store {
@@ -50,30 +50,30 @@ function supabaseStore(client: SupabaseClient): Store {
   };
 }
 
-const { readAll, writeAll } = localTable<Product>("products");
-
-const localStore: Store = {
-  list: readAll,
-  async get(id) {
-    return (await readAll()).find((p) => p.id === id) ?? null;
-  },
-  async create(input) {
-    const id = randomUUID();
-    const product: Product = {
-      ...input,
-      id,
-      image_urls: [],
-      created_at: new Date().toISOString(),
-    };
-    await writeAll([...(await readAll()), product]);
-    return id;
-  },
-  async update(id, input) {
-    const products = await readAll();
-    if (!products.some((p) => p.id === id)) throw new Error("없는 제품입니다.");
-    await writeAll(products.map((p) => (p.id === id ? { ...p, ...input } : p)));
-  },
-  async remove(id) {
-    await writeAll((await readAll()).filter((p) => p.id !== id));
-  },
-};
+function jsonStore({ readAll, writeAll }: JsonTable<Product>): Store {
+  return {
+    list: readAll,
+    async get(id) {
+      return (await readAll()).find((p) => p.id === id) ?? null;
+    },
+    async create(input) {
+      const id = randomUUID();
+      const product: Product = {
+        ...input,
+        id,
+        image_urls: [],
+        created_at: new Date().toISOString(),
+      };
+      await writeAll([...(await readAll()), product]);
+      return id;
+    },
+    async update(id, input) {
+      const products = await readAll();
+      if (!products.some((p) => p.id === id)) throw new Error("없는 제품입니다.");
+      await writeAll(products.map((p) => (p.id === id ? { ...p, ...input } : p)));
+    },
+    async remove(id) {
+      await writeAll((await readAll()).filter((p) => p.id !== id));
+    },
+  };
+}

@@ -75,3 +75,17 @@ create table if not exists public.daily_logs (
 alter table public.daily_logs enable row level security;
 revoke all on public.daily_logs from anon, authenticated;
 grant select, insert, update, delete on public.daily_logs to service_role;
+
+-- 8단계에서 추가: 예시 화장대를 구경하며 바꾼 내용. 내 제품과 기록은 여기에 섞이지 않는다.
+-- 하루가 지나면 앱이 지운다.
+create table if not exists public.example_rows (
+  space_id uuid not null,
+  table_name text not null,
+  date date not null,
+  rows jsonb not null,
+  primary key (space_id, table_name)
+);
+
+alter table public.example_rows enable row level security;
+revoke all on public.example_rows from anon, authenticated;
+grant select, insert, update, delete on public.example_rows to service_role;
