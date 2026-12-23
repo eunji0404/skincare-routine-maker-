@@ -1,14 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { pendingButton } from "@/components/button-style";
+import { useEffect, useRef, useState, useTransition } from "react";
+import { primaryButton } from "@/components/button-style";
 import {
   SKIN_STATES,
   toggleSkinState,
   type SkinState,
 } from "@/lib/skin-states";
+import { recommend, type Recommendation } from "./actions";
 import { ChoiceRow } from "./choice-row";
+import { RoutineResult } from "./routine-result";
 
 const HINTS: Record<SkinState, string> = {
   건조: "당기거나 푸석해요",
@@ -24,6 +26,29 @@ export function TodayForm({ cleansers }: { cleansers: Cleanser[] }) {
   const [skinStates, setSkinStates] = useState<SkinState[]>([]);
   const [usedCleansers, setUsedCleansers] = useState<string[]>([]);
   const [waterOnly, setWaterOnly] = useState(false);
+  const [result, setResult] = useState<Recommendation>();
+  const [error, setError] = useState<string>();
+  const [pending, startTransition] = useTransition();
+  const resultRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (result) resultRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [result]);
+
+  function handleRecommend() {
+    setError(undefined);
+    startTransition(async () => {
+      const answer = await recommend({
+        states: skinStates,
+        cleanserIds: usedCleansers,
+        waterOnly,
+      }).catch(() => ({
+        error: "연결이 끊겼어요. 인터넷을 확인하고 다시 눌러 주세요.",
+      }));
+      if ("error" in answer) setError(answer.error);
+      else setResult(answer.result);
+    });
+  }
 
   return (
     <>
@@ -40,11 +65,11 @@ export function TodayForm({ cleansers }: { cleansers: Cleanser[] }) {
       </div>
 
       <h2 id="cleansing" className="emph mt-10 text-2xl tracking-tight">
-        클렌징은 뭘로 했어요?
+        저녁 클렌징은 뭘로 해요?
       </h2>
       <p className="mt-1 text-[15px] leading-relaxed text-sub">
         {cleansers.length > 0 ? (
-          "두 번 씻었으면 둘 다 골라요."
+          "두 번 씻으면 둘 다 골라요. 모르면 비워 두세요."
         ) : (
           <>
             내 화장대에 클렌징을 등록하면 여기서 고를 수 있어요.{" "}
@@ -89,10 +114,25 @@ export function TodayForm({ cleansers }: { cleansers: Cleanser[] }) {
         />
       </div>
 
-      {/* 6단계에서 추천 기능으로 연결한다 */}
-      <button type="button" disabled className={`mt-8 ${pendingButton}`}>
-        조합 추천받기 (준비 중)
+      {error && (
+        <p role="alert" className="mt-6 text-center text-rest">
+          {error}
+        </p>
+      )}
+      <button
+        type="button"
+        disabled={pending}
+        onClick={handleRecommend}
+        className={`mt-8 ${primaryButton}`}
+      >
+        {pending ? "고르는 중" : result ? "다시 추천받기" : "조합 추천받기"}
       </button>
+      <div ref={resultRef} className="scroll-mt-2">
+        {result && (
+          // 새로 추천받으면 지금 바를 루틴부터 다시 보여 준다
+          <RoutineResult key={JSON.stringify(result)} result={result} />
+        )}
+      </div>
     </>
   );
 }

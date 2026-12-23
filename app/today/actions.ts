@@ -1,0 +1,122 @@
+"use server";
+
+import type { Time } from "@/lib/actives";
+import { activeStore } from "@/lib/actives-db";
+import { currentHour, todayIso } from "@/lib/date";
+import { expiryOf } from "@/lib/expiry";
+import type { Look } from "@/lib/look";
+import { lookOf, textureOf } from "@/lib/product";
+import { productStore } from "@/lib/products-db";
+import { planRoutines, reasonOf, stepsOf, type Resting } from "@/lib/routine";
+import { chooseWithAi, type AiChoice } from "@/lib/routine-ai";
+import { SKIN_STATES } from "@/lib/skin-states";
+import { isMedicine } from "@/lib/understand";
+
+export type RoutineView = {
+  date: string;
+  time: Time;
+  isToday: boolean;
+  steps: {
+    id: string;
+    name: string;
+    category: string;
+    look: Look;
+    actives: string[];
+    texture: string | null;
+    /** 발림감이 AI의 짐작인지 */
+    estimated: boolean;
+    how: string | null;
+  }[];
+  reason: string;
+  /** 최종 조합을 AI가 골랐는지. 아니면 규칙만으로 골랐다. */
+  byAi: boolean;
+  resting: Resting[];
+  notes: string[];
+};
+
+export type Recommendation = {
+  routines: RoutineView[];
+  /** 화장대에 있는 약. 앱은 언제 바를지 정하지 않는다. */
+  medicines: { id: string; name: string; actives: string[] }[];
+  /** 유통기한이 지나서 뺀 제품 */
+  expired: string[];
+};
+
+export async function recommend(input: {
+  states: string[];
+  cleanserIds: string[];
+  waterOnly: boolean;
+}): Promise<{ result: Recommendation } | { error: string }> {
+  const states = SKIN_STATES.filter((state) => input.states.includes(state));
+  if (states.length === 0) return { error: "오늘 피부 상태를 하나 이상 골라 주세요." };
+
+  try {
+    const store = activeStore();
+    const [products, uses, settings] = await Promise.all([
+      productStore().list(),
+      store.uses(),
+      store.settings(),
+    ]);
+    if (!products.some(({ category }) => category !== "클렌징")) {
+      return { error: "내 화장대에 바를 제품을 먼저 등록해 주세요." };
+    }
+    const today = todayIso();
+    const plans = planRoutines({
+      products,
+      uses,
+      settings,
+      states,
+      cleanserIds: input.cleanserIds,
+      waterOnly: input.waterOnly,
+      today,
+      now: currentHour() < 12 ? "am" : "pm",
+    });
+    const cleansers = products.filter(({ id }) => input.cleanserIds.includes(id));
+
+    let choices: (AiChoice | null)[] = plans.map(() => null);
+    if (process.env.ANTHROPIC_API_KEY) {
+      try {
+        choices = await chooseWithAi(plans, states, cleansers);
+      } catch (error) {
+        // AI가 안 되어도 규칙으로 고른 루틴은 보여 준다
+        console.error("AI 추천 실패, 규칙으로 대신함:", error);
+      }
+    }
+
+    return {
+      result: {
+        routines: plans.map((plan, i) => {
+          const steps = stepsOf(plan, choices[i]?.picks ?? plan.picks, states);
+          return {
+            date: plan.date,
+            time: plan.time,
+            isToday: plan.date === today,
+            steps: steps.map(({ product, how }) => ({
+              id: product.id,
+              name: product.name,
+              category: product.category,
+              look: lookOf(product),
+              actives: product.actives,
+              texture: textureOf(product),
+              estimated: product.estimated,
+              how,
+            })),
+            reason: choices[i]?.reason ?? reasonOf(plan, steps, states, cleansers),
+            byAi: Boolean(choices[i]),
+            resting: plan.resting,
+            notes: plan.notes,
+          };
+        }),
+        medicines: products
+          .filter(isMedicine)
+          .map(({ id, name, actives }) => ({ id, name, actives })),
+        expired: products
+          .filter(({ expires_on }) => expiryOf(expires_on, today)?.state === "expired")
+          .map(({ name }) => name),
+      },
+    };
+  } catch (error) {
+    console.error("루틴 추천 실패:", error);
+    return { error: "루틴을 짜지 못했어요. 잠시 뒤 다시 눌러 주세요." };
+  }
+}

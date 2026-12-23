@@ -7,6 +7,9 @@ import { TodayForm } from "./today-form";
 
 export const metadata: Metadata = { title: "오늘의 조합" };
 
+// AI가 조합을 고르는 데 걸리는 시간 (초)
+export const maxDuration = 60;
+
 export default async function TodayPage() {
   await connection();
   const products = await productStore().list();

@@ -1,6 +1,6 @@
-import { isIsoDate } from "./date";
-import { parseLook, type Look, type Shape } from "./look";
-import { ACTIVE_NAMES, activesOf } from "./understand";
+import { isIsoDate } from "./date.ts";
+import { parseLook, type Look, type Shape } from "./look.ts";
+import { ACTIVE_NAMES, activesOf } from "./understand.ts";
 
 /** 바르는 순서에 가깝게 늘어놓은 제품 종류. supabase/schema.sql 과 같아야 한다. */
 export const CATEGORIES = [
@@ -217,16 +217,26 @@ export function lookOf(product: Product): Look {
 }
 
 /** 비슷한 제품끼리 구분하는 짧은 특징 (예: "AHA", "쫀쫀") */
-export function traitsOf({ actives, viscosity, weight }: Product): string[] {
-  const texture =
-    viscosity !== null && viscosity >= 4
-      ? "쫀쫀"
-      : viscosity !== null && viscosity <= 2
-        ? "물처럼"
-        : weight !== null && weight >= 4
-          ? "묵직"
-          : weight !== null && weight <= 2
-            ? "가벼움"
-            : null;
-  return [...actives.slice(0, 2), ...(texture ? [texture] : [])];
+export function traitsOf(product: Product): string[] {
+  const texture = textureOf(product);
+  return [...product.actives.slice(0, 2), ...(texture ? [texture] : [])];
+}
+
+/** 발림감을 한 낱말로 (예: "쫀쫀"). 점수를 모르거나 중간이면 null */
+export function textureOf({
+  category,
+  viscosity,
+  weight,
+}: Pick<Product, "category" | "viscosity" | "weight">): string | null {
+  const byViscosity = wordFor(viscosity, "물처럼", "쫀쫀");
+  const byWeight = wordFor(weight, "가벼움", "묵직");
+  // 크림 종류는 점성보다 무게감이 더 와닿는다
+  return ["로션", "크림", "선크림"].includes(category)
+    ? (byWeight ?? (byViscosity === "쫀쫀" ? byViscosity : null))
+    : (byViscosity ?? byWeight);
+}
+
+function wordFor(score: number | null, low: string, high: string): string | null {
+  if (score === null) return null;
+  return score >= 4 ? high : score <= 2 ? low : null;
 }

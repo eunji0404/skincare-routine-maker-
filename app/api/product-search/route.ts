@@ -1,5 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
-import { findProduct, UnusableAnswerError, type Photo } from "@/lib/product-finder";
+import { UnusableAnswerError } from "@/lib/ai";
+import { findProduct, type Photo } from "@/lib/product-finder";
 import { MAX_PHOTO_PARTS } from "@/lib/product";
 
 // 웹 검색은 1분 넘게 걸릴 수 있다 (Vercel 무료 요금제의 최대값)

@@ -57,6 +57,7 @@ export function statusOf({
   setting,
   medicine,
   today,
+  time,
 }: {
   active: string;
   /** 모든 액티브의 기록 */
@@ -65,6 +66,8 @@ export function statusOf({
   /** 약이 들어 있으면 앱이 쉬라고 하지 않고 확인하라고만 한다 */
   medicine: boolean;
   today: string;
+  /** 아침이나 저녁 한때만 볼 때. 그러면 다른 때에 쓴 것은 나눠 쓴 것으로 본다. */
+  time?: Time;
 }): ActiveStatus {
   const past = uses.filter(({ date }) => date <= today);
   const mine = past.filter(({ actives }) => actives.includes(active));
@@ -97,6 +100,7 @@ export function statusOf({
     const reach = apart === "day" ? 1 : 0;
     const date = others
       .filter(({ actives }) => actives.includes(other))
+      .filter((use) => apart === "day" || !time || use.time === time)
       .map((use) => use.date)
       .sort()
       .at(-1);
