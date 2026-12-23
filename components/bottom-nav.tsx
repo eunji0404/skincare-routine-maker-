@@ -24,10 +24,10 @@ export function BottomNav() {
     >
       <ul className="flex justify-between px-3">
         {TABS.map((tab) => {
-          // 홈은 정확히 "/"일 때만, 나머지는 하위 화면에서도 켜진 상태로 둔다
+          // 홈은 "/"와 액티브 화면에서, 나머지는 하위 화면에서도 켜진 상태로 둔다
           const active =
             tab.href === "/"
-              ? pathname === "/"
+              ? pathname === "/" || pathname.startsWith("/actives/")
               : pathname === tab.href || pathname.startsWith(`${tab.href}/`);
 
           return (

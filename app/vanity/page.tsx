@@ -15,7 +15,8 @@ import {
   type Category,
   type Product,
 } from "@/lib/product";
-import { productStore, usesLocalFile } from "@/lib/products-db";
+import { productStore } from "@/lib/products-db";
+import { usesLocalFile } from "@/lib/storage";
 
 export const metadata: Metadata = { title: "내 화장대" };
 

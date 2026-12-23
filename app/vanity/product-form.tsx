@@ -7,11 +7,14 @@ import {
   CATEGORIES,
   CLEANSER_TYPES,
   defaultLook,
+  splitIngredients,
   TEXTURES,
   type Category,
   type ProductInput,
 } from "@/lib/product";
+import { activesOf, isMedicine } from "@/lib/understand";
 import { saveProduct } from "./actions";
+import { ActivePicker } from "./active-picker";
 import { ExpiryField } from "./expiry-field";
 import { LookEditor } from "./look-editor";
 
@@ -29,6 +32,15 @@ export function ProductForm({
 }) {
   const [category, setCategory] = useState<Category | undefined>(
     product.category,
+  );
+  const [name, setName] = useState(product.name ?? "");
+  const [ingredients, setIngredients] = useState(product.ingredients ?? []);
+  const found = activesOf({ name, ingredients, concepts: product.concepts });
+  // 저장된 액티브가 앱이 찾은 것과 다르면 사용자가 고친 것이다
+  const [pickedActives, setPickedActives] = useState<string[] | null>(
+    product.actives && String(product.actives) !== String(found)
+      ? product.actives
+      : null,
   );
   const [look, setLook] = useState(product.look ?? null);
   const [estimated, setEstimated] = useState(product.estimated ?? false);
@@ -86,7 +98,8 @@ export function ProductForm({
           name="name"
           required
           maxLength={100}
-          defaultValue={product.name}
+          value={name}
+          onChange={(e) => setName(e.target.value)}
           autoComplete="off"
           className={INPUT}
         />
@@ -151,6 +164,7 @@ export function ProductForm({
           name="ingredients"
           rows={4}
           defaultValue={product.ingredients?.join(", ")}
+          onChange={(e) => setIngredients(splitIngredients(e.target.value))}
           placeholder="정제수, 글리세린, 나이아신아마이드"
           className={INPUT}
         />
@@ -158,6 +172,13 @@ export function ProductForm({
           쉼표로 나눠 적어 주세요.
         </span>
       </label>
+
+      <ActivePicker
+        found={found}
+        picked={pickedActives}
+        onChange={setPickedActives}
+        medicine={isMedicine({ name, ingredients })}
+      />
 
       <div>
         {error && (

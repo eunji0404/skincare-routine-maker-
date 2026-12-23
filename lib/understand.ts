@@ -119,18 +119,52 @@ const RULES: Rule[] = [
   },
 ];
 
-/** 루틴을 짤 때 따로 관리해야 하는 액티브. 기획서의 종류와 같다. */
-const ACTIVES: { name: string; ingredient: RegExp }[] = [
+/**
+ * 루틴을 짤 때 따로 관리해야 하는 액티브. 기획서의 종류와 같다.
+ * product는 제품 이름에서 찾는 말이다. 약은 상품 이름으로도 찾는다.
+ */
+const ACTIVES: { name: string; ingredient: RegExp; product: RegExp }[] = [
   {
     name: "레티노이드",
     ingredient: /레티놀|레티날|레티닐|레티노에이트|아다팔렌|트레티노인|retin(ol|al|yl)|retinoate|adapalene|tretinoin/i,
+    product: /레티놀|레티날|레티노이드|아다팔렌|트레티노인|디페린|에피듀오|스티바에이|retin(ol|al)|adapalene|tretinoin|differin|epiduo/i,
   },
-  { name: "AHA", ingredient: /글라이콜릭애씨드|글리콜릭애씨드|락틱애씨드|만델릭애씨드|(glycolic|lactic|mandelic) acid/i },
-  { name: "BHA", ingredient: /살리실릭애씨드|(^|[^a-z])salicylic acid|베타인살리실레이트|betaine salicylate/i },
-  { name: "PHA", ingredient: /글루코노락톤|락토바이오닉애씨드|gluconolactone|lactobionic acid/i },
-  { name: "비타민C", ingredient: /아스코빅애씨드|아스코빌|ascorbic acid|ascorb(yl|ate)/i },
-  { name: "벤조일퍼옥사이드", ingredient: /벤조일퍼옥사이드|benzoyl peroxide/i },
+  {
+    name: "AHA",
+    ingredient: /글라이콜릭애씨드|글리콜릭애씨드|락틱애씨드|만델릭애씨드|(glycolic|lactic|mandelic) acid/i,
+    product: /(^|[^a-z])aha([^a-z]|$)|아하|글라이콜릭|글리콜릭|락틱|만델릭|glycolic|lactic|mandelic/i,
+  },
+  {
+    name: "BHA",
+    ingredient: /살리실릭애씨드|(^|[^a-z])salicylic acid|베타인살리실레이트|betaine salicylate/i,
+    product: /(^|[^a-z])bha([^a-z]|$)|바하|살리실릭|salicylic/i,
+  },
+  {
+    name: "PHA",
+    ingredient: /글루코노락톤|락토바이오닉애씨드|gluconolactone|lactobionic acid/i,
+    product: /(^|[^a-z])pha([^a-z]|$)|글루코노락톤|gluconolactone/i,
+  },
+  {
+    name: "비타민C",
+    ingredient: /아스코빅애씨드|아스코빌|ascorbic acid|ascorb(yl|ate)/i,
+    product: /비타민\s*c|비타\s*c|vita(min)?\s*c([^a-z]|$)|아스코빅|ascorbic/i,
+  },
+  {
+    name: "벤조일퍼옥사이드",
+    ingredient: /벤조일퍼옥사이드|benzoyl peroxide/i,
+    product: /벤조일|벤작|듀악|에피듀오|benzoyl|epiduo|duac/i,
+  },
 ];
+export const ACTIVE_NAMES = ACTIVES.map(({ name }) => name);
+
+/** 처방약이나 일반의약품에 쓰는 성분과 상품 이름. 앱이 쓰는 주기를 권하지 않는다. */
+const MEDICINE =
+  /아다팔렌|트레티노인|타자로텐|벤조일\s*퍼옥사이드|디페린|에피듀오|스티바에이|벤작|듀악|adapalene|tretinoin|tazarotene|benzoyl peroxide|differin|epiduo|duac/i;
+
+/** 이보다 뒤에 적힌 산이나 비타민C는 적은 양을 다른 목적으로 넣었을 때가 많다 */
+const FRONT = 10;
+/** 적게 들어도 쉬는 날을 챙겨야 하는 액티브 */
+const ALWAYS_WATCH = ["레티노이드", "벤조일퍼옥사이드"];
 
 const HUMECTANT =
   /글리세린|글라이콜|프로판다이올|헥산다이올|히알루론|하이알루로|판테놀|베타인$|트레할로스|소르비톨|자일리톨|소듐피씨에이|우레아|glycerin|glycol|propanediol|hexanediol|hyaluron|panthenol|^betaine$|trehalose|sorbitol|xylitol|sodium pca|^urea$/i;
@@ -167,6 +201,42 @@ export function detectActives(ingredients: string[]): string[] {
   return ACTIVES.filter(({ ingredient }) =>
     ingredients.some((item) => matches(ingredient, item)),
   ).map(({ name }) => name);
+}
+
+/**
+ * 기록판에서 관리할 액티브.
+ * 레티노이드와 벤조일퍼옥사이드는 적은 양도 챙기고, 나머지는 성분표 앞쪽에
+ * 있거나 제품 이름, 광고에서 앞세울 때만 넣는다. 성분표가 없으면 이름으로 찾는다.
+ */
+export function activesOf({
+  name,
+  ingredients,
+  concepts = [],
+}: {
+  name: string;
+  ingredients: string[];
+  concepts?: Pick<Concept, "name">[];
+}): string[] {
+  const claims = [name, ...concepts.map((concept) => concept.name)];
+  const anywhere = detectActives(ingredients);
+  const front = detectActives(ingredients.slice(0, FRONT));
+  return ACTIVES.filter((active) => {
+    const claimed = claims.some((claim) => matches(active.product, claim));
+    if (ingredients.length === 0) return claimed;
+    if (!anywhere.includes(active.name)) return claimed && MEDICINE.test(name);
+    return claimed || ALWAYS_WATCH.includes(active.name) || front.includes(active.name);
+  }).map((active) => active.name);
+}
+
+/** 처방약이나 일반의약품으로 보이는 제품인지 */
+export function isMedicine({
+  name,
+  ingredients,
+}: {
+  name: string;
+  ingredients: string[];
+}): boolean {
+  return [name, ...ingredients].some((text) => matches(MEDICINE, text));
 }
 
 /** "2,000ppm", "5%" 같은 글을 %로 바꾼다. 읽을 수 없으면 null */
@@ -298,10 +368,10 @@ function roleOf(
 
   // 액티브는 쉬는 날을 챙겨야 하므로 정체에서 빠뜨리지 않는다.
   // AHA 같은 산은 적은 양을 산도 조절에 쓰기도 해서 앞쪽에 있을 때만 정체로 본다.
-  const always = detectActives(ingredients).filter(
-    (name) => name === "레티노이드" || name === "벤조일퍼옥사이드",
+  const always = detectActives(ingredients).filter((name) =>
+    ALWAYS_WATCH.includes(name),
   );
-  const active = always[0] ?? detectActives(ingredients.slice(0, 10))[0];
+  const active = always[0] ?? detectActives(ingredients.slice(0, FRONT))[0];
   if (active) {
     return {
       role: `${active}${subjectParticle(active)} 든 ${thing}`,
@@ -347,10 +417,10 @@ function hasFinalConsonant(word: string): boolean | null {
   return null;
 }
 
-function subjectParticle(word: string): string {
+export function subjectParticle(word: string): string {
   return hasFinalConsonant(word) ? "이" : "가";
 }
 
-function objectParticle(word: string): string {
+export function objectParticle(word: string): string {
   return hasFinalConsonant(word) ? "을" : "를";
 }

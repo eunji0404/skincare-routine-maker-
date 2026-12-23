@@ -29,6 +29,23 @@ export function daysBetween(from: string, to: string): number {
   return Math.round((Date.parse(to) - Date.parse(from)) / DAY_MS);
 }
 
+export function addDays(iso: string, days: number): string {
+  return new Date(Date.parse(iso) + days * DAY_MS).toISOString().slice(0, 10);
+}
+
+/** "2026-12-25" → "12월 25일" */
+export function formatDay(iso: string): string {
+  const [, month, day] = iso.split("-").map(Number);
+  return `${month}월 ${day}일`;
+}
+
+/** 한국 시각으로 지금 몇 시인지 (0~23) */
+export function currentHour(now: Date = new Date()): number {
+  return Number(
+    new Intl.DateTimeFormat("en-GB", { timeZone: TIME_ZONE, hour: "2-digit", hourCycle: "h23" }).format(now),
+  );
+}
+
 /** "2027-03-01" → "2027년 3월 1일" */
 export function formatIsoDate(iso: string): string {
   const [year, month, day] = iso.split("-").map(Number);

@@ -1,17 +1,11 @@
 import "server-only";
 
 import { randomUUID } from "node:crypto";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
-import path from "node:path";
-import { createClient } from "@supabase/supabase-js";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Product, ProductInput } from "./product";
+import { isUuid, localTable, supabase } from "./storage";
 
-/**
- * 제품을 읽고 쓰는 곳. 서버에서만 쓸 수 있다.
- *
- * .env.local 에 Supabase 값이 있으면 Supabase에 저장하고,
- * 없으면 이 컴퓨터의 .data/products.json 파일에 저장한다 (연습용).
- */
+/** 제품을 읽고 쓰는 곳. 어디에 저장할지는 lib/storage.ts 가 정한다. */
 type Store = {
   list(): Promise<Product[]>;
   get(id: string): Promise<Product | null>;
@@ -20,24 +14,13 @@ type Store = {
   remove(id: string): Promise<void>;
 };
 
-export function usesLocalFile(): boolean {
-  return !process.env.SUPABASE_URL && !process.env.SUPABASE_SECRET_KEY;
-}
-
 export function productStore(): Store {
-  const url = process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_SECRET_KEY;
-  if (url && key) return supabaseStore(url, key);
-  if (usesLocalFile() && !process.env.VERCEL) return localStore;
-  throw new Error(
-    "SUPABASE_URL 과 SUPABASE_SECRET_KEY 를 둘 다 설정해야 합니다.",
-  );
+  const client = supabase();
+  return client ? supabaseStore(client) : localStore;
 }
 
-function supabaseStore(url: string, key: string): Store {
-  const table = createClient(url, key, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  }).from("products");
+function supabaseStore(client: SupabaseClient): Store {
+  const table = client.from("products");
 
   return {
     async list() {
@@ -67,25 +50,7 @@ function supabaseStore(url: string, key: string): Store {
   };
 }
 
-function isUuid(id: string): boolean {
-  return /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id);
-}
-
-const FILE = path.join(process.cwd(), ".data", "products.json");
-
-async function readAll(): Promise<Product[]> {
-  try {
-    return JSON.parse(await readFile(FILE, "utf8"));
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === "ENOENT") return [];
-    throw error;
-  }
-}
-
-async function writeAll(products: Product[]): Promise<void> {
-  await mkdir(path.dirname(FILE), { recursive: true });
-  await writeFile(FILE, JSON.stringify(products, null, 2));
-}
+const { readAll, writeAll } = localTable<Product>("products");
 
 const localStore: Store = {
   list: readAll,

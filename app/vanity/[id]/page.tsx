@@ -56,6 +56,20 @@ export default async function ProductPage({
           {[product.brand, kind].filter(Boolean).join(" · ")}
         </p>
         <h1 className="emph mt-1 text-2xl leading-snug">{product.name}</h1>
+        {product.actives.length > 0 && (
+          <ul className="mt-3 flex flex-wrap gap-2">
+            {product.actives.map((active) => (
+              <li key={active}>
+                <Link
+                  href={`/actives/${encodeURIComponent(active)}`}
+                  className="flex h-11 items-center rounded-full border border-line bg-paper px-4 text-[15px]"
+                >
+                  {active} 기록
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
         {product.expires_on && expiry && (
           <p
             className={`mt-2 text-[15px] ${

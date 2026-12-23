@@ -37,3 +37,28 @@ alter table public.products
 alter table public.products enable row level security;
 revoke all on public.products from anon, authenticated;
 grant select, insert, update, delete on public.products to service_role;
+
+-- 5단계에서 추가: 액티브마다 사용자가 정한 사용 간격
+create table if not exists public.active_settings (
+  active_name text primary key,
+  min_interval_days smallint not null check (min_interval_days between 1 and 60),
+  note text not null default ''
+);
+
+-- 제품을 한 번 쓸 때마다 한 줄. 제품을 화장대에서 빼도 기록은 남는다.
+create table if not exists public.product_uses (
+  id uuid primary key default gen_random_uuid(),
+  date date not null,
+  time text not null check (time in ('am', 'pm')),
+  product_id uuid references public.products (id) on delete set null,
+  product_name text not null,
+  -- 쓸 때 들어 있던 액티브
+  actives text[] not null default '{}',
+  created_at timestamptz not null default now(),
+  unique (date, time, product_id)
+);
+
+alter table public.active_settings enable row level security;
+alter table public.product_uses enable row level security;
+revoke all on public.active_settings, public.product_uses from anon, authenticated;
+grant select, insert, update, delete on public.active_settings, public.product_uses to service_role;

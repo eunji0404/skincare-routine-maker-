@@ -1,6 +1,6 @@
 import { isIsoDate } from "./date";
 import { parseLook, type Look, type Shape } from "./look";
-import { detectActives } from "./understand";
+import { ACTIVE_NAMES, activesOf } from "./understand";
 
 /** 바르는 순서에 가깝게 늘어놓은 제품 종류. supabase/schema.sql 과 같아야 한다. */
 export const CATEGORIES = [
@@ -50,7 +50,7 @@ export type ProductInput = {
   /** AI가 정보를 찾은 웹 페이지 주소 */
   source_urls: string[];
   concepts: Concept[];
-  /** 성분표에서 찾은 액티브 (lib/understand.ts) */
+  /** 성분표에서 찾거나 사용자가 고른 액티브 (lib/understand.ts) */
   actives: string[];
   /** 선반에 그릴 용기 모습. 모르면 null이고 종류별 기본 그림을 쓴다. */
   look: Look | null;
@@ -145,6 +145,9 @@ export function parseProductForm(
   };
 
   const ingredients = splitIngredients(text("ingredients"));
+  const concepts = parseConcepts(text("concepts"));
+  // 사용자가 액티브를 직접 고쳤을 때만 값이 온다
+  const picked = parseJson(text("actives"));
 
   return {
     input: {
@@ -153,7 +156,9 @@ export function parseProductForm(
       category,
       cleanser_type: cleansing ? cleanserType : null,
       ingredients,
-      actives: detectActives(ingredients),
+      actives: Array.isArray(picked)
+        ? ACTIVE_NAMES.filter((active) => picked.includes(active))
+        : activesOf({ name, ingredients, concepts }),
       ...scores,
       estimated:
         text("estimated") === "true" &&
@@ -163,7 +168,7 @@ export function parseProductForm(
         .map(String)
         .filter((url) => /^https?:\/\//.test(url))
         .slice(0, 10),
-      concepts: parseConcepts(text("concepts")),
+      concepts,
       look: parseLook(parseJson(text("look"))),
       expires_on: expiresOn || null,
     },

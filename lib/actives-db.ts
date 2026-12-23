@@ -1,0 +1,106 @@
+import "server-only";
+
+import { randomUUID } from "node:crypto";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { ActiveSetting, Use } from "./actives";
+import { isUuid, localTable, supabase } from "./storage";
+
+/** 사용 기록과 액티브 간격 설정을 읽고 쓰는 곳 */
+type Store = {
+  /** 최근 기록부터 */
+  uses(): Promise<Use[]>;
+  /** 같은 날 같은 때 같은 제품을 두 번 기록하면 하나만 남긴다 */
+  addUse(use: Omit<Use, "id">): Promise<void>;
+  removeUse(id: string): Promise<void>;
+  settings(): Promise<ActiveSetting[]>;
+  saveSetting(setting: ActiveSetting): Promise<void>;
+  removeSetting(activeName: string): Promise<void>;
+};
+
+export function activeStore(): Store {
+  const client = supabase();
+  return client ? supabaseStore(client) : localStore;
+}
+
+/** 화면에 쓸 만큼만 읽는다 */
+const MAX_USES = 1000;
+
+function supabaseStore(client: SupabaseClient): Store {
+  const check = ({ error }: { error: { message: string } | null }) => {
+    if (error) throw new Error(error.message);
+  };
+  return {
+    async uses() {
+      const result = await client
+        .from("product_uses")
+        .select("id, date, time, product_id, product_name, actives")
+        .order("date", { ascending: false })
+        .order("created_at", { ascending: false })
+        .limit(MAX_USES);
+      check(result);
+      return result.data as Use[];
+    },
+    async addUse(use) {
+      check(
+        await client.from("product_uses").upsert(use, {
+          onConflict: "date,time,product_id",
+          ignoreDuplicates: true,
+        }),
+      );
+    },
+    async removeUse(id) {
+      if (isUuid(id)) check(await client.from("product_uses").delete().eq("id", id));
+    },
+    async settings() {
+      const result = await client
+        .from("active_settings")
+        .select("active_name, min_interval_days, note");
+      check(result);
+      return result.data as ActiveSetting[];
+    },
+    async saveSetting(setting) {
+      check(await client.from("active_settings").upsert(setting));
+    },
+    async removeSetting(activeName) {
+      check(
+        await client.from("active_settings").delete().eq("active_name", activeName),
+      );
+    },
+  };
+}
+
+const useTable = localTable<Use>("product_uses");
+const settingTable = localTable<ActiveSetting>("active_settings");
+
+const localStore: Store = {
+  async uses() {
+    // 나중에 적은 것이 앞에 오게 뒤집은 뒤 날짜순으로 놓는다
+    const uses = (await useTable.readAll()).reverse();
+    return uses.sort((a, b) => b.date.localeCompare(a.date));
+  },
+  async addUse(use) {
+    const uses = await useTable.readAll();
+    const same = uses.some(
+      ({ date, time, product_id }) =>
+        date === use.date && time === use.time && product_id === use.product_id,
+    );
+    if (!same) await useTable.writeAll([...uses, { ...use, id: randomUUID() }]);
+  },
+  async removeUse(id) {
+    await useTable.writeAll((await useTable.readAll()).filter((u) => u.id !== id));
+  },
+  settings: settingTable.readAll,
+  async saveSetting(setting) {
+    const others = (await settingTable.readAll()).filter(
+      ({ active_name }) => active_name !== setting.active_name,
+    );
+    await settingTable.writeAll([...others, setting]);
+  },
+  async removeSetting(activeName) {
+    await settingTable.writeAll(
+      (await settingTable.readAll()).filter(
+        ({ active_name }) => active_name !== activeName,
+      ),
+    );
+  },
+};
