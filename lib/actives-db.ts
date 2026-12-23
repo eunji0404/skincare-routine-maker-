@@ -2,7 +2,7 @@ import "server-only";
 
 import { randomUUID } from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { ActiveSetting, Use } from "./actives";
+import type { ActiveSetting, Time, Use } from "./actives";
 import { isUuid, localTable, supabase } from "./storage";
 
 /** 사용 기록과 액티브 간격 설정을 읽고 쓰는 곳 */
@@ -12,6 +12,8 @@ type Store = {
   /** 같은 날 같은 때 같은 제품을 두 번 기록하면 하나만 남긴다 */
   addUse(use: Omit<Use, "id">): Promise<void>;
   removeUse(id: string): Promise<void>;
+  /** 그날 그때의 기록에서 이 제품들만 남기고 지운다. 화장대에서 뺀 제품의 기록은 둔다. */
+  keepOnly(date: string, time: Time, productIds: string[]): Promise<void>;
   settings(): Promise<ActiveSetting[]>;
   saveSetting(setting: ActiveSetting): Promise<void>;
   removeSetting(activeName: string): Promise<void>;
@@ -51,6 +53,17 @@ function supabaseStore(client: SupabaseClient): Store {
     async removeUse(id) {
       if (isUuid(id)) check(await client.from("product_uses").delete().eq("id", id));
     },
+    async keepOnly(date, time, productIds) {
+      // 비교하는 값은 형식이 맞는 id만 넣는다
+      const ids = productIds.filter(isUuid);
+      const slot = client
+        .from("product_uses")
+        .delete()
+        .eq("date", date)
+        .eq("time", time)
+        .not("product_id", "is", null);
+      check(await (ids.length > 0 ? slot.not("product_id", "in", `(${ids.join(",")})`) : slot));
+    },
     async settings() {
       const result = await client
         .from("active_settings")
@@ -88,6 +101,17 @@ const localStore: Store = {
   },
   async removeUse(id) {
     await useTable.writeAll((await useTable.readAll()).filter((u) => u.id !== id));
+  },
+  async keepOnly(date, time, productIds) {
+    await useTable.writeAll(
+      (await useTable.readAll()).filter(
+        (use) =>
+          use.date !== date ||
+          use.time !== time ||
+          use.product_id === null ||
+          productIds.includes(use.product_id),
+      ),
+    );
   },
   settings: settingTable.readAll,
   async saveSetting(setting) {

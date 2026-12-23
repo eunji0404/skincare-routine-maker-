@@ -2,11 +2,13 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Bottle } from "@/components/bottle";
 import { primaryButton, secondaryButton } from "@/components/button-style";
+import { MorningPicker } from "@/components/morning-picker";
 import { SafetyNotice } from "@/components/safety-notice";
 import { Shelf, Wall } from "@/components/wall";
 import type { ActiveStatus } from "@/lib/actives";
 import { loadBoard, type BoardItem } from "@/lib/board";
-import { formatToday } from "@/lib/date";
+import { dailyLogStore } from "@/lib/daily-logs-db";
+import { formatToday, todayIso } from "@/lib/date";
 import { defaultLook, lookOf } from "@/lib/product";
 
 const PER_SHELF = 3;
@@ -14,7 +16,9 @@ const PER_SHELF = 3;
 export default async function HomePage() {
   // 빌드한 날이 아니라 접속한 날의 날짜가 나오게 한다
   await connection();
-  const board = await loadBoard();
+  const today = todayIso();
+  const [board, logs] = await Promise.all([loadBoard(), dailyLogStore().list()]);
+  const morning = logs.find(({ date }) => date === today)?.morning ?? null;
   const rows: BoardItem[][] = [];
   for (let i = 0; i < board.length; i += PER_SHELF) {
     rows.push(board.slice(i, i + PER_SHELF));
@@ -42,6 +46,12 @@ export default async function HomePage() {
         <Link href="/today" className={primaryButton}>
           오늘 피부 상태 고르기
         </Link>
+        <h2 className="emph mt-9 text-lg">오늘 아침 피부는 어땠어요?</h2>
+        <MorningPicker key={today} date={today} morning={morning} label="오늘 아침 피부" />
+        <p className="mt-2 text-[15px] leading-relaxed text-sub">
+          남겨 두면 <Link href="/logs" className="text-ink underline underline-offset-4">기록</Link>에서
+          피부가 좋았던 날 자주 쓴 조합을 볼 수 있어요.
+        </p>
         <SafetyNotice />
       </div>
     </>

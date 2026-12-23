@@ -62,3 +62,16 @@ alter table public.active_settings enable row level security;
 alter table public.product_uses enable row level security;
 revoke all on public.active_settings, public.product_uses from anon, authenticated;
 grant select, insert, update, delete on public.active_settings, public.product_uses to service_role;
+
+-- 7단계에서 추가: 하루에 한 줄. 바른 제품은 product_uses 에 따로 있다.
+create table if not exists public.daily_logs (
+  date date primary key,
+  -- 루틴을 고를 때의 피부 상태
+  skin_states text[] not null default '{}',
+  -- 그날 아침에 일어났을 때의 피부
+  morning text check (morning in ('good', 'normal', 'bad'))
+);
+
+alter table public.daily_logs enable row level security;
+revoke all on public.daily_logs from anon, authenticated;
+grant select, insert, update, delete on public.daily_logs to service_role;

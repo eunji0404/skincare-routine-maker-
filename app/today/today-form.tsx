@@ -3,13 +3,14 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { primaryButton } from "@/components/button-style";
+import { ChoiceRow } from "@/components/choice-row";
+import type { ProductChoice } from "@/components/routine-editor";
 import {
   SKIN_STATES,
   toggleSkinState,
   type SkinState,
 } from "@/lib/skin-states";
 import { recommend, type Recommendation } from "./actions";
-import { ChoiceRow } from "./choice-row";
 import { RoutineResult } from "./routine-result";
 
 const HINTS: Record<SkinState, string> = {
@@ -22,7 +23,13 @@ const HINTS: Record<SkinState, string> = {
 
 type Cleanser = { id: string; name: string; type: string | null };
 
-export function TodayForm({ cleansers }: { cleansers: Cleanser[] }) {
+export function TodayForm({
+  cleansers,
+  products,
+}: {
+  cleansers: Cleanser[];
+  products: ProductChoice[];
+}) {
   const [skinStates, setSkinStates] = useState<SkinState[]>([]);
   const [usedCleansers, setUsedCleansers] = useState<string[]>([]);
   const [waterOnly, setWaterOnly] = useState(false);
@@ -130,7 +137,7 @@ export function TodayForm({ cleansers }: { cleansers: Cleanser[] }) {
       <div ref={resultRef} className="scroll-mt-2">
         {result && (
           // 새로 추천받으면 지금 바를 루틴부터 다시 보여 준다
-          <RoutineResult key={JSON.stringify(result)} result={result} />
+          <RoutineResult key={JSON.stringify(result)} result={result} products={products} />
         )}
       </div>
     </>

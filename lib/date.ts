@@ -52,21 +52,29 @@ export function formatIsoDate(iso: string): string {
   return `${year}년 ${month}월 ${day}일`;
 }
 
-/** 오늘까지 최근 7일의 요일과 날짜. 마지막이 오늘이다. */
-export function lastSevenDays(
-  now: Date = new Date(),
-): { weekday: string; day: string }[] {
-  const weekday = new Intl.DateTimeFormat("ko-KR", {
-    timeZone: TIME_ZONE,
-    weekday: "short",
-  });
-  const day = new Intl.DateTimeFormat("en-US", {
-    timeZone: TIME_ZONE,
-    day: "numeric",
-  });
+/**
+ * 지금 바를 루틴이 언제 것인지. 자정이 지나도 새벽 4시까지는 전날 저녁으로 본다.
+ */
+export function currentSlot(now: Date = new Date()): { date: string; time: "am" | "pm" } {
+  const today = todayIso(now);
+  const hour = currentHour(now);
+  if (hour < 4) return { date: addDays(today, -1), time: "pm" };
+  return { date: today, time: hour < 12 ? "am" : "pm" };
+}
 
-  return Array.from({ length: 7 }, (_, i) => {
-    const date = new Date(now.getTime() - (6 - i) * DAY_MS);
-    return { weekday: weekday.format(date), day: day.format(date) };
-  });
+/** 달력에 그릴 날짜. 일요일부터 시작하고 앞의 빈칸은 null */
+export function monthDays(iso: string): (string | null)[] {
+  const first = `${iso.slice(0, 7)}-01`;
+  const blanks = new Date(first).getUTCDay();
+  const next = shiftMonth(first, 1);
+  return [
+    ...Array.from({ length: blanks }, () => null),
+    ...Array.from({ length: daysBetween(first, next) }, (_, i) => addDays(first, i)),
+  ];
+}
+
+/** 몇 달 앞이나 뒤의 1일 */
+export function shiftMonth(iso: string, months: number): string {
+  const [year, month] = iso.split("-").map(Number);
+  return new Date(Date.UTC(year, month - 1 + months, 1)).toISOString().slice(0, 10);
 }

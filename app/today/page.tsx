@@ -24,7 +24,10 @@ export default async function TodayPage() {
         <p className="mt-1 pb-7 text-[15px] text-sub">여러 개를 골라도 돼요.</p>
       </Wall>
       <div className="px-6">
-        <TodayForm cleansers={cleansers} />
+        <TodayForm
+          cleansers={cleansers}
+          products={products.map(({ id, name, category }) => ({ id, name, category }))}
+        />
         <SafetyNotice />
       </div>
     </>

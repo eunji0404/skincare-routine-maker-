@@ -2,14 +2,14 @@
 
 import type { Time } from "@/lib/actives";
 import { activeStore } from "@/lib/actives-db";
-import { currentHour, todayIso } from "@/lib/date";
+import { currentSlot } from "@/lib/date";
 import { expiryOf } from "@/lib/expiry";
 import type { Look } from "@/lib/look";
 import { lookOf, textureOf } from "@/lib/product";
 import { productStore } from "@/lib/products-db";
 import { planRoutines, reasonOf, stepsOf, type Resting } from "@/lib/routine";
 import { chooseWithAi, type AiChoice } from "@/lib/routine-ai";
-import { SKIN_STATES } from "@/lib/skin-states";
+import { SKIN_STATES, type SkinState } from "@/lib/skin-states";
 import { isMedicine } from "@/lib/understand";
 
 export type RoutineView = {
@@ -31,11 +31,18 @@ export type RoutineView = {
   /** 최종 조합을 AI가 골랐는지. 아니면 규칙만으로 골랐다. */
   byAi: boolean;
   resting: Resting[];
+  /** "이대로 발랐어요"를 누르면 기록할 제품. 저녁이면 클렌징도 들어간다. */
+  usedIds: string[];
+  /** 이때의 기록에 이미 있는 제품 */
+  recordedIds: string[];
+  /** 루틴을 이미 기록했는지. 액티브나 약만 따로 적어 둔 것은 치지 않는다. */
+  recorded: boolean;
   notes: string[];
 };
 
 export type Recommendation = {
   routines: RoutineView[];
+  states: SkinState[];
   /** 화장대에 있는 약. 앱은 언제 바를지 정하지 않는다. */
   medicines: { id: string; name: string; actives: string[] }[];
   /** 유통기한이 지나서 뺀 제품 */
@@ -60,7 +67,7 @@ export async function recommend(input: {
     if (!products.some(({ category }) => category !== "클렌징")) {
       return { error: "내 화장대에 바를 제품을 먼저 등록해 주세요." };
     }
-    const today = todayIso();
+    const { date: today, time: now } = currentSlot();
     const plans = planRoutines({
       products,
       uses,
@@ -69,7 +76,7 @@ export async function recommend(input: {
       cleanserIds: input.cleanserIds,
       waterOnly: input.waterOnly,
       today,
-      now: currentHour() < 12 ? "am" : "pm",
+      now,
     });
     const cleansers = products.filter(({ id }) => input.cleanserIds.includes(id));
 
@@ -87,6 +94,9 @@ export async function recommend(input: {
       result: {
         routines: plans.map((plan, i) => {
           const steps = stepsOf(plan, choices[i]?.picks ?? plan.picks, states);
+          const recordedIds = uses
+            .filter(({ date, time }) => date === plan.date && time === plan.time)
+            .flatMap(({ product_id }) => product_id ?? []);
           return {
             date: plan.date,
             time: plan.time,
@@ -104,9 +114,21 @@ export async function recommend(input: {
             reason: choices[i]?.reason ?? reasonOf(plan, steps, states, cleansers),
             byAi: Boolean(choices[i]),
             resting: plan.resting,
+            usedIds: [
+              ...(plan.time === "pm" ? cleansers : []),
+              ...steps.map(({ product }) => product),
+            ].map(({ id }) => id),
+            recordedIds,
+            recorded: products.some(
+              (product) =>
+                recordedIds.includes(product.id) &&
+                product.actives.length === 0 &&
+                !isMedicine(product),
+            ),
             notes: plan.notes,
           };
         }),
+        states,
         medicines: products
           .filter(isMedicine)
           .map(({ id, name, actives }) => ({ id, name, actives })),

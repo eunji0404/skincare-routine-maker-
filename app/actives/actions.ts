@@ -1,31 +1,17 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
 import { MAX_INTERVAL_DAYS, TIMES } from "@/lib/actives";
 import { activeStore } from "@/lib/actives-db";
 import { isIsoDate, todayIso } from "@/lib/date";
 import { productStore } from "@/lib/products-db";
+import { save, type SaveResult } from "@/lib/save";
 import { ACTIVE_NAMES } from "@/lib/understand";
-
-type Result = { error?: string };
-
-/** 저장하다 실패하면 안내 문구를 돌려준다 */
-async function save(work: () => Promise<void>): Promise<Result> {
-  try {
-    await work();
-  } catch (error) {
-    console.error("액티브 기록 저장 실패:", error);
-    return { error: "저장하지 못했어요. 잠시 뒤 다시 눌러 주세요." };
-  }
-  revalidatePath("/", "layout");
-  return {};
-}
 
 export async function recordUse(input: {
   productId: string;
   date: string;
   time: string;
-}): Promise<Result> {
+}): Promise<SaveResult> {
   const { productId, date } = input;
   const time = TIMES.find(({ key }) => key === input.time)?.key;
   if (!time || !isIsoDate(date)) return { error: "날짜를 다시 확인해 주세요." };
@@ -44,7 +30,7 @@ export async function recordUse(input: {
   });
 }
 
-export async function removeUse(id: string): Promise<Result> {
+export async function removeUse(id: string): Promise<SaveResult> {
   return save(() => activeStore().removeUse(id));
 }
 
@@ -53,7 +39,7 @@ export async function saveInterval(input: {
   active: string;
   days: string;
   note: string;
-}): Promise<Result> {
+}): Promise<SaveResult> {
   const { active, days } = input;
   if (!ACTIVE_NAMES.includes(active)) return { error: "없는 액티브예요." };
   if (!days.trim()) return save(() => activeStore().removeSetting(active));

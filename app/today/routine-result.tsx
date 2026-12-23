@@ -3,11 +3,19 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Bottle } from "@/components/bottle";
+import type { ProductChoice } from "@/components/routine-editor";
 import { Shelf } from "@/components/wall";
 import type { Recommendation, RoutineView } from "./actions";
+import { RecordRoutine } from "./record-routine";
 
 /** 추천받은 루틴. 지금 바를 것이 먼저 나온다. */
-export function RoutineResult({ result }: { result: Recommendation }) {
+export function RoutineResult({
+  result,
+  products,
+}: {
+  result: Recommendation;
+  products: ProductChoice[];
+}) {
   const [index, setIndex] = useState(0);
   const routine = result.routines[index];
 
@@ -38,6 +46,15 @@ export function RoutineResult({ result }: { result: Recommendation }) {
         <Steps routine={routine} />
 
         <div className="space-y-7 bg-paper px-6 pt-8 pb-2">
+          <div>
+            {index === 0 ? (
+              <RecordRoutine routine={routine} states={result.states} products={products} />
+            ) : (
+              <p className="text-[15px] leading-relaxed text-sub">
+                {titleOf(routine)}에 다시 추천받으면 여기서 바로 기록할 수 있어요.
+              </p>
+            )}
+          </div>
           {routine.resting.length > 0 && (
             <div>
               <h3 className="emph text-lg">이번에 쉬는 액티브</h3>
