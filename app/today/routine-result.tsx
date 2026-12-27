@@ -152,8 +152,7 @@ function Papers({ routine: { papers, steps } }: { routine: RoutineView }) {
         </>
       ) : (
         <p className="mt-1 text-[15px] leading-relaxed text-sub">
-          오늘 피부 상태와 이어지는 논문은 찾은 것이 없어요. 제품 추가에서 AI로
-          찾으면 성분 논문도 같이 찾아 둬요.
+          오늘 피부 상태와 이어지는 논문은 찾은 것이 없어요.
         </p>
       )}
     </div>

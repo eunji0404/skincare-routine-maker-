@@ -16,7 +16,13 @@ export class ToolError extends Error {}
 /** 한도나 키 때문에 웹을 아예 쓸 수 없을 때 */
 export class BlockedError extends ToolError {}
 
-export type SearchHit = { title: string; url: string; snippet: string };
+export type SearchHit = {
+  title: string;
+  url: string;
+  snippet: string;
+  /** 페이지의 글. 못 읽은 페이지면 빈 글이다. */
+  text: string;
+};
 
 async function tavily<T>(path: string, body: object, signal: AbortSignal): Promise<T> {
   const key = process.env.TAVILY_API_KEY;
@@ -44,13 +50,29 @@ async function tavily<T>(path: string, body: object, signal: AbortSignal): Promi
   return response.json();
 }
 
+/** 검색하면서 페이지의 글까지 한 번에 받는다. 따로 읽는 것보다 빠르고 크레딧도 덜 든다. */
 export async function searchWeb(query: string, signal: AbortSignal): Promise<SearchHit[]> {
   const { results } = await tavily<{
-    results: { title: string; url: string; content: string }[];
-  }>("search", { query, country: "south korea", max_results: 8 }, signal);
+    results: { title: string; url: string; content: string; raw_content: string | null }[];
+  }>("search", { query, country: "south korea", max_results: 6, include_raw_content: true }, signal);
   return results
     .filter(({ url }) => /^https?:\/\//.test(url))
-    .map(({ title, url, content }) => ({ title, url, snippet: content.slice(0, 400) }));
+    .map(({ title, url, content, raw_content }) => ({
+      title,
+      url,
+      snippet: content.slice(0, 300),
+      text: withoutLinks(raw_content ?? "").trim(),
+    }));
+}
+
+/** [글리세린](https://…) → 글리세린. 성분표의 쉼표와 순서만 남긴다. */
+function withoutLinks(markdown: string): string {
+  return markdown.replace(/!\[[^\]]*\]\([^)]*\)/g, "").replace(/\[([^\]]*)\]\([^)]*\)/g, "$1");
+}
+
+/** 전성분이 적혀 있을 것 같은 페이지 */
+export function mayListIngredients(text: string): boolean {
+  return /정제수|전\s*성분|ingredients/i.test(text);
 }
 
 /** 페이지의 글 전체. 검색 결과에 나온 주소만 읽게 하는 것은 Agent가 확인한다. */
@@ -65,7 +87,7 @@ export async function readPage(url: string, signal: AbortSignal): Promise<string
   return text;
 }
 
-const KEYWORD = /전\s*성분|모든\s*성분|화장품법|ingredients|ppm|발림|제형|사용감/gi;
+const KEYWORD = /정제수|전\s*성분|모든\s*성분|화장품법|ingredients|ppm|발림|제형|사용감/gi;
 
 /** 긴 페이지에서 앞부분과, 성분이나 사용감 이야기가 있는 부분만 추린다 */
 export function excerpt(text: string): string {

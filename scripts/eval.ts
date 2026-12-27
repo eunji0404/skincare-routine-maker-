@@ -2,7 +2,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { ask, MODEL } from "../lib/ai";
 import { findProduct } from "../lib/product-finder";
 import { checkReport, newSeen, plain, ReportSchema, type Run } from "../lib/research";
-import { newLog } from "../lib/research-agent";
+import { newLog, research } from "../lib/research-agent";
 
 /**
  * 조사 Agent를 실제로 돌려서 평가한다: npm run eval
@@ -99,7 +99,16 @@ async function main() {
 
 async function runAgent(item: Case): Promise<Score> {
   const log = newLog((step) => console.log(`  ${step.at}초`, step.text, "/", step.result ?? ""));
-  const { product, evidence, run } = await findProduct(item.name, [], [], log);
+  const { product, run } = await findProduct(item.name, [], log);
+  // 성분표를 찾았으면 그 성분으로 논문 조사까지 이어서 본다
+  const { evidence } =
+    product.ingredients.length > 0
+      ? await research(
+          { task: "papers", name: product.name, ingredients: product.ingredients, known: [] },
+          newLog((step) => console.log(`  논문 ${step.at}초`, step.text, "/", step.result ?? "")),
+          AbortSignal.timeout(180_000),
+        )
+      : { evidence: [] };
   const papers = evidence.flatMap(({ papers }) => papers);
   return {
     handled:
@@ -129,7 +138,7 @@ async function runBaseline(item: Case): Promise<Score> {
   });
   const papers = answer.evidence.flatMap(({ papers }) => papers);
   // 앱에서처럼 확인하면 남는 것이 없다는 것도 보여 준다
-  const { problems } = checkReport(answer, newSeen(), { name: item.name, ingredients: [], known: [] });
+  const { problems } = checkReport(answer, newSeen(), { task: "papers", name: item.name, ingredients: [], known: [] });
   return {
     handled: item.expect === "found" ? (overlap(item, answer.ingredients) ?? 0) >= MIN_OVERLAP : !answer.found,
     ingredients: overlap(item, answer.ingredients),

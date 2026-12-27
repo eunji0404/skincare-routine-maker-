@@ -9,19 +9,28 @@ import { isMedicine } from "./understand.ts";
  * AI를 부르는 반복은 lib/research-agent.ts, 도구는 lib/research-tools.ts 에 있다.
  */
 
+/**
+ * 조사는 두 가지다. 등록할 때는 제품만 빠르게 찾고, 논문은 제품 상세에서
+ * 사용자가 버튼을 눌렀을 때만 찾는다.
+ */
+export type Task = "product" | "papers";
+
 /** 예산 상한. 하나라도 넘으면 더 찾지 않고 지금까지 찾은 것으로 끝낸다. */
 export const LIMITS = {
-  /** AI를 부르는 횟수 */
-  turns: 14,
-  /** 웹 검색. 한 번에 Tavily 1크레딧 */
-  searches: 6,
-  /** 페이지 읽기 */
-  reads: 6,
-  /** 논문 검색 */
-  papers: 8,
-  tokens: 400_000,
-  seconds: 150,
-} as const;
+  product: {
+    /** AI를 부르는 횟수 */
+    turns: 5,
+    /** 웹 검색. 한 번에 Tavily 1크레딧 */
+    searches: 3,
+    /** 페이지 읽기 */
+    reads: 3,
+    /** 논문 검색 */
+    papers: 0,
+    tokens: 150_000,
+    seconds: 40,
+  },
+  papers: { turns: 8, searches: 0, reads: 0, papers: 6, tokens: 150_000, seconds: 80 },
+} as const satisfies Record<Task, Used>;
 /** 새 자료를 하나도 못 찾은 차례가 이만큼 이어지면 진전이 없다고 본다 */
 export const STALL_TURNS = 3;
 /** 점검에서 이만큼 돌려보냈는데도 부족하면 지금까지 찾은 것으로 끝낸다 */
@@ -121,7 +130,7 @@ export type Run = {
 /** 제품을 찾는 동안 서버가 화면에 한 줄씩 보내는 것 */
 export type SearchEvent =
   | { type: "step"; step: Step }
-  | { type: "done"; product: FoundProduct; evidence: Evidence[]; run: Run }
+  | { type: "done"; product: FoundProduct; run: Run }
   | { type: "error"; error: string };
 
 /* ---------- AI가 내는 보고서 ---------- */
@@ -132,7 +141,9 @@ export const ReportSchema = z.object({
   found: z.boolean().describe("같은 제품이라고 확신할 수 있는 페이지를 찾았으면 true"),
   candidates: z
     .array(z.string())
-    .describe("어느 제품인지 하나로 정할 수 없을 때 후보의 브랜드와 이름, 최대 4개. 정했으면 빈 배열"),
+    .describe(
+      "이 제품이 아닐 때 사용자가 고를 수 있게, 검색 결과에 나온 비슷한 제품의 브랜드와 이름. 최대 3개. 찾은 제품은 넣지 않는다",
+    ),
   name: z.string().nullable().describe("브랜드를 뺀 제품 이름"),
   brand: z.string().nullable(),
   category: z.enum(CATEGORIES).nullable(),
@@ -180,6 +191,11 @@ export const ReportSchema = z.object({
   why_stop: z.string().describe("왜 여기서 조사를 끝내는지 한국어 한 문장"),
 });
 export type Report = z.infer<typeof ReportSchema>;
+/** 조사마다 AI가 채우는 칸 */
+export const REPORT_FOR = {
+  product: ReportSchema.omit({ evidence: true }),
+  papers: ReportSchema.pick({ evidence: true, why_stop: true }),
+} as const;
 
 /** 조사하는 동안 실제로 본 것. 보고서를 이것과 대조한다. */
 export type Seen = {
@@ -232,6 +248,7 @@ export function checkReport(
   report: Report,
   seen: Seen,
   given: {
+    task: Task;
     /** 사용자가 적거나 사진에서 읽은 이름 */
     name: string;
     /** 사진에서 전성분을 끝까지 읽었으면 그 성분 */
@@ -255,7 +272,7 @@ export function checkReport(
     if (report.ingredients.length === 0) {
       problems.push("전성분이 비어 있어요. 전성분이 적힌 다른 페이지를 찾아보세요.");
     } else if (page === undefined) {
-      problems.push("ingredients_url은 read_page로 읽은 페이지여야 해요. 전성분이 적힌 페이지를 읽으세요.");
+      problems.push("ingredients_url은 글을 읽은 페이지여야 해요. 전성분이 적힌 페이지를 읽으세요.");
     } else {
       const text = plain(page);
       const matched = report.ingredients.filter((item) => plain(item) && text.includes(plain(item)));
@@ -330,14 +347,16 @@ export function checkReport(
     ];
   });
 
-  if (!medicine && all.length > 0 && evidence.length === 0 && evidenceFor(all, given.known).length === 0) {
+  if (given.task === "papers" && !medicine && all.length > 0 && evidence.length === 0 && evidenceFor(all, given.known).length === 0) {
     problems.push("논문을 찾아본 성분이 없어요. 성분표의 주요 성분 1~3개를 search_papers로 찾아보세요.");
   }
 
   return {
     report: {
       ...report,
-      candidates: report.found ? [] : report.candidates.slice(0, 4),
+      candidates: report.candidates
+        .filter((name) => !report.name || !plain(name).endsWith(plain(report.name)))
+        .slice(0, 3),
       ingredients,
       ingredients_url: ingredients.length > 0 ? report.ingredients_url : null,
       concepts,
@@ -405,11 +424,11 @@ export function papersFor(
 export type Used = Run["used"];
 
 /** 어느 예산을 넘었는지. 남아 있으면 null */
-export function overBudget(used: Used): string | null {
+export function overBudget(used: Used, limits: Used): string | null {
   // 마지막 한 번은 보고서를 쓰는 데 남겨 둔다
-  if (used.turns >= LIMITS.turns - 1) return `AI 호출 ${LIMITS.turns}번`;
-  if (used.tokens >= LIMITS.tokens) return `토큰 ${LIMITS.tokens.toLocaleString("ko-KR")}개`;
-  if (used.seconds >= LIMITS.seconds) return `${LIMITS.seconds}초`;
+  if (used.turns >= limits.turns - 1) return `AI 호출 ${limits.turns}번`;
+  if (used.tokens >= limits.tokens) return `토큰 ${limits.tokens.toLocaleString("ko-KR")}개`;
+  if (used.seconds >= limits.seconds) return `${limits.seconds}초`;
   return null;
 }
 
@@ -421,7 +440,9 @@ export function handoverOf(
   blocked: string | null,
 ): string[] {
   const list: string[] = [];
-  if (blocked && report.ingredients.length === 0) {
+  if (hasPhotoIngredients && (report.found || report.candidates.length === 0)) {
+    // 성분을 이미 사진에서 읽었으니 웹에서 못 찾아도 등록할 수 있다
+  } else if (blocked && report.ingredients.length === 0) {
     list.push(`${blocked} 잠시 뒤 다시 찾거나 직접 적어 주세요.`);
   } else if (!report.found) {
     list.push(
@@ -429,7 +450,7 @@ export function handoverOf(
         ? "이름이 비슷한 제품이 여러 개예요. 어느 제품인지 골라 주세요."
         : "같은 제품이라고 확신할 페이지를 찾지 못했어요. 이름을 더 자세히 적거나 사진을 올려 주세요.",
     );
-  } else if (report.ingredients.length === 0 && !hasPhotoIngredients) {
+  } else if (report.ingredients.length === 0) {
     list.push("믿을 만한 전성분을 찾지 못했어요. 제품 뒷면의 성분표 사진을 올려 주세요.");
   }
   if (report.found && !report.texture_from_reviews && SCORES.some((key) => report[key] !== null)) {

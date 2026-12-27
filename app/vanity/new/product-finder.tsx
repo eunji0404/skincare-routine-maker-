@@ -3,8 +3,6 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { primaryButton } from "@/components/button-style";
-import { PaperItem } from "@/components/paper-item";
-import { RunSteps } from "@/components/run-steps";
 import { SourceLinks } from "@/components/source-links";
 import { preparePhoto } from "@/lib/photo";
 import {
@@ -15,6 +13,7 @@ import {
 } from "@/lib/product";
 import type { SearchEvent, Step } from "@/lib/research";
 import { understand } from "@/lib/understand";
+import { ConfirmDialog } from "./confirm-dialog";
 import { ExpiryField } from "../expiry-field";
 import { ProductForm } from "../product-form";
 import { UnderstandingView } from "../understanding-view";
@@ -35,34 +34,32 @@ export function ProductFinder({
   const [photos, setPhotos] = useState<File[]>([]);
   const [searching, setSearching] = useState(false);
   const [error, setError] = useState<string>();
-  /** 지금까지 조사 Agent가 한 일 */
-  const [steps, setSteps] = useState<Step[]>([]);
+  /** 지금 하는 일 한 줄 */
+  const [stage, setStage] = useState("");
   const [finding, setFinding] = useState<Finding>();
-  const found = finding?.product;
+  /** 찾은 제품이 맞다고 했는지 */
+  const [confirmed, setConfirmed] = useState(false);
+  const found = confirmed ? finding?.product : undefined;
   const [manual, setManual] = useState(!aiReady);
   const result = useRef<HTMLDivElement>(null);
-  const progress = useRef<HTMLParagraphElement>(null);
 
   useEffect(() => {
-    if (finding) result.current?.scrollIntoView({ behavior: "smooth" });
-  }, [finding]);
+    if (confirmed) result.current?.scrollIntoView({ behavior: "smooth" });
+  }, [confirmed]);
 
-  // 새로 한 일이 아래쪽 메뉴에 가리지 않게 따라 내려간다
-  useEffect(() => {
-    if (searching) progress.current?.scrollIntoView({ behavior: "smooth", block: "center" });
-  }, [searching, steps]);
-
-  async function search(name: string) {
+  async function search(name: string, corrected = false) {
     setError(undefined);
     if (!name.trim() && photos.length === 0) {
       setError("제품 이름을 적거나 사진을 골라 주세요.");
       return;
     }
     setSearching(true);
-    setSteps([]);
+    setStage(photos.length > 0 ? "사진을 읽고 있어요" : "제품을 찾고 있어요");
+    setFinding(undefined);
+    setConfirmed(false);
     try {
       setFinding(
-        await requestSearch(name, photos, (step) => setSteps((steps) => [...steps, step])),
+        await requestSearch(name, photos, corrected, (step) => setStage(STAGES[step.kind])),
       );
     } catch (e) {
       setError(
@@ -86,8 +83,8 @@ export function ProductFinder({
           className="px-6 pt-8"
         >
           <p className="leading-relaxed text-sub">
-            이름만 적어도 되고, 사진만 올려도 돼요. AI가 성분과 발림감,
-            성분을 다룬 논문을 찾아 줘요.
+            이름만 적어도 되고, 사진만 올려도 돼요. AI가 용기 모양과 이름을
+            읽고, 그 이름으로 성분표를 찾아 줘요.
           </p>
           <label className="mt-6 block">
             <span className="emph">제품 이름</span>
@@ -122,21 +119,14 @@ export function ProductFinder({
           >
             {searching ? "찾는 중" : "AI로 찾기"}
           </button>
+          <p role="status" className="mt-3 text-center text-[15px] text-rose empty:hidden">
+            {searching && stage}
+          </p>
           <p className="mt-3 text-[13px] leading-relaxed text-sub">
             이름과 사진은 Google의 AI(Gemini)로 보내요. 무료 키를 쓰는 동안에는
             Google이 서비스를 개선하는 데 쓸 수 있으니, 얼굴이나 개인정보가 나온
             사진은 올리지 마세요.
           </p>
-          {searching && (
-            <div className="mt-6">
-              <RunSteps steps={steps} />
-              <p ref={progress} role="status" className="mt-2 pl-4 text-[15px] text-rose">
-                {steps.length === 0
-                  ? "조사를 시작했어요. 2분쯤 걸릴 수 있어요."
-                  : "다음에 할 일을 고르고 있어요."}
-              </p>
-            </div>
-          )}
           {!found && !manual && (
             <button
               type="button"
@@ -154,18 +144,24 @@ export function ProductFinder({
         </p>
       )}
 
+      {finding && !confirmed && (
+        <ConfirmDialog
+          found={finding.product}
+          onRight={() => setConfirmed(true)}
+          onRetry={(corrected) => {
+            setName(corrected);
+            search(corrected, true);
+          }}
+          onManual={() => {
+            setFinding(undefined);
+            setManual(true);
+          }}
+          onClose={() => setFinding(undefined)}
+        />
+      )}
+
       <div ref={result}>
-        {finding && (
-          <FoundNotice
-            finding={finding}
-            ownedRoles={ownedRoles}
-            searching={searching}
-            onPick={(candidate) => {
-              setName(candidate);
-              search(candidate);
-            }}
-          />
-        )}
+        {finding && found && <FoundNotice finding={finding} ownedRoles={ownedRoles} />}
         {(found || manual) && (
           // 새로 찾을 때마다 찾은 값으로 다시 채운다
           <ProductForm
@@ -183,6 +179,16 @@ export function ProductFinder({
   );
 }
 
+/** 한 일이 끝날 때마다 다음에 하는 일로 바꾼다 */
+const STAGES: Record<Step["kind"], string> = {
+  photo: "이름으로 성분표를 찾고 있어요",
+  search: "성분표를 옮겨 적고 있어요",
+  read: "성분표를 옮겨 적고 있어요",
+  papers: "논문을 찾고 있어요",
+  check: "빠진 내용을 다시 보고 있어요",
+  end: "마무리하고 있어요",
+};
+
 type Finding = Omit<Extract<SearchEvent, { type: "done" }>, "type">;
 
 class SearchError extends Error {}
@@ -190,6 +196,7 @@ class SearchError extends Error {}
 async function requestSearch(
   name: string,
   photos: File[],
+  corrected: boolean,
   onStep: (step: Step) => void,
 ): Promise<Finding> {
   let parts: Blob[];
@@ -207,6 +214,7 @@ async function requestSearch(
 
   const body = new FormData();
   body.set("name", name);
+  if (corrected) body.set("corrected", "1");
   parts.forEach((part) => body.append("photo", part, "photo.jpg"));
 
   const response = await fetch("/api/product-search", { method: "POST", body });
@@ -286,15 +294,11 @@ function PhotoPicker({
 }
 
 function FoundNotice({
-  finding: { product: found, evidence, run },
+  finding: { product: found, run },
   ownedRoles,
-  searching,
-  onPick,
 }: {
   finding: Finding;
   ownedRoles: string[];
-  searching: boolean;
-  onPick: (candidate: string) => void;
 }) {
   const understanding = found.category
     ? understand({ ...found, category: found.category })
@@ -311,7 +315,7 @@ function FoundNotice({
         />
       )}
       <h2 className="emph mt-8 text-lg first:mt-0">
-        맞는지 확인하고 화장대에 넣어 주세요
+        내용을 확인하고 화장대에 넣어 주세요
       </h2>
       <p className="mt-1 text-[15px] leading-relaxed text-sub">
         {ingredientsMessage(found)}
@@ -328,56 +332,12 @@ function FoundNotice({
           </ul>
         </>
       )}
-      {found.candidates.length > 0 && (
-        <ul className="mt-3 space-y-2">
-          {found.candidates.map((candidate) => (
-            <li key={candidate}>
-              <button
-                type="button"
-                disabled={searching}
-                onClick={() => onPick(candidate)}
-                className="min-h-11 w-full rounded-2xl border border-line bg-paper px-4 py-2 text-left"
-              >
-                {candidate}
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-
-      {evidence.length > 0 && (
-        <>
-          <h3 className="emph mt-6">성분을 다룬 논문</h3>
-          <p className="mt-1 text-[13px] leading-relaxed text-sub">
-            제품이 아니라 성분을 시험한 연구예요. 저장해 두고 오늘의 조합에서 이유와
-            함께 보여 드려요.
-          </p>
-          <ul>
-            {evidence.map(({ ingredient, papers }) => (
-              <li key={ingredient} className="border-b border-line py-3 last:border-0">
-                <p className="emph text-[15px]">{ingredient}</p>
-                {papers.length === 0 && <p className="text-[15px] text-sub">찾은 논문 없음</p>}
-                {papers.map((paper) => (
-                  <PaperItem key={paper.pmid} paper={paper} />
-                ))}
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
-
-      <details className="mt-4">
-        <summary className="min-h-11 cursor-pointer py-2.5 text-[15px]">
-          Agent가 찾은 과정 보기
-        </summary>
-        <RunSteps steps={run.steps} />
-        <Link
-          href="/research"
-          className="inline-flex min-h-11 items-center text-[15px] underline underline-offset-4"
-        >
-          지난 조사 기록
-        </Link>
-      </details>
+      <Link
+        href="/research"
+        className="mt-3 inline-flex min-h-11 items-center text-[15px] underline underline-offset-4"
+      >
+        조사 기록 보기
+      </Link>
     </section>
   );
 }

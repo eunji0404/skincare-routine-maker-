@@ -67,7 +67,7 @@ const good: Report = {
   ],
   why_stop: "다 찾았어요.",
 };
-const given = { name: "시험 토너", ingredients: [], known: [] };
+const given = { task: "papers" as const, name: "시험 토너", ingredients: [], known: [] };
 const check = (change: Partial<Report>, seen = seenAll(), more: Partial<Parameters<typeof checkReport>[2]> = {}) =>
   checkReport({ ...good, ...change }, seen, { ...given, ...more });
 const withPaper = (change: object): Partial<Report> => ({
@@ -140,6 +140,15 @@ test("논문을 하나도 안 찾아봤으면 돌려보내지만, 전에 찾아 
   assert.deepEqual(check({ evidence: [] }, seenAll(), { known }).problems, []);
 });
 
+test("등록할 때는 논문이 없어도 통과한다", () => {
+  assert.deepEqual(check({ evidence: [] }, seenAll(), { task: "product" }).problems, []);
+});
+
+test("사진에서 성분을 읽었으면 웹에서 못 찾아도 다시 묻지 않는다", () => {
+  const checked = check({ found: false, evidence: [] }, newSeen(), { task: "product" });
+  assert.deepEqual(handoverOf(checked, "done", true, "웹 검색 한도에 걸렸어요."), []);
+});
+
 test("약에는 논문을 붙이지 않고 사용자에게 넘긴다", () => {
   const checked = check({ ingredients: ["아다팔렌", "정제수"] }, seenAll(), {
     name: "디페린 겔",
@@ -162,10 +171,11 @@ test("후보가 여럿이거나 못 찾았으면 이관 사유를 적는다", ()
 
 test("예산은 보고서를 쓸 한 번을 남기고 멈춘다", () => {
   const used = { turns: 0, searches: 0, reads: 0, papers: 0, tokens: 0, seconds: 0 };
-  assert.equal(overBudget(used), null);
-  assert.match(overBudget({ ...used, turns: LIMITS.turns - 1 })!, /AI 호출/);
-  assert.match(overBudget({ ...used, tokens: LIMITS.tokens })!, /토큰/);
-  assert.match(overBudget({ ...used, seconds: LIMITS.seconds })!, /초/);
+  const limits = LIMITS.product;
+  assert.equal(overBudget(used, limits), null);
+  assert.match(overBudget({ ...used, turns: limits.turns - 1 }, limits)!, /AI 호출/);
+  assert.match(overBudget({ ...used, tokens: limits.tokens }, limits)!, /토큰/);
+  assert.match(overBudget({ ...used, seconds: limits.seconds }, limits)!, /초/);
 });
 
 test("성분표에 없는 성분의 논문은 받지 않는다", () => {

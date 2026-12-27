@@ -10,15 +10,17 @@ import {
   type Concept,
   type FoundProduct,
 } from "./product";
-import type { Evidence, Run } from "./research";
+import { plain, type Run } from "./research";
 import { research, type Log } from "./research-agent";
 
 /**
  * 사진과 제품 이름으로 제품 정보를 찾는다. 서버에서만 쓸 수 있다.
  *
  * 1. 사진이 있으면 사진에 적힌 이름과 성분을 읽는다.
- * 2. 조사 Agent(lib/research-agent.ts)가 빠진 성분, 사용감, 성분 논문을 찾는다.
- * 3. 찾은 제품 페이지의 대표 사진으로 용기 생김새를 읽는다.
+ * 2. 그 이름으로 조사 Agent(lib/research-agent.ts)가 성분표와 사용감을 찾는다.
+ * 3. 사진에 용기가 없으면 제품 페이지의 대표 사진으로 생김새를 읽는다.
+ *
+ * 등록하는 동안 기다리게 하지 않으려고 성분 논문은 여기서 찾지 않는다.
  */
 
 export const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
@@ -27,8 +29,10 @@ export type Photo = {
   data: string; // base64
 };
 
-/** Vercel이 5분에서 끊기 전에 먼저 멈춘다 */
-const HARD_TIMEOUT = 270_000;
+/** AI가 붐벼서 다시 부르는 시간까지 더한 한도 */
+const HARD_TIMEOUT = 110_000;
+/** 그림은 없어도 되니 오래 기다리지 않는다 */
+const LOOK_TIMEOUT = 15_000;
 
 const kind = {
   category: z.enum(CATEGORIES).nullable(),
@@ -69,6 +73,12 @@ const LookSchema = z.object({
 const PhotoReading = z.object({
   name: z.string().nullable().describe("브랜드를 뺀 제품 이름"),
   brand: z.string().nullable(),
+  search_name: z
+    .string()
+    .nullable()
+    .describe(
+      "한국 쇼핑몰에서 검색할 브랜드와 제품 이름. 영어로 적혀 있으면 한국에서 부르는 이름으로. 예: Hydrabio Tonique → 바이오더마 하이드라비오 토너",
+    ),
   ...kind,
   ingredients: z
     .array(z.string())
@@ -98,16 +108,15 @@ const READ_PROMPT = `화장품 사진을 읽어 제품 정보를 옮겨 적는�
 
 export type Finding = {
   product: FoundProduct;
-  /** 이번에 새로 찾은 논문 근거 */
-  evidence: Evidence[];
   run: Run;
 };
 
 export async function findProduct(
   typedName: string,
   photos: Photo[],
-  known: Evidence[],
   log: Log,
+  /** 사용자가 틀렸다고 하고 고쳐 적은 이름이면, 사진에서 읽은 이름은 쓰지 않는다 */
+  corrected = false,
 ): Promise<Finding> {
   const signal = AbortSignal.timeout(HARD_TIMEOUT);
 
@@ -121,19 +130,22 @@ export async function findProduct(
         : `성분 ${photo.ingredients.length}개`,
     });
   }
-  const name = typedName || photo?.name || "";
+  const photoName = corrected ? "" : (photo?.search_name ?? photo?.name ?? "");
+  const name = joinNames(typedName, photoName);
   const photoIngredients = photo?.ingredients ?? [];
   const complete = photo?.ingredients_complete ?? false;
   if (!name && photoIngredients.length === 0) {
     throw new UnusableAnswerError("사진에서 이름도 성분도 읽지 못함");
   }
 
-  const { report, run, evidence } = await research(
+  const { report, run } = await research(
     {
-      name: [typedName ? null : photo?.brand, name].filter(Boolean).join(" "),
+      task: "product",
+      name,
+      names: [typedName, photoName, corrected ? null : photo?.name].filter((n) => !!n) as string[],
       ingredients: complete ? photoIngredients : [],
       hasPhotoIngredients: photoIngredients.length > 0,
-      known,
+      known: [],
     },
     log,
     signal,
@@ -143,9 +155,10 @@ export async function findProduct(
   // 올린 사진에 용기가 없으면, 찾은 제품 페이지의 대표 사진을 보고 그린다
   const look =
     parseLook(photo?.look) ??
-    (web ? await readLookFromPages(name, web.product_urls, signal) : null);
+    (web ? await readLookFromPages(name, web.product_urls, AbortSignal.any([signal, AbortSignal.timeout(LOOK_TIMEOUT)])) : null);
 
-  const category = photo?.category ?? web?.category ?? null;
+  const category =
+    (corrected ? web?.category : null) ?? photo?.category ?? web?.category ?? null;
   const cleansing = category === "클렌징";
 
   // 성분표를 끝까지 읽었으면 사진이 가장 정확하다. 아니면 웹, 그다음 사진의 일부.
@@ -165,11 +178,11 @@ export async function findProduct(
 
   return {
     product: {
-      name: name || web?.name || "",
-      brand: photo?.brand ?? web?.brand ?? "",
+      name: web?.name ?? (corrected ? null : photo?.name) ?? typedName,
+      brand: (corrected ? null : photo?.brand) ?? web?.brand ?? "",
       category,
       cleanser_type: cleansing
-        ? (photo?.cleanser_type ?? web?.cleanser_type ?? null)
+        ? ((corrected ? null : photo?.cleanser_type) ?? web?.cleanser_type ?? null)
         : null,
       ingredients,
       ...scores,
@@ -182,9 +195,9 @@ export async function findProduct(
       ingredients_from:
         ingredients.length === 0 ? null : usePhoto ? "photo" : "web",
       ingredients_complete: usePhoto ? complete : true,
+      identified: web !== null || (!corrected && Boolean(photo?.name)),
       candidates: report.candidates,
     },
-    evidence,
     run,
   };
 }
@@ -199,6 +212,13 @@ function readPhotos(photos: Photo[], signal: AbortSignal) {
 
 function imagePart({ mediaType, data }: Photo): Part {
   return { inlineData: { mimeType: mediaType, data } };
+}
+
+/** 적은 이름에서 사진 이름에 없는 말만 앞에 붙인다. "바이오더마"만 적어도 사진의 제품을 찾는다. */
+function joinNames(typed: string, fromPhoto: string): string {
+  const known = plain(fromPhoto);
+  const extra = typed.split(/\s+/).filter((word) => !known.includes(plain(word)));
+  return [...extra, fromPhoto].filter(Boolean).join(" ");
 }
 
 /** 같은 성분이면 함량이 적힌 쪽을 쓴다 */
@@ -224,8 +244,9 @@ async function readLookFromPages(
   signal: AbortSignal,
 ): Promise<Look | null> {
   for (const pageUrl of pageUrls) {
+    if (signal.aborted) break;
     try {
-      const photo = await fetchMainImage(pageUrl);
+      const photo = await fetchMainImage(pageUrl, signal);
       if (!photo) continue;
       const answer = await ask(PageImageReading, {
         system: READ_PROMPT,
@@ -248,10 +269,10 @@ async function readLookFromPages(
 const MAX_IMAGE_BYTES = 5_000_000;
 
 /** 페이지의 대표 사진을 받아 온다 */
-async function fetchMainImage(pageUrl: string): Promise<Photo | null> {
-  const imageUrl = await findMainImage(pageUrl);
+async function fetchMainImage(pageUrl: string, signal: AbortSignal): Promise<Photo | null> {
+  const imageUrl = await findMainImage(pageUrl, signal);
   if (!imageUrl) return null;
-  const response = await fetch(imageUrl, { signal: AbortSignal.timeout(8000) });
+  const response = await fetch(imageUrl, { signal });
   const mediaType = PHOTO_TYPES.find((type) =>
     response.headers.get("content-type")?.startsWith(type),
   );
@@ -263,9 +284,11 @@ async function fetchMainImage(pageUrl: string): Promise<Photo | null> {
 }
 
 /** 페이지가 공유용으로 적어 둔 대표 사진 주소(og:image)를 찾는다 */
-async function findMainImage(pageUrl: string): Promise<string | null> {
+async function findMainImage(pageUrl: string, signal: AbortSignal): Promise<string | null> {
   if (!pageUrl.startsWith("https://")) return null;
-  const response = await fetch(pageUrl, { signal: AbortSignal.timeout(5000) });
+  const response = await fetch(pageUrl, {
+    signal: AbortSignal.any([signal, AbortSignal.timeout(5000)]),
+  });
   if (!response.ok) return null;
   const html = await response.text();
   const tag = html.match(/<meta[^>]+property=["']og:image["'][^>]*>/i)?.[0];

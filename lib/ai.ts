@@ -92,3 +92,20 @@ export async function ask<T extends z.ZodType>(
     );
   }
 }
+
+/** 오류를 화면에 보여 줄 쉬운 말로 바꾼다 */
+export function aiErrorMessage(error: unknown): string {
+  if (error instanceof AiKeyError) {
+    return "AI 키가 맞지 않아요. GEMINI_API_KEY 값을 확인해 주세요.";
+  }
+  if (error instanceof AiBusyError) {
+    return "AI 무료 한도에 걸렸거나 지금 붐벼요. 1분 뒤에도 안 되면 내일 다시 해 주세요.";
+  }
+  if (error instanceof UnusableAnswerError) {
+    return "정보를 정리하지 못했어요. 이름을 적거나 더 또렷한 사진으로 다시 찾아 주세요.";
+  }
+  if (error instanceof DOMException && error.name === "TimeoutError") {
+    return "너무 오래 걸려서 멈췄어요. 다시 찾거나 직접 입력해 주세요.";
+  }
+  return "AI에 연결하지 못했어요. 잠시 뒤 다시 눌러 주세요.";
+}

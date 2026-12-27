@@ -72,7 +72,9 @@ export type FoundProduct = Omit<
   category: Category | null;
   ingredients_from: "photo" | "web" | null;
   ingredients_complete: boolean;
-  /** 어느 제품인지 하나로 정하지 못했을 때의 후보 이름 */
+  /** 어느 제품인지 알아냈는지. 아니면 사용자에게 이름을 다시 묻는다. */
+  identified: boolean;
+  /** 이 제품이 아닐 때 고를 수 있는 비슷한 제품 이름 */
   candidates: string[];
 };
 
@@ -211,7 +213,9 @@ export function defaultLook(
 }
 
 /** 선반에 그릴 모습 */
-export function lookOf(product: Product): Look {
+export function lookOf(
+  product: Pick<Product, "look" | "category" | "cleanser_type">,
+): Look {
   return (
     parseLook(product.look) ??
     defaultLook(product.category, product.cleanser_type)
