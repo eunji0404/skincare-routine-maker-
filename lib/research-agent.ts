@@ -53,7 +53,8 @@ const SYSTEM: Record<Task, string> = {
 - 전성분이 있으면 함량이나 사용감이 빠졌어도 그것 때문에 더 찾지 않는다.
 ${HOW}
 - 전성분은 읽은 페이지에 적힌 글자와 순서 그대로 옮긴다. 기억이나 비슷한 제품으로 채우지 않는다. 못 찾으면 비운다.
-- 이름이 비슷한 다른 라인이나 리뉴얼 제품이 섞여 하나로 정할 수 없으면 found를 false로 둔다. candidates에는 언제나 검색 결과에 나온 비슷한 제품을 적는다.
+- 이름이 같은데 전성분이 다른 페이지가 있으면 여러 페이지가 함께 적은 쪽을 고르고, 다른 쪽 주소를 other_list_url에 적는다.
+- 이름이 비슷한 다른 제품이 섞여 하나로 정할 수 없으면 found를 false로 둔다. 토너인지 크림인지 이름에 없고 여러 종류가 나오면 하나를 고르지 말고 false로 둔다. candidates에는 언제나 검색 결과에 나온 비슷한 제품을 적는다.
 - 사용자가 적은 이름이 브랜드뿐이거나 짧으면, 사진에서 읽은 이름으로 제품을 정한다.
 - 광고에서 앞세우는 성분의 함량은 페이지에 숫자로 적힌 것만 옮긴다. 추정하지 않는다. 추출물이나 원료 기준 수치는 per_extract를 true로 둔다.
 - 점수는 사용감 설명과 후기를 근거로 매긴다. 근거가 없으면 제품 종류로 짐작하고 texture_from_reviews를 false로 둔다. 클렌징은 점수를 null로 둔다.`,
@@ -157,6 +158,8 @@ type Request = {
   ingredients: string[];
   /** 사진에서 성분을 일부라도 읽었는지 */
   hasPhotoIngredients?: boolean;
+  /** 사진에서 제품 종류를 알아봤는지 */
+  kindKnown?: boolean;
   /** 전에 찾아 둔 논문 근거 */
   known: Evidence[];
 };
@@ -173,6 +176,7 @@ const NOTHING: Report = {
   cleanser_type: null,
   ingredients: [],
   ingredients_url: null,
+  other_list_url: null,
   viscosity: null,
   moisture: null,
   weight: null,

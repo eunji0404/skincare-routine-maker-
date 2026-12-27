@@ -149,6 +149,10 @@ export const ReportSchema = z.object({
   cleanser_type: z.enum(CLEANSER_TYPES).nullable().describe("클렌징일 때만"),
   ingredients: z.array(z.string()).describe("읽은 페이지에 적힌 전성분을 적힌 글자와 순서 그대로"),
   ingredients_url: z.string().nullable().describe("전성분을 옮긴 페이지 주소"),
+  other_list_url: z
+    .string()
+    .nullable()
+    .describe("같은 이름의 제품인데 전성분이 뚜렷이 다른 페이지 주소. 리뉴얼 전후일 수 있다. 없으면 null"),
   viscosity: score.describe("점성. 1 물 같음, 5 쫀쫀함"),
   moisture: score.describe("보습감. 1 산뜻함, 5 촉촉함"),
   weight: score.describe("무게감. 1 가벼움, 5 무거움"),
@@ -238,7 +242,28 @@ export type Checked = {
   problems: string[];
   /** 약이면 논문을 붙이지 않고 사용자에게 넘긴다 */
   medicine: boolean;
+  /** 같은 이름으로 다른 성분표가 있다. 리뉴얼 전후일 수 있어 사용자가 뒷면과 비교해야 한다. */
+  twoLists: boolean;
 };
+
+/** 이름만 보고 제품 종류를 알 수 있는 말 */
+const KINDS: [RegExp, string][] = [
+  [/클렌|폼|워시|cleans|foam|wash/i, "클렌징"],
+  [/선\s?(크림|스틱|세럼|스크린|젤)|sun/i, "선크림"],
+  [/토너|스킨|패드|toner|tonique|pad/i, "토너"],
+  [/세럼|앰플|에센스|serum|ampoule|essence/i, "세럼"],
+  [/로션|에멀[전젼]|lotion|emulsion/i, "로션"],
+  [/크림|밤|연고|cream|balm/i, "크림"],
+  [/마스크|팩|mask|pack/i, "팩"],
+  [/오일|미스트|겔|젤|oil|mist|gel/i, "그 밖"],
+];
+const kindOf = (name: string) => KINDS.find(([pattern]) => pattern.test(name))?.[1] ?? null;
+
+/** 적은 이름에 종류가 없는데 찾은 제품의 종류가 갈리면, 하나로 정할 수 없다 */
+export function isAmbiguous(name: string, products: string[]): boolean {
+  if (kindOf(name)) return false;
+  return new Set(products.map(kindOf).filter(Boolean)).size > 1;
+}
 
 /**
  * AI가 낸 보고서를 실제로 본 자료와 대조한다. 본 적 없는 주소, 페이지에 없는
@@ -255,8 +280,20 @@ export function checkReport(
     ingredients: string[];
     /** 전에 논문을 찾아 둔 성분 */
     known: Evidence[];
+    /** 사진에서 제품 종류를 알아봤으면 이름에 종류가 없어도 된다 */
+    kindKnown?: boolean;
   },
 ): Checked {
+  const fullName = [report.brand, report.name].filter(Boolean).join(" ");
+  if (
+    report.found &&
+    !given.kindKnown &&
+    given.ingredients.length === 0 &&
+    isAmbiguous(given.name, [fullName, ...report.candidates])
+  ) {
+    // AI가 하나를 골랐어도 사용자에게 되묻는다. 고른 제품은 첫 후보로 남긴다.
+    report = { ...report, found: false, name: null, ingredients: [], candidates: [fullName, ...report.candidates] };
+  }
   const problems: string[] = [];
   const read = (url: string | null) => (url === null ? undefined : seen.pages.get(url));
   const looked = (url: string) => seen.urls.has(url) || seen.pages.has(url);
@@ -280,6 +317,14 @@ export function checkReport(
       else problems.push("적은 전성분이 그 페이지에 없어요. 페이지에 적힌 글자 그대로 옮기세요.");
     }
   }
+
+  const otherPage = read(report.other_list_url);
+  const twoLists =
+    ingredients.length > 0 &&
+    report.other_list_url !== report.ingredients_url &&
+    otherPage !== undefined &&
+    plain(otherPage).includes(plain(report.name ?? "")) &&
+    ingredients.filter((item) => plain(otherPage).includes(plain(item))).length / ingredients.length < MIN_MATCH;
 
   // 2. 함량과 발림감
   const concepts = report.concepts.slice(0, 3).map((concept) => {
@@ -367,6 +412,7 @@ export function checkReport(
     },
     problems: [...new Set(problems)],
     medicine,
+    twoLists,
   };
 }
 
@@ -434,7 +480,7 @@ export function overBudget(used: Used, limits: Used): string | null {
 
 /** 사람에게 넘겨야 하는 것을 쉬운 말로 적는다 */
 export function handoverOf(
-  { report, problems, medicine }: Checked,
+  { report, problems, medicine, twoLists }: Checked,
   outcome: Outcome,
   hasPhotoIngredients: boolean,
   blocked: string | null,
@@ -452,6 +498,9 @@ export function handoverOf(
     );
   } else if (report.ingredients.length === 0) {
     list.push("믿을 만한 전성분을 찾지 못했어요. 제품 뒷면의 성분표 사진을 올려 주세요.");
+  }
+  if (twoLists && !hasPhotoIngredients) {
+    list.push("같은 이름인데 성분표가 다른 페이지도 있어요. 리뉴얼됐을 수 있으니 제품 뒷면과 비교해 주세요.");
   }
   if (report.found && !report.texture_from_reviews && SCORES.some((key) => report[key] !== null)) {
     list.push("발림감은 AI의 짐작이에요. 써 본 느낌과 다르면 고쳐 주세요.");

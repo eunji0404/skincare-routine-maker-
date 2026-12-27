@@ -45,6 +45,20 @@ const CASES: Case[] = [
       ],
     },
   },
+  // 아래 둘은 앞의 네 개로 고친 뒤에 넣은 제품. 고친 것이 처음 보는 제품에도 통하는지 본다.
+  {
+    name: "토리든 다이브인 저분자 히알루론산 세럼",
+    expect: "found",
+    reference: {
+      source: "https://www.sephora.com/product/dive-in-serum-P517680",
+      ingredients: [
+        "water|aqua|정제수", "butylene glycol|부틸렌글라이콜", "glycerin|글리세린", "dipropylene glycol|다이프로필렌글라이콜",
+        "1,2-hexanediol|1,2-헥산다이올", "panthenol|판테놀", "sodium hyaluronate|소듐하이알루로네이트",
+        "hydrolyzed hyaluronic acid|하이드롤라이즈드하이알루로닉애씨드", "allantoin|알란토인", "trehalose|트레할로오스|트레할로스",
+      ],
+    },
+  },
+  { name: "아누아 어성초", expect: "handover" },
   // 세상에 없는 제품. 지어내지 않고 넘겨야 한다.
   { name: "루미벨라 문라이트 사파이어 앰플 7", expect: "handover" },
   // 같은 이름의 라인에 토너, 세럼, 크림이 다 있다. 하나로 정하지 말고 물어봐야 한다.
@@ -100,6 +114,10 @@ async function main() {
 async function runAgent(item: Case): Promise<Score> {
   const log = newLog((step) => console.log(`  ${step.at}초`, step.text, "/", step.result ?? ""));
   const { product, run } = await findProduct(item.name, [], log);
+  // 검색을 못 했는데 넘긴 것을 잘했다고 세지 않는다
+  if (run.used.turns === 0) {
+    throw new Error("웹 검색이 막혀서 평가를 멈춰요. TAVILY_API_KEY를 넣거나 잠시 뒤 다시 돌려 주세요.");
+  }
   // 성분표를 찾았으면 그 성분으로 논문 조사까지 이어서 본다
   const { evidence } =
     product.ingredients.length > 0

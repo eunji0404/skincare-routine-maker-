@@ -42,6 +42,7 @@ const good: Report = {
   cleanser_type: null,
   ingredients: ["정제수", "글리세린", "판테놀", "1,2-헥산다이올"],
   ingredients_url: PAGE,
+  other_list_url: null,
   viscosity: 1,
   moisture: 3,
   weight: 1,
@@ -168,6 +169,27 @@ test("후보가 여럿이거나 못 찾았으면 이관 사유를 적는다", ()
   assert.equal(nothing.problems.length, 1);
   assert.match(handoverOf(nothing, "stalled", false, null).join(), /찾지 못했어요.*새로운 자료/);
   assert.match(handoverOf(nothing, "done", false, "웹 검색 한도에 걸렸어요.")[0], /한도/);
+});
+
+test("이름에 종류가 없고 여러 종류가 나오면 하나로 정하지 않는다", () => {
+  const change = { name: "자작나무 수분 선크림", brand: "라운드랩", candidates: ["라운드랩 자작나무 토너"] };
+  const vague = check(change, seenAll(), { task: "product", name: "라운드랩 자작나무" });
+  assert.equal(vague.report.found, false);
+  assert.deepEqual(vague.report.ingredients, []);
+  assert.deepEqual(vague.report.candidates, ["라운드랩 자작나무 수분 선크림", "라운드랩 자작나무 토너"]);
+  assert.match(handoverOf(vague, "done", false, null)[0], /골라 주세요/);
+  assert.equal(check(change, seenAll(), { name: "라운드랩 자작나무 선크림" }).report.found, true);
+  assert.equal(check(change, seenAll(), { name: "라운드랩 자작나무", kindKnown: true }).report.found, true);
+});
+
+test("같은 이름인데 성분표가 다른 페이지가 있으면 뒷면과 비교하게 한다", () => {
+  const seen = seenAll();
+  seen.pages.set("https://b.example", "시험 토너 전성분: 병풀잎수, 부틸렌글라이콜, 정제수");
+  seen.pages.set("https://c.example", "시험 토너 전성분: 정제수, 글리세린, 판테놀, 1,2-헥산다이올");
+  const other = (url: string) => handoverOf(check({ other_list_url: url }, seen), "done", false, null).join();
+  assert.match(other("https://b.example"), /리뉴얼/);
+  assert.doesNotMatch(other("https://c.example"), /리뉴얼/);
+  assert.doesNotMatch(other("https://unread.example"), /리뉴얼/);
 });
 
 test("예산은 보고서를 쓸 한 번을 남기고 멈춘다", () => {

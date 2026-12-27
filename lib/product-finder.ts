@@ -145,6 +145,7 @@ export async function findProduct(
       names: [typedName, photoName, corrected ? null : photo?.name].filter((n) => !!n) as string[],
       ingredients: complete ? photoIngredients : [],
       hasPhotoIngredients: photoIngredients.length > 0,
+      kindKnown: Boolean(!corrected && photo?.category),
       known: [],
     },
     log,
