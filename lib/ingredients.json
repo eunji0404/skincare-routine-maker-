@@ -1,0 +1,508 @@
+[
+  {
+    "ingredient": "글리세린",
+    "aliases": [
+      "Glycerin",
+      "Glycerol",
+      "글리세롤"
+    ],
+    "about": "수분을 붙잡아 두는 보습 성분이에요.",
+    "papers": [
+      {
+        "pmid": "18498456",
+        "title": "The influence of a cream containing 20% glycerin and its vehicle on skin barrier properties.",
+        "journal": "International journal of cosmetic science",
+        "year": "2001",
+        "summary": "글리세린 20% 크림을 열흘 바르자 피부 수분은 늘었지만, 장벽에는 차이가 없었어요.",
+        "quote": "Ten days treatment of normal skin with 20% glycerin significantly increased skin corneometer values, indicating an increased hydration.",
+        "study": "human",
+        "participants": 17,
+        "topic": "보습"
+      }
+    ]
+  },
+  {
+    "ingredient": "판테놀",
+    "aliases": [
+      "Panthenol",
+      "D-Panthenol",
+      "디-판테놀",
+      "Dexpanthenol",
+      "덱스판테놀"
+    ],
+    "about": "피부 속에서 비타민B5로 바뀌는 보습 성분이에요.",
+    "papers": [
+      {
+        "pmid": "21982351",
+        "title": "Skin moisturizing effects of panthenol-based formulations.",
+        "journal": "Journal of cosmetic science",
+        "year": "2011",
+        "summary": "판테놀을 1% 이상 넣은 제품을 30일 바르자 피부에서 날아가는 수분이 줄었어요.",
+        "quote": "Panthenol-containing formulations (1.0% and 5.0%) produced significant decreases in TEWL after 30-day applications.",
+        "study": "human",
+        "participants": null,
+        "topic": "장벽"
+      },
+      {
+        "pmid": "19753737",
+        "title": "Dexpanthenol enhances skin barrier repair and reduces inflammation after sodium lauryl sulphate-induced irritation.",
+        "journal": "The Journal of dermatological treatment",
+        "year": "2002",
+        "summary": "일부러 자극을 준 피부에 덱스판테놀 크림을 바르자 붉은 기가 줄었어요.",
+        "quote": "The dexpanthenol-containing cream significantly reduced skin redness as a sign of inflammation in contrast to the vehicle, which produced no effect.",
+        "study": "human",
+        "participants": null,
+        "topic": "진정"
+      }
+    ]
+  },
+  {
+    "ingredient": "소듐하이알루로네이트",
+    "aliases": [
+      "Sodium Hyaluronate",
+      "Hyaluronic Acid",
+      "히알루론산",
+      "하이알루로닉애씨드",
+      "하이드롤라이즈드하이알루로닉애씨드",
+      "Hydrolyzed Hyaluronic Acid",
+      "소듐하이알루로네이트크로스폴리머"
+    ],
+    "about": "히알루론산의 한 종류로, 물을 많이 머금는 보습 성분이에요.",
+    "papers": [
+      {
+        "pmid": "28860834",
+        "title": "The 24-hour skin hydration and barrier function effects of a hyaluronic 1%, glycerin 5%, and Centella asiatica stem cells extract moisturizing fluid: an intra-subject, randomized, assessor-blinded study.",
+        "journal": "Clinical, cosmetic and investigational dermatology",
+        "year": "2017",
+        "summary": "히알루론산을 글리세린, 병풀과 섞은 제품을 한 번 바르자 24시간 뒤에도 수분이 더 많았어요.",
+        "quote": "A single application of JCS significantly improves skin hydration for up to 24 hours at the same time as improving skin barrier function.",
+        "study": "human",
+        "participants": null,
+        "topic": "보습"
+      }
+    ]
+  },
+  {
+    "ingredient": "세라마이드엔피",
+    "aliases": [
+      "Ceramide NP",
+      "세라마이드",
+      "Ceramide 3",
+      "세라마이드3"
+    ],
+    "about": "피부 가장 바깥층에 원래 있는 지방과 같은 종류예요.",
+    "papers": [
+      {
+        "pmid": "32272513",
+        "title": "The Effect of a Ceramide-Containing Product on Stratum Corneum Lipid Levels in Dry Legs.",
+        "journal": "Journal of drugs in dermatology : JDD",
+        "year": "2020",
+        "summary": "세라마이드가 든 크림을 건조한 다리에 4주 바르자 각질층의 세라마이드와 지방이 늘었어요.",
+        "quote": "Additionally, ceramide, cholesterol and free fatty acid levels in the SC significantly increased after 4 weeks of moisturizer application.",
+        "study": "human",
+        "participants": null,
+        "topic": "장벽"
+      }
+    ]
+  },
+  {
+    "ingredient": "나이아신아마이드",
+    "aliases": [
+      "Niacinamide",
+      "Nicotinamide",
+      "니아신아마이드"
+    ],
+    "about": "비타민B3의 한 종류예요.",
+    "papers": [
+      {
+        "pmid": "16766489",
+        "title": "The effect of 2% niacinamide on facial sebum production.",
+        "journal": "Journal of cosmetic and laser therapy : official publication of the European Society for Laser Dermatology",
+        "year": "2006",
+        "summary": "2% 나이아신아마이드를 바르자 피지가 줄었어요. 다만 나라마다 줄어든 항목이 달랐어요.",
+        "quote": "The results of the Japanese study demonstrated that the SER of the two groups was not significantly different at baseline, but the 2% niacinamide treated group demonstrated significantly lowered SER after 2 and 4 weeks of application.",
+        "study": "human",
+        "participants": null,
+        "topic": "유분"
+      },
+      {
+        "pmid": "15807725",
+        "title": "Moisturizing effects of topical nicotinamide on atopic dry skin.",
+        "journal": "International journal of dermatology",
+        "year": "2005",
+        "summary": "아토피가 있는 건조한 팔에 2% 크림을 바르자 날아가는 수분이 줄었어요.",
+        "quote": "Nicotinamide significantly decreased transepidermal water loss, but white petrolatum did not show any significant effect.",
+        "study": "human",
+        "participants": null,
+        "topic": "장벽"
+      }
+    ]
+  },
+  {
+    "ingredient": "병풀추출물",
+    "aliases": [
+      "Centella Asiatica Extract",
+      "센텔라아시아티카추출물",
+      "병풀잎추출물",
+      "Centella Asiatica Leaf Extract"
+    ],
+    "about": "시카 화장품에 많이 쓰는 식물 추출물이에요.",
+    "papers": [
+      {
+        "pmid": "27168678",
+        "title": "Moisturizing and Antiinflammatory Properties of Cosmetic Formulations Containing Centella asiatica Extract.",
+        "journal": "Indian journal of pharmaceutical sciences",
+        "year": "2016",
+        "summary": "병풀추출물 5% 제품을 4주 바르자 피부 수분이 늘고 날아가는 수분은 줄었어요.",
+        "quote": "In vivo tests formulations containing 5% of Centella asiatica extract showed the best efficacy in improving skin moisture by increase of skin surface hydration state and decrease in transepidermal water loss as well as exhibited antiinflammatory properties based on the methyl nicotinate model of microinflammation in human skin.",
+        "study": "human",
+        "participants": 25,
+        "topic": "보습"
+      }
+    ]
+  },
+  {
+    "ingredient": "마데카소사이드",
+    "aliases": [
+      "Madecassoside"
+    ],
+    "about": "병풀에서 뽑아낸 성분이에요.",
+    "papers": [
+      {
+        "pmid": "18503551",
+        "title": "Clinical, biometric and structural evaluation of the long-term effects of a topical treatment with ascorbic acid and madecassoside in photoaged human skin.",
+        "journal": "Experimental dermatology",
+        "year": "2008",
+        "summary": "비타민C 5%와 섞어 6개월 바르자 햇볕에 상한 피부의 수분과 주름 점수가 좋아졌어요. 이 성분만의 결과는 아니에요.",
+        "quote": "After 6 months of treatment, we observed a significant improvement of the clinical score for deep and superficial wrinkles, suppleness, firmness, roughness and skin hydration.",
+        "study": "human",
+        "participants": 20,
+        "topic": "보습"
+      }
+    ]
+  },
+  {
+    "ingredient": "우레아",
+    "aliases": [
+      "Urea",
+      "요소"
+    ],
+    "about": "피부에도 원래 있는 보습 성분이에요. 많이 넣으면 각질을 부드럽게 해요.",
+    "papers": [
+      {
+        "pmid": "41807289",
+        "title": "Evaluation of a 10% Urea Lotion for Xerosis: Clinical and Patient-Reported Outcomes From a Prospective Study.",
+        "journal": "Journal of cosmetic dermatology",
+        "year": "2026",
+        "summary": "우레아 10% 로션을 60일 바르자 건조한 피부의 수분이 늘었어요. 비교 제품 없이 한 연구예요.",
+        "quote": "Significant improvements were observed in skin hydration (+55.3%) and elasticity (+55%), as well as reductions in redness, scaling, and itching",
+        "study": "human",
+        "participants": null,
+        "topic": "보습"
+      }
+    ]
+  },
+  {
+    "ingredient": "귀리커넬가루",
+    "aliases": [
+      "Avena Sativa (Oat) Kernel Flour",
+      "Colloidal Oatmeal",
+      "콜로이달오트밀",
+      "귀리가루",
+      "Avena Sativa Kernel Flour"
+    ],
+    "about": "귀리를 곱게 간 가루예요.",
+    "papers": [
+      {
+        "pmid": "27272074",
+        "title": "Colloidal Oatmeal (Avena Sativa) Improves Skin Barrier Through Multi-Therapy Activity.",
+        "journal": "Journal of drugs in dermatology : JDD",
+        "year": "2016",
+        "summary": "귀리 가루가 든 로션을 바르자 건조한 다리의 수분과 장벽 상태가 좋아졌어요.",
+        "quote": "Clinically, the colloidal oatmeal lotion showed significant clinical improvements in skin dryness, moisturization, and barrier.",
+        "study": "human",
+        "participants": 50,
+        "topic": "장벽"
+      }
+    ]
+  },
+  {
+    "ingredient": "살리실릭애씨드",
+    "aliases": [
+      "Salicylic Acid",
+      "살리실산"
+    ],
+    "about": "BHA라고 부르는 각질 관리 성분이에요. 액티브라서 쓴 날을 챙겨야 해요.",
+    "papers": [
+      {
+        "pmid": "40682377",
+        "title": "Clinical Efficacy of a Salicylic Acid-Containing Gel on Acne Management and Skin Barrier Function: A 21-Day Prospective Study.",
+        "journal": "Journal of cosmetic dermatology",
+        "year": "2025",
+        "summary": "살리실릭애씨드 젤을 21일 바르자 피지가 줄었어요. 비교 제품 없이 한 연구예요.",
+        "quote": "Results Following the follow-up period, sebum levels decreased by 23.65%",
+        "study": "human",
+        "participants": 42,
+        "topic": "유분"
+      }
+    ]
+  },
+  {
+    "ingredient": "글라이콜릭애씨드",
+    "aliases": [
+      "Glycolic Acid",
+      "글리콜릭애씨드",
+      "글리콜산"
+    ],
+    "about": "AHA에 드는 각질 관리 성분이에요. 액티브라서 쓴 날을 챙겨야 해요.",
+    "papers": [
+      {
+        "pmid": "8651713",
+        "title": "Topical 8% glycolic acid and 8% L-lactic acid creams for the treatment of photodamaged skin. A double-blind vehicle-controlled clinical trial.",
+        "journal": "Archives of dermatology",
+        "year": "1996",
+        "summary": "8% 크림을 22주 바르자 햇볕에 상한 피부가 좋아진 사람이 비교 크림보다 많았어요. 연구진은 도움이 크지는 않다고 했어요.",
+        "quote": "Topical 8% glycolic acid and 8% L-lactic acid creams are modestly useful in ameliorating some of the signs of chronic cutaneous photodamage.",
+        "study": "human",
+        "participants": null,
+        "topic": "기타"
+      }
+    ]
+  },
+  {
+    "ingredient": "락틱애씨드",
+    "aliases": [
+      "Lactic Acid",
+      "젖산"
+    ],
+    "about": "AHA에 드는 성분이에요. 적은 양은 산도를 맞추는 데도 써요.",
+    "papers": [
+      {
+        "pmid": "8784274",
+        "title": "Epidermal and dermal effects of topical lactic acid.",
+        "journal": "Journal of the American Academy of Dermatology",
+        "year": "1996",
+        "summary": "5%나 12%를 석 달 바르자 피부 결이 부드러워졌어요.",
+        "quote": "Although 5% lactic acid modulates surface and epidermal changes, 12% lactic acid influences both the epidermis and the dermis.",
+        "study": "human",
+        "participants": null,
+        "topic": "기타"
+      }
+    ]
+  },
+  {
+    "ingredient": "글루코노락톤",
+    "aliases": [
+      "Gluconolactone"
+    ],
+    "about": "PHA에 드는 각질 관리 성분이에요. 액티브라서 쓴 날을 챙겨야 해요.",
+    "papers": [
+      {
+        "pmid": "15002656",
+        "title": "The use of polyhydroxy acids (PHAs) in photoaged skin.",
+        "journal": "Cutis",
+        "year": "2004",
+        "summary": "PHA는 AHA와 비슷하면서 따가운 느낌은 덜하다고 정리한 글이에요.",
+        "quote": "A new generation of AHAs, called polyhydroxy acids (PHAs), was discovered that provide similar effects as AHAs but do not cause the sensory irritation responses that can limit the use of classical AHAs.",
+        "study": "review",
+        "participants": null,
+        "topic": "기타"
+      }
+    ]
+  },
+  {
+    "ingredient": "아스코빅애씨드",
+    "aliases": [
+      "Ascorbic Acid",
+      "L-Ascorbic Acid",
+      "엘-아스코빅애씨드"
+    ],
+    "about": "유도체가 아닌 순수 비타민C예요. 액티브라서 쓴 날을 챙겨야 해요.",
+    "papers": [
+      {
+        "pmid": "12823436",
+        "title": "Topical ascorbic acid on photoaged skin. Clinical, topographical and ultrastructural evaluation: double-blind study vs. placebo.",
+        "journal": "Experimental dermatology",
+        "year": "2003",
+        "summary": "비타민C 5% 크림을 6개월 바르자 햇볕에 상한 피부의 결과 깊은 주름이 나아졌어요.",
+        "quote": "A highly significant increase in the density of skin microrelief and a decrease of the deep furrows were demonstrated.",
+        "study": "human",
+        "participants": null,
+        "topic": "기타"
+      }
+    ]
+  },
+  {
+    "ingredient": "레티놀",
+    "aliases": [
+      "Retinol"
+    ],
+    "about": "비타민A의 한 종류예요. 액티브라서 쓴 날을 챙겨야 해요.",
+    "papers": [
+      {
+        "pmid": "17515510",
+        "title": "Improvement of naturally aged skin with vitamin A (retinol).",
+        "journal": "Archives of dermatology",
+        "year": "2007",
+        "summary": "레티놀 0.4% 로션을 24주 바르자 어르신 팔의 잔주름이 줄었어요.",
+        "quote": "Topical retinol improves fine wrinkles associated with natural aging.",
+        "study": "human",
+        "participants": 36,
+        "topic": "기타"
+      }
+    ]
+  },
+  {
+    "ingredient": "아데노신",
+    "aliases": [
+      "Adenosine"
+    ],
+    "about": "주름 기능성 화장품에 많이 쓰는 성분이에요.",
+    "papers": [
+      {
+        "pmid": "18489289",
+        "title": "Evaluation of anti-wrinkle efficacy of adenosine-containing products using the FOITS technique.",
+        "journal": "International journal of cosmetic science",
+        "year": "2006",
+        "summary": "아데노신이 든 제품을 눈가에 바르자 3주 뒤부터 피부가 매끈해졌어요.",
+        "quote": "Both adenosine-containing products led to significant improvements in skin smoothness in the periorbital area.",
+        "study": "human",
+        "participants": null,
+        "topic": "기타"
+      }
+    ]
+  },
+  {
+    "ingredient": "녹차추출물",
+    "aliases": [
+      "Camellia Sinensis Leaf Extract",
+      "Green Tea Extract",
+      "녹차잎추출물",
+      "카멜리아시넨시스잎추출물"
+    ],
+    "about": "녹차에서 뽑은 식물 추출물이에요.",
+    "papers": [
+      {
+        "pmid": "23935347",
+        "title": "A comparison of the effects of topical green tea and lotus on facial sebum control in healthy humans.",
+        "journal": "Hippokratia",
+        "year": "2013",
+        "summary": "녹차추출물이 든 제품을 60일 바르자 얼굴 피지가 줄었어요.",
+        "quote": "Steady and statistically significant reductions in sebum secretions were noted for mono (green tea) and combined treatments (green tea plus lotus) compared to placebo treatment.",
+        "study": "human",
+        "participants": 22,
+        "topic": "유분"
+      }
+    ]
+  },
+  {
+    "ingredient": "토코페롤",
+    "aliases": [
+      "Tocopherol",
+      "토코페릴아세테이트",
+      "Tocopheryl Acetate",
+      "비타민E"
+    ],
+    "about": "비타민E예요. 제품이 변하지 않게 하려고 조금 넣기도 해요.",
+    "papers": [
+      {
+        "pmid": "9706379",
+        "title": "Influence of vitamin E acetate on stratum corneum hydration.",
+        "journal": "Arzneimittel-Forschung",
+        "year": "1998",
+        "summary": "비타민E를 2.5% 이상 넣은 크림을 바르자 각질층의 수분이 늘었어요.",
+        "quote": "With both types of emulsions, vitamin E increased the stratum corneum hydration statistically significantly (p = 0.0002).",
+        "study": "human",
+        "participants": null,
+        "topic": "보습"
+      }
+    ]
+  },
+  {
+    "ingredient": "페트롤라툼",
+    "aliases": [
+      "Petrolatum",
+      "바셀린",
+      "페트롤라텀"
+    ],
+    "about": "바셀린이에요. 피부 위를 덮어 수분이 날아가지 않게 해요.",
+    "papers": [
+      {
+        "pmid": "33336384",
+        "title": "Effects of petrolatum, a petrolatum depositing body wash and a regular body wash on biomarkers and biophysical properties of the stratum corneum.",
+        "journal": "International journal of cosmetic science",
+        "year": "2021",
+        "summary": "건조한 다리에 바르자 일반 바디워시만 쓴 쪽보다 장벽 상태가 좋았어요.",
+        "quote": "High depositing body wash and petrolatum had positive effects on stratum corneum barrier function as judged by biomarker analysis, biophysical measurements and skin grading compared to the regular body wash product.",
+        "study": "human",
+        "participants": null,
+        "topic": "장벽"
+      }
+    ]
+  },
+  {
+    "ingredient": "바쿠치올",
+    "aliases": [
+      "Bakuchiol"
+    ],
+    "about": "식물에서 얻는 성분이에요. 레티놀과 자주 비교해요.",
+    "papers": [
+      {
+        "pmid": "29947134",
+        "title": "Prospective, randomized, double-blind assessment of topical bakuchiol and retinol for facial photoageing.",
+        "journal": "The British journal of dermatology",
+        "year": "2019",
+        "summary": "0.5% 크림을 12주 바르자 주름과 색소가 레티놀과 비슷하게 줄었고, 따가움은 레티놀 쪽이 더 많았어요.",
+        "quote": "Bakuchiol and retinol both significantly decreased wrinkle surface area and hyperpigmentation, with no statistical difference between the compounds.",
+        "study": "human",
+        "participants": 44,
+        "topic": "기타"
+      }
+    ]
+  },
+  {
+    "ingredient": "스쿠알란",
+    "aliases": [
+      "Squalane"
+    ],
+    "about": "피지에 있는 스쿠알렌을 변하지 않게 만든 기름이에요.",
+    "papers": [
+      {
+        "pmid": "22361190",
+        "title": "Biological importance and applications of squalene and squalane.",
+        "journal": "Advances in food and nutrition research",
+        "year": "2012",
+        "summary": "수분과 부드러움을 돕는다는 보고가 있지만, 동물과 실험실 연구라고 정리한 글이에요.",
+        "quote": "Up to date, anticancer, antioxidant, drug carrier, detoxifier, skin hydrating, and emollient activities of these substances have been reported both in animal models and in vitro environments.",
+        "study": "review",
+        "participants": null,
+        "topic": "보습"
+      }
+    ]
+  },
+  {
+    "ingredient": "소듐디엔에이",
+    "aliases": [
+      "Sodium DNA",
+      "PDRN",
+      "폴리데옥시리보뉴클레오타이드",
+      "Polydeoxyribonucleotide",
+      "하이드롤라이즈드디엔에이",
+      "Hydrolyzed DNA"
+    ],
+    "about": "연어 등에서 얻는 DNA 조각이에요. 흔히 PDRN이라고 불러요.",
+    "papers": [
+      {
+        "pmid": "43176355",
+        "title": "Polydeoxyribonucleotide and Skin Photoaging: Mechanisms, Clinical Evidence, and Therapeutic Applications.",
+        "journal": "International journal of molecular sciences",
+        "year": "2026",
+        "summary": "사람 연구는 대부분 작고 주사로 한 것이라, 더 큰 연구가 필요하다고 정리한 글이에요.",
+        "quote": "Clinical studies, largely small and involving PN injections, have reported improvements in wrinkles, elasticity, hydration, and texture with a favorable safety profile, whereas clinical evidence for pigmentation and combination with energy-based devices remains limited.",
+        "study": "review",
+        "participants": null,
+        "topic": "기타"
+      }
+    ]
+  }
+]

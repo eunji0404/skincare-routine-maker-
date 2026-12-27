@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { primaryButton } from "@/components/button-style";
 import { SourceLinks } from "@/components/source-links";
+import { knownIngredients } from "@/lib/ingredients";
 import { preparePhoto } from "@/lib/photo";
 import {
   MAX_PHOTO_BYTES,
@@ -12,7 +13,7 @@ import {
   type FoundProduct,
 } from "@/lib/product";
 import type { SearchEvent, Step } from "@/lib/research";
-import { understand } from "@/lib/understand";
+import { isMedicine, understand } from "@/lib/understand";
 import { ConfirmDialog } from "./confirm-dialog";
 import { ExpiryField } from "../expiry-field";
 import { ProductForm } from "../product-form";
@@ -304,6 +305,8 @@ function FoundNotice({
     ? understand({ ...found, category: found.category })
     : null;
 
+  const known = isMedicine(found) ? [] : knownIngredients(found.ingredients).slice(0, 3);
+
   return (
     <section aria-live="polite" className="mt-10 bg-wall px-6 py-6">
       {understanding && (
@@ -321,6 +324,16 @@ function FoundNotice({
         {ingredientsMessage(found)}
       </p>
       {found.source_urls.length > 0 && <SourceLinks urls={found.source_urls} />}
+
+      {known.length > 0 && (
+        <ul className="mt-5 space-y-1.5 text-[15px] leading-relaxed">
+          {known.map(({ ingredient, about }) => (
+            <li key={ingredient}>
+              <span className="emph">{ingredient}</span> {about}
+            </li>
+          ))}
+        </ul>
+      )}
 
       {run.handover.length > 0 && (
         <>

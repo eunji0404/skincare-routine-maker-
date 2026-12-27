@@ -23,7 +23,6 @@ export type TableName =
   | "product_uses"
   | "active_settings"
   | "daily_logs"
-  | "ingredient_evidence"
   | "agent_runs";
 
 /**

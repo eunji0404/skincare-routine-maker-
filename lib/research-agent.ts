@@ -9,7 +9,6 @@ import {
 } from "@google/genai";
 import { z } from "zod";
 import { generate, jsonSchema, MODEL } from "./ai";
-import { todayIso } from "./date";
 import {
   checkReport,
   handoverOf,
@@ -278,7 +277,7 @@ export async function research(
   });
   return {
     report: checked.report,
-    evidence: checked.report.evidence.map((item) => ({ ...item, searched_at: todayIso() })),
+    evidence: checked.report.evidence,
     run: runOf(
       log,
       request.name || checked.report.name || "",

@@ -53,6 +53,7 @@ const good: Report = {
     {
       ingredient: "판테놀",
       aliases: ["Panthenol"],
+      about: "보습 성분이에요.",
       papers: [
         {
           pmid: "111",
@@ -135,7 +136,7 @@ test("논문이 없다고 하려면 검색어를 두 번은 바꿔 봐야 한다
 test("논문을 하나도 안 찾아봤으면 돌려보내지만, 전에 찾아 둔 성분이 있으면 넘어간다", () => {
   assert.equal(check({ evidence: [] }).problems.length, 1);
   const known: Evidence[] = [
-    { ingredient: "글리세린", aliases: [], papers: [], queries: [], searched_at: "2026-12-01" },
+    { ingredient: "글리세린", aliases: [], about: "", papers: [] },
   ];
   assert.deepEqual(check({ evidence: [] }, seenAll(), { known }).problems, []);
 });
@@ -190,9 +191,7 @@ test("성분표에 없는 성분의 논문은 받지 않는다", () => {
 });
 
 test("루틴에는 오늘 피부와 이어지는 성분 논문만 붙인다", () => {
-  const evidence: Evidence[] = [
-    { ...check({}).report.evidence[0], searched_at: "2026-12-23" },
-  ];
+  const evidence: Evidence[] = check({}).report.evidence;
   const products = [
     { name: "토너", ingredients: ["정제수", "panthenol"] },
     { name: "크림", ingredients: ["판테놀"] },

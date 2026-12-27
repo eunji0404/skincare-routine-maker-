@@ -8,11 +8,10 @@ import { SourceLinks } from "@/components/source-links";
 import { Shelf, Wall } from "@/components/wall";
 import { formatIsoDate, todayIso } from "@/lib/date";
 import { expiryOf } from "@/lib/expiry";
+import { knownIngredients } from "@/lib/ingredients";
 import { lookOf, TEXTURES } from "@/lib/product";
 import { productStore } from "@/lib/products-db";
-import { evidenceFor } from "@/lib/research";
-import { researchStore } from "@/lib/research-db";
-import { understand } from "@/lib/understand";
+import { isMedicine, understand } from "@/lib/understand";
 import { UnderstandingView } from "../understanding-view";
 import { DeleteButton } from "./delete-button";
 
@@ -28,10 +27,8 @@ export default async function ProductPage({
 
   const expiry = expiryOf(product.expires_on, todayIso());
   const understanding = understand(product);
-  const evidence = evidenceFor(
-    product.ingredients,
-    await (await researchStore()).evidence(),
-  );
+  // 약은 설명서와 처방이 기준이라 성분 설명을 붙이지 않는다
+  const known = isMedicine(product) ? [] : knownIngredients(product.ingredients);
   const sameRoleCount = (await store.list()).filter(
     (other) =>
       other.id !== id && understand(other).role === understanding.role,
@@ -149,30 +146,36 @@ export default async function ProductPage({
               ? product.ingredients.join(", ")
               : "정보 없음"}
           </p>
+          {known.length > 0 && (
+            <>
+              <p className="mt-5 text-[13px] leading-relaxed text-sub">
+                미리 모아 둔 성분 설명이에요. 논문은 이 제품이 아니라 성분을 시험한 연구라,
+                제품에 든 양과 다를 수 있어요.
+              </p>
+              <ul className="mt-1">
+                {known.map(({ ingredient, about, papers }) => (
+                  <li key={ingredient} className="border-b border-line py-4">
+                    <h3 className="emph">{ingredient}</h3>
+                    <p className="mt-0.5 text-[15px] leading-relaxed">{about}</p>
+                    <details>
+                      <summary className="flex min-h-11 cursor-pointer items-center text-[15px] text-sub underline underline-offset-4">
+                        논문 {papers.length}편 보기
+                      </summary>
+                      {papers.map((paper) => (
+                        <PaperItem key={paper.pmid} paper={paper} />
+                      ))}
+                    </details>
+                  </li>
+                ))}
+              </ul>
+              {product.ingredients.length > known.length && (
+                <p className="mt-3 text-[15px] text-sub">
+                  나머지 {product.ingredients.length - known.length}개는 정보 없음이에요.
+                </p>
+              )}
+            </>
+          )}
         </section>
-
-        {evidence.length > 0 && (
-          <section className="mt-9">
-            <h2 className="emph text-lg">성분을 다룬 논문</h2>
-            <p className="mt-1 text-[13px] leading-relaxed text-sub">
-              이 제품이 아니라 성분을 시험한 연구예요. 제품에 든 양은 연구와 다를 수
-              있어요.
-            </p>
-            <ul>
-              {evidence.map(({ ingredient, papers }) => (
-                <li key={ingredient} className="border-b border-line py-4 last:border-0">
-                  <h3 className="emph text-[15px]">{ingredient}</h3>
-                  {papers.length === 0 && (
-                    <p className="text-[15px] text-sub">찾은 논문 없음</p>
-                  )}
-                  {papers.map((paper) => (
-                    <PaperItem key={paper.pmid} paper={paper} />
-                  ))}
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
 
         {product.source_urls.length > 0 && (
           <section className="mt-9">

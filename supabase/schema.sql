@@ -95,17 +95,6 @@ alter table public.example_rows enable row level security;
 revoke all on public.example_rows from anon, authenticated;
 grant select, insert, update, delete on public.example_rows to service_role;
 
--- 조사 Agent 추가: 성분마다 찾아 둔 논문 근거
-create table if not exists public.ingredient_evidence (
-  ingredient text primary key,
-  -- 성분표에 적히는 다른 이름
-  aliases text[] not null default '{}',
-  -- 비어 있으면 찾아봤지만 맞는 논문이 없었던 것이다
-  papers jsonb not null default '[]',
-  queries text[] not null default '{}',
-  searched_at date not null
-);
-
 -- 조사 Agent가 한 일의 기록. 무엇을 찾고 왜 멈췄는지 다시 볼 수 있다.
 create table if not exists public.agent_runs (
   id uuid primary key,
@@ -118,7 +107,6 @@ create table if not exists public.agent_runs (
   model text not null
 );
 
-alter table public.ingredient_evidence enable row level security;
 alter table public.agent_runs enable row level security;
-revoke all on public.ingredient_evidence, public.agent_runs from anon, authenticated;
-grant select, insert, update, delete on public.ingredient_evidence, public.agent_runs to service_role;
+revoke all on public.agent_runs from anon, authenticated;
+grant select, insert, update, delete on public.agent_runs to service_role;

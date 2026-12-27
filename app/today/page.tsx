@@ -45,7 +45,7 @@ export default async function TodayPage() {
         />
         {(await canUseAi()) && (
           <p className="mt-6 text-[13px] leading-relaxed text-sub">
-            추천을 누르면 오늘 고른 피부 상태와 제품 이름, 발림감을 Google의
+            추천을 누르면 오늘 고른 피부 상태와 제품 이름, 발림감, 성분을 Google의
             AI(Gemini)로 보내요. 무료 키를 쓰는 동안에는 Google이 서비스를 개선하는
             데 쓸 수 있어요.
           </p>

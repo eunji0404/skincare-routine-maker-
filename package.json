@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "test": "node --test \"lib/**/*.test.ts\"",
-    "eval": "tsx --conditions=react-server --env-file=.env.local scripts/eval.ts"
+    "eval": "tsx --conditions=react-server --env-file=.env.local scripts/eval.ts",
+    "add-ingredient": "tsx --conditions=react-server --env-file=.env.local scripts/add-ingredient.ts"
   },
   "dependencies": {
     "@fontsource-variable/pretendard": "^5.2.2",

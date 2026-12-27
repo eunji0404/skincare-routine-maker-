@@ -10,8 +10,8 @@ import { isMedicine } from "./understand.ts";
  */
 
 /**
- * 조사는 두 가지다. 등록할 때는 제품만 빠르게 찾고, 논문은 제품 상세에서
- * 사용자가 버튼을 눌렀을 때만 찾는다.
+ * 조사는 두 가지다. 앱에서는 제품만 빠르게 찾는다. 논문은 성분 데이터베이스에
+ * 성분을 더할 때만 찾는다 (scripts/add-ingredient.ts).
  */
 export type Task = "product" | "papers";
 
@@ -77,15 +77,14 @@ export type PaperNote = Omit<Paper, "abstract" | "review"> & {
   topic: Topic;
 };
 
-/** 성분 하나에 대해 찾아 둔 논문. papers가 비면 찾아봤지만 못 찾은 것이다. */
+/** 성분 하나의 설명과 논문. 모아 둔 것은 lib/ingredients.json 에 있다. */
 export type Evidence = {
   ingredient: string;
   /** 성분표에 적히는 다른 이름 */
   aliases: string[];
+  /** 무엇인지 한 문장 */
+  about: string;
   papers: PaperNote[];
-  /** 써 본 검색어 */
-  queries: string[];
-  searched_at: string;
 };
 
 export type Step = {
@@ -173,6 +172,7 @@ export const ReportSchema = z.object({
       z.object({
         ingredient: z.string().describe("search_papers에 넣은 것과 같은 성분 이름"),
         aliases: z.array(z.string()).describe("성분표에 적히는 한글과 영어 이름"),
+        about: z.string().describe("이 성분이 무엇인지 쉬운 한국어 존댓말(~예요) 한 문장, 40자 안쪽"),
         papers: z
           .array(
             z.object({
@@ -233,7 +233,7 @@ const SCORES = ["viscosity", "moisture", "weight"] as const;
 
 export type Checked = {
   /** 확인되지 않은 내용을 걷어 낸 보고서 */
-  report: Omit<Report, "evidence"> & { evidence: Omit<Evidence, "searched_at">[] };
+  report: Omit<Report, "evidence"> & { evidence: Evidence[] };
   /** 아직 부족한 점. 비어 있으면 성공이다. AI에게 그대로 돌려보낸다. */
   problems: string[];
   /** 약이면 논문을 붙이지 않고 사용자에게 넘긴다 */
@@ -341,8 +341,8 @@ export function checkReport(
       {
         ingredient: item.ingredient.trim(),
         aliases: [...new Set(item.aliases.map((alias) => alias.trim()).filter(Boolean))].slice(0, 8),
+        about: FORBIDDEN.test(item.about) ? "" : item.about.trim(),
         papers,
-        queries,
       },
     ];
   });

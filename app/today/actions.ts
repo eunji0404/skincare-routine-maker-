@@ -5,6 +5,7 @@ import type { Time } from "@/lib/actives";
 import { activeStore } from "@/lib/actives-db";
 import { dailyLogStore } from "@/lib/daily-logs-db";
 import { currentSlot } from "@/lib/date";
+import { INGREDIENTS } from "@/lib/ingredients";
 import { expiryOf } from "@/lib/expiry";
 import type { Look } from "@/lib/look";
 import { lookOf, textureOf } from "@/lib/product";
@@ -12,7 +13,6 @@ import { productStore } from "@/lib/products-db";
 import { planRoutines, reasonOf, stepsOf, type Resting } from "@/lib/routine";
 import { chooseWithAi, type AiChoice } from "@/lib/routine-ai";
 import { papersFor, type LinkedPaper } from "@/lib/research";
-import { researchStore } from "@/lib/research-db";
 import { save } from "@/lib/save";
 import { SKIN_STATES, type SkinState } from "@/lib/skin-states";
 import { isMedicine } from "@/lib/understand";
@@ -67,11 +67,10 @@ export async function recommend(input: {
   await keepFirstFeedback(states);
   try {
     const store = await activeStore();
-    const [products, uses, settings, evidence] = await Promise.all([
+    const [products, uses, settings] = await Promise.all([
       productStore().then((store) => store.list()),
       store.uses(),
       store.settings(),
-      researchStore().then((store) => store.evidence()),
     ]);
     if (!products.some(({ category }) => category !== "클렌징")) {
       return { error: "내 화장대에 바를 제품을 먼저 등록해 주세요." };
@@ -123,7 +122,7 @@ export async function recommend(input: {
             reason: choices[i]?.reason ?? reasonOf(plan, steps, states, cleansers),
             papers: papersFor(
               steps.map(({ product }) => product),
-              evidence,
+              INGREDIENTS,
               states,
             ),
             byAi: Boolean(choices[i]),
