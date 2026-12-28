@@ -38,14 +38,14 @@ export default async function AccountPage() {
               href="/account/skin"
               className="inline-flex min-h-11 items-center pl-4 underline underline-offset-4"
             >
-              {skin ? "고치기" : "알아보기"}
+              {skin ? "고치기" : "고르기"}
             </Link>
           </div>
-          <p className="emph text-xl">{skin ? skinTypeLabel(skin) : "아직 몰라요"}</p>
+          <p className="emph text-xl">{skin ? skinTypeLabel(skin) : "아직 고르지 않았어요"}</p>
           <p className="mt-1 text-[15px] leading-relaxed text-sub">
             {skin
               ? BASE_WORDS[skin.base].care
-              : "질문 세 개에 답하면 오늘의 조합을 피부타입에 맞춰 골라 드려요."}
+              : "피부타입을 고르면 오늘의 조합을 거기에 맞춰 드려요."}
           </p>
         </section>
         {movable && <MoveForm locked={locked} />}

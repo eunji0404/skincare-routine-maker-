@@ -90,15 +90,15 @@ export async function mySkinType(): Promise<SkinType | null> {
   return (await inExample()) ? null : ((await currentUser())?.skin_type ?? null);
 }
 
-/** 피부타입 설문을 먼저 보여 줄지. 전에 가입한 사람도 아직 답하지 않았으면 보여 준다. */
-export async function needsSkinSurvey(): Promise<boolean> {
+/** 피부타입 고르기를 먼저 보여 줄지. 전에 가입한 사람도 아직 고르지 않았으면 보여 준다. */
+export async function needsSkinChoice(): Promise<boolean> {
   const user = await currentUser();
   if (!user || user.skin_type || (await inExample())) return false;
   return (await cookies()).get(SKIN_LATER_COOKIE)?.value !== user.id;
 }
 
 /** "나중에 할게요"를 누르면 일주일 동안 다시 묻지 않는다 */
-export async function postponeSkinSurvey(userId: string): Promise<void> {
+export async function postponeSkinChoice(userId: string): Promise<void> {
   (await cookies()).set(SKIN_LATER_COOKIE, userId, {
     ...cookieOptions,
     maxAge: 60 * 60 * 24 * 7,

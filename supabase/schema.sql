@@ -126,7 +126,7 @@ alter table public.users enable row level security;
 revoke all on public.users from anon, authenticated;
 grant select, insert, update, delete on public.users to service_role;
 
--- 피부타입 설문 추가: 평소 피부타입. 아직 답하지 않았으면 비어 있다.
+-- 피부타입 추가: 평소 피부타입과 민감도. 아직 고르지 않았으면 비어 있다.
 alter table public.users
   add column if not exists skin_type jsonb;
 

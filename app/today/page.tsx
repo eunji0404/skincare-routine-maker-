@@ -47,14 +47,14 @@ export default async function TodayPage() {
             <p>
               <span className="mr-3 text-[15px] text-sub">피부타입</span>
               <span className={skin ? "emph" : ""}>
-                {skin ? skinTypeLabel(skin) : "아직 몰라요"}
+                {skin ? skinTypeLabel(skin) : "아직 고르지 않았어요"}
               </span>
             </p>
             <Link
               href="/account/skin"
               className="inline-flex min-h-11 shrink-0 items-center pl-4 underline underline-offset-4"
             >
-              {skin ? "고치기" : "알아보기"}
+              {skin ? "고치기" : "고르기"}
             </Link>
           </div>
         )}

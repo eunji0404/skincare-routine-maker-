@@ -4,7 +4,7 @@ import type { ActiveSetting, Use } from "./actives.ts";
 import type { Product } from "./product.ts";
 import { checkPicks, planRoutines, reasonOf, stepsOf, type RoutineInput } from "./routine.ts";
 import type { SkinState } from "./skin-states.ts";
-import type { SkinType } from "./skin-type.ts";
+import type { Sensitivity, SkinType } from "./skin-type.ts";
 
 const TODAY = "2026-12-23";
 const make = (id: string, category: Product["category"], more: Partial<Product> = {}): Product => ({
@@ -176,11 +176,9 @@ test("추천 이유를 자연스러운 말로 쓴다", () => {
   );
 });
 
-const type = (base: SkinType["base"], more: Partial<SkinType> = {}): SkinType => ({
+const type = (base: SkinType["base"], sensitivity: Sensitivity = "낮음"): SkinType => ({
   base,
-  sensitive: false,
-  breakout: false,
-  ...more,
+  sensitivity,
 });
 const picked = (states: SkinState[], skin: SkinType) => {
   const [am] = plan(states, { skin });
@@ -205,22 +203,33 @@ test("불편한 날에도 비슷하게 맞는 제품끼리는 피부타입이 �
   assert.deepEqual([cream("건성"), cream("지성")], ["묵직", "보통"]);
 });
 
-test("민감한 편이라고 액티브를 늘 쉬게 하지는 않고, 적은 양부터 바르게 한다", () => {
-  const skin = type("중성", { sensitive: true });
+test("민감도가 높다고 액티브를 늘 쉬게 하지는 않고, 적은 양부터 바르게 한다", () => {
+  const skin = type("복합성", "높음");
   const [am] = plan(["괜찮음"], { skin });
   assert.deepEqual(names(am.actives), ["비타씨"]);
   const step = stepsOf(am, am.picks, ["괜찮음"], skin).find(({ product }) => product.id === "비타씨");
   assert.equal(step?.how, "적은 양부터 발라요");
 });
 
-test("민감한 편이면 수분, 진정 쪽 세럼이 있을 때 그것을 고른다", () => {
+test("민감도가 높으면 수분, 진정 쪽 세럼이 있을 때 그것을 고른다", () => {
   const products = [
     make("그냥세럼", "세럼", feel(3, 3, 2)),
     make("순한세럼", "세럼", { ...feel(2, 4, 2), ingredients: ["정제수", "글리세린", "소듐하이알루로네이트", "판테놀"] }),
   ];
-  const serum = (sensitive: boolean) =>
-    plan(["괜찮음"], { products, skin: type("중성", { sensitive }) })[0].picks.세럼;
-  assert.deepEqual([serum(false), serum(true)], ["그냥세럼", "순한세럼"]);
+  const serum = (sensitivity: Sensitivity) =>
+    plan(["괜찮음"], { products, skin: type("복합성", sensitivity) })[0].picks.세럼;
+  assert.deepEqual([serum("낮음"), serum("높음")], ["그냥세럼", "순한세럼"]);
+});
+
+test("민감도가 높을수록 예민한 날에 맞는 발림감 쪽으로 옮겨 간다", () => {
+  const products = [
+    make("가벼움", "크림", feel(2, 2, 1)),
+    make("조금순함", "크림", feel(2.15, 2.3, 1.3)),
+    make("순함", "크림", feel(2.35, 2.7, 1.7)),
+  ];
+  const cream = (sensitivity: Sensitivity) =>
+    plan(["괜찮음"], { products, skin: type("지성", sensitivity) })[0].picks.보습;
+  assert.deepEqual([cream("낮음"), cream("보통"), cream("높음")], ["가벼움", "조금순함", "순함"]);
 });
 
 test("평소 같은 날의 이유에는 피부타입을 쓴다", () => {

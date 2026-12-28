@@ -4,7 +4,7 @@ import { expiryOf } from "./expiry.ts";
 import { textureOf, type Category, type Product } from "./product.ts";
 import { conflictsOf } from "./rules.ts";
 import type { SkinState } from "./skin-states.ts";
-import { concernsOf, isUsualDay, type SkinBase, type SkinType } from "./skin-type.ts";
+import { concernsOf, isUsualDay, type Sensitivity, type SkinBase, type SkinType } from "./skin-type.ts";
 import { ACTIVE_NAMES, isMedicine, objectParticle, understand } from "./understand.ts";
 
 /**
@@ -53,8 +53,9 @@ const TYPE_TARGETS: Record<SkinBase, { early: Texture; late: Texture }> = {
   지성: TARGETS.번들거림,
   복합성: { early: texture(3, 4, 2), late: texture(2.5, 3, 2) },
   수부지: DRY_AND_OILY,
-  중성: TARGETS.괜찮음,
 };
+/** 민감도에 따라 예민한 날의 발림감 쪽으로 옮기는 정도 */
+const SENSITIVE_SHARE: Record<Sensitivity, number> = { 낮음: 0, 보통: 0.15, 높음: 0.35 };
 /** 불편한 데를 고른 날에는 피부타입을 이만큼만 섞는다. 그날의 상태가 먼저다. */
 const TYPE_SHARE = 0.25;
 
@@ -266,20 +267,19 @@ function targetsFor(states: SkinState[], skin: SkinType | null, cleansers: Produ
   const list = dryAndOily
     ? [DRY_AND_OILY, ...states.filter((s) => s !== "건조" && s !== "번들거림").map((s) => TARGETS[s])]
     : states.map((state) => TARGETS[state]);
-  // 민감하거나 뾰루지가 잘 나는 편이면 그쪽으로 조금 옮긴다
-  const usual = skin && [
-    TYPE_TARGETS[skin.base],
-    TYPE_TARGETS[skin.base],
-    ...(skin.sensitive ? [TARGETS.예민] : []),
-    ...(skin.breakout ? [TARGETS.트러블] : []),
-  ];
   // "좋음"은 평소와 같은 날이니 피부타입에 그대로 맞춘다
-  const share = !usual ? 0 : isUsualDay(states) ? 1 : TYPE_SHARE;
+  const share = !skin ? 0 : isUsualDay(states) ? 1 : TYPE_SHARE;
   const average = (part: "early" | "late"): Texture => {
-    const meanOf = (targets: typeof list, key: keyof Texture) =>
-      targets.reduce((sum, target) => sum + target[part][key], 0) / targets.length;
-    const mean = (key: keyof Texture) =>
-      meanOf(list, key) * (1 - share) + (usual ? meanOf(usual, key) * share : 0);
+    const mean = (key: keyof Texture) => {
+      const day = list.reduce((sum, target) => sum + target[part][key], 0) / list.length;
+      if (!skin) return day;
+      const usual = mix(
+        TYPE_TARGETS[skin.base][part][key],
+        TARGETS.예민[part][key],
+        SENSITIVE_SHARE[skin.sensitivity],
+      );
+      return mix(day, usual, share);
+    };
     // 폼으로 씻거나 두 번 씻으면 당기기 쉽다고 보고 한 단계 더 촉촉하게 고른다
     const extra = dryingCleanse(cleansers) ? 1 : 0;
     return {
@@ -289,6 +289,11 @@ function targetsFor(states: SkinState[], skin: SkinType | null, cleansers: Produ
     };
   };
   return { early: average("early"), late: average("late") };
+}
+
+/** a에 b를 share만큼 섞는다 */
+function mix(a: number, b: number, share: number): number {
+  return a * (1 - share) + b * share;
 }
 
 export function dryingCleanse(cleansers: Product[]): boolean {
@@ -321,9 +326,11 @@ function candidatesFor(
       return gap <= SERUM_LIMIT || concernsOf(states, skin).includes("건조");
     })
     .sort((a, b) => a.gap - b.gap);
-  // 민감한 편이면 수분이나 진정 쪽 세럼이 있을 때 그중에서 고른다
+  // 민감도가 높으면 수분이나 진정 쪽 세럼이 있을 때 그중에서 고른다
   const soothing =
-    place === "세럼" && skin?.sensitive ? scored.filter(({ product }) => isSoothing(product)) : [];
+    place === "세럼" && skin?.sensitivity === "높음"
+      ? scored.filter(({ product }) => isSoothing(product))
+      : [];
   const list = soothing.length > 0 ? soothing : scored;
   return list
     .filter(({ gap }) => gap <= list[0].gap + CLOSE_ENOUGH)
@@ -373,7 +380,7 @@ function howTo(
 ): string | null {
   const { category, viscosity, weight, actives } = product;
   if (category === "선크림") return "마지막에 발라요";
-  if (actives.length > 0) return skin?.sensitive ? "적은 양부터 발라요" : null;
+  if (actives.length > 0) return skin?.sensitivity === "높음" ? "적은 양부터 발라요" : null;
   const oily = concerns.includes("번들거림");
   if (category === "토너" && concerns.includes("건조")) {
     return oily && (viscosity ?? 0) >= 4 ? "얇게 한 겹만 발라요" : "조금씩 나눠 발라요";

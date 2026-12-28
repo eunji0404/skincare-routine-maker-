@@ -13,7 +13,7 @@ export type User = {
   provider_id: string;
   /** 별명. 받지 못했으면 null */
   name: string | null;
-  /** 평소 피부타입. 아직 설문을 하지 않았으면 null */
+  /** 평소 피부타입. 아직 고르지 않았으면 null */
   skin_type: SkinType | null;
 };
 
