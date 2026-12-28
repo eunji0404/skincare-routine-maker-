@@ -24,7 +24,7 @@ export function ChoiceRow({
       <svg
         aria-hidden="true"
         viewBox="0 0 24 24"
-        className={`size-6 shrink-0 text-rose ${on ? "" : "invisible"}`}
+        className={`size-6 shrink-0 text-cocoa ${on ? "" : "invisible"}`}
         fill="none"
         stroke="currentColor"
         strokeWidth="1.8"

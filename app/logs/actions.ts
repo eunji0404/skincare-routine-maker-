@@ -50,13 +50,22 @@ export async function recordRoutine(input: {
   });
 }
 
-/** 그날의 피부 상태를 남긴다. 비우면 지운 것이다. */
+/**
+ * 그날의 피부 상태를 남긴다. 비우면 지운 것이다.
+ * later면 그날 처음 고른 상태(어제 바른 제품의 피드백)는 두고, 바뀐 상태만 따로 남긴다.
+ */
 export async function recordFeedback(input: {
   date: string;
   states: string[];
+  later?: boolean;
 }): Promise<SaveResult> {
   const problem = checkDate(input.date);
   if (problem) return { error: problem };
-  const feedback = SKIN_STATES.filter((state) => input.states.includes(state));
-  return save(async () => (await dailyLogStore()).update(input.date, { feedback }));
+  const states = SKIN_STATES.filter((state) => input.states.includes(state));
+  return save(async () =>
+    (await dailyLogStore()).update(
+      input.date,
+      input.later === true ? { skin_states: states } : { feedback: states },
+    ),
+  );
 }

@@ -43,6 +43,8 @@ export type ActiveStatus = {
   reasons: string[];
   /** 마지막으로 쓴 날 (예: 어제). 없으면 null */
   lastUsed: string | null;
+  /** 간격 때문에 쉬는 날이면 다시 쓸 수 있는 날 (예: 12월 30일). 아니면 null */
+  next: string | null;
   /** 오늘까지 7일 동안 쓴 횟수 */
   weekCount: number;
   /** 근거로 삼은 조합 규칙의 출처 */
@@ -78,6 +80,7 @@ export function statusOf({
 
   const base = {
     lastUsed: last && dayAgo(last, today),
+    next: null as string | null,
     weekCount,
     sources: [] as string[],
   };
@@ -90,6 +93,7 @@ export function statusOf({
   if (setting && last) {
     const next = addDays(last, setting.min_interval_days);
     resting = next > today;
+    if (resting) base.next = formatDay(next);
     reasons.push(
       resting
         ? `${pace} 다음은 ${formatDay(next)}이에요.`
@@ -148,7 +152,7 @@ export function intervalText(days: number): string {
   return days === 1 ? "매일" : `${days}일마다`;
 }
 
-function dayAgo(date: string, today: string): string {
+export function dayAgo(date: string, today: string): string {
   const days = daysBetween(date, today);
   return days === 0 ? "오늘" : days === 1 ? "어제" : `${days}일 전`;
 }

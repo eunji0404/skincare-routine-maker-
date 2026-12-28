@@ -73,7 +73,7 @@ export function ConfirmDialog({
               onChange={(e) => setName(e.target.value)}
               maxLength={100}
               autoComplete="off"
-              className="mt-1 w-full border-b border-line bg-transparent py-2 text-lg focus:border-rose focus:outline-none"
+              className="mt-1 w-full border-b border-line bg-transparent py-2 text-lg focus:border-cocoa focus:outline-none"
             />
           </label>
           <button type="submit" className={`mt-6 ${primaryButton}`}>

@@ -25,7 +25,7 @@ export default async function AccountPage() {
   return (
     <>
       <Wall>
-        <h1 className="emph text-[29px] tracking-tight">
+        <h1 className="title text-[29px]">
           {user.name ? `${user.name} 님` : "내 계정"}
         </h1>
         <p className="mt-1 pb-6 text-[15px] text-sub">{provider}로 로그인했어요.</p>

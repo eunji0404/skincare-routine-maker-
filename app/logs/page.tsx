@@ -59,12 +59,12 @@ export default async function LogsPage({ searchParams }: PageProps<"/logs">) {
   return (
     <>
       <Wall>
-        <h1 className="emph text-[29px] tracking-tight">기록</h1>
+        <h1 className="title text-[29px]">기록</h1>
         <Calendar day={day} today={today} logs={logs} uses={uses} />
       </Wall>
 
       <div className="px-6 pt-7">
-        <h2 className="emph text-2xl tracking-tight">
+        <h2 className="title text-2xl">
           {formatDay(day)}
           {day === today && " 오늘"}
         </h2>
@@ -151,7 +151,7 @@ function Calendar({
           const number = (
             <span
               className={`mx-auto flex size-9 items-center justify-center rounded-full ${
-                date === day ? "bg-rose text-white" : date === today ? "border border-rose" : ""
+                date === day ? "bg-cocoa text-white" : date === today ? "border border-cocoa" : ""
               }`}
             >
               {Number(date.slice(-2))}
@@ -182,7 +182,7 @@ function Calendar({
                 {number}
                 <span
                   className={`mt-0.5 flex h-4 items-center justify-center text-xs ${
-                    states.includes("괜찮음") ? "emph text-rose" : "text-sub"
+                    states.includes("괜찮음") ? "emph text-cocoa" : "text-sub"
                   }`}
                 >
                   {states.length > 0
@@ -233,7 +233,7 @@ function GoodDaysSection({
   return (
     <section className="mt-10 bg-wall pt-8 pb-7">
       <div className="px-6">
-        <h2 className="emph text-2xl leading-snug tracking-tight">
+        <h2 className="title text-2xl leading-snug">
           피부가 좋았던 날
           <br />
           자주 쓴 조합
@@ -277,7 +277,7 @@ function SymptomDaysSection({
 }) {
   return (
     <section className="px-6 pt-9">
-      <h2 className="emph text-2xl leading-snug tracking-tight">
+      <h2 className="title text-2xl leading-snug">
         뭔가 났던 날
         <br />
         전날 더 자주 쓴 제품

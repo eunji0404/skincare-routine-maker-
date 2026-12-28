@@ -2,18 +2,27 @@
 
 /* 앱 전체에서 쓰는 색. 색을 바꾸고 싶으면 여기만 고치면 됩니다. */
 @theme {
-  --color-room: #f3d9d8; /* PC에서 앱 바깥쪽 */
-  --color-wall: #f8ecea; /* 선반 뒤 벽 */
-  --color-paper: #fffaf9; /* 글이 놓이는 바탕 */
-  --color-blush: #f5dedf; /* 고를 수 있는 칸, 비어 있는 막대 */
-  --color-line: #ecd3d2; /* 구분선 */
-  --color-shelf: #f3e1d8; /* 나무 선반 */
-  --color-rose: #a85a64; /* 버튼, 고른 것 */
-  --color-ink: #2b1b20;
-  --color-sub: #7b6268;
-  --color-rest: #b83252; /* 쉬는 날, 주의 표시 */
+  --color-room: #efe7e0; /* PC에서 앱 바깥쪽 */
+  --color-wall: #f6efe8; /* 화면 윗부분과 묶음 바탕 */
+  --color-paper: #fdfaf7; /* 글이 놓이는 바탕 */
+  --color-blush: #f0e6dd; /* 고를 수 있는 칸, 비어 있는 막대 */
+  --color-line: #e8ded5; /* 구분선 */
+  --color-shelf: #ebe0d6; /* 선반 */
+  --color-cocoa: #47352b; /* 버튼, 고른 것 */
+  --color-ink: #2b231e;
+  --color-sub: #706258;
+  --color-rest: #a63a48; /* 쉬는 날, 주의 표시 */
+
+  /* 피부 상태마다 구슬 뒤에 옅게 번지는 빛 */
+  --color-glow-none: #f1e8e0;
+  --color-glow-good: #f8e4e2;
+  --color-glow-dry: #f4e8d9;
+  --color-glow-oily: #f8efd6;
+  --color-glow-red: #fae1dc;
+  --color-glow-spot: #ebe4f4;
 
   --font-sans: "Pretendard Variable", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  --font-title: "Nanum Myeongjo", "AppleMyungjo", serif;
 }
 
 :root {
@@ -31,6 +40,13 @@ body {
 
 @utility emph {
   font-weight: 600;
+}
+
+/* 화면 제목. 앱 이름과 같은 명조로 쓴다. */
+@utility title {
+  font-family: var(--font-title);
+  font-weight: 400;
+  letter-spacing: -0.035em;
 }
 
 @layer base {

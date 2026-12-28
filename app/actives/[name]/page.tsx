@@ -57,7 +57,7 @@ export default async function ActivePage({
 
       <div className="bg-wall px-6 pt-8 pb-7">
         <p className="text-[15px] text-sub">{active}</p>
-        <h1 className="emph mt-1 text-2xl leading-snug">
+        <h1 className="title mt-1 text-2xl leading-snug">
           {status.state === "unset" ? "간격을 정해 주세요" : status.label}
         </h1>
         {status.reasons.map((reason) => (

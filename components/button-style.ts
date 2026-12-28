@@ -1,6 +1,6 @@
 const BASE =
-  "flex h-15 w-full items-center justify-center rounded-full text-lg";
+  "flex h-14 w-full items-center justify-center rounded-xl text-lg";
 
-export const primaryButton = `${BASE} emph bg-rose text-white`;
+export const primaryButton = `${BASE} emph bg-cocoa text-white`;
 
-export const secondaryButton = `${BASE} border border-rose text-rose`;
+export const secondaryButton = `${BASE} border border-cocoa text-cocoa`;

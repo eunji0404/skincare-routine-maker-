@@ -29,7 +29,7 @@ export function RoutineResult({
             type="button"
             aria-pressed={i === index}
             onClick={() => setIndex(i)}
-            className={`h-11 rounded-full px-5 ${i === index ? "bg-rose text-white" : "bg-blush"}`}
+            className={`h-11 rounded-full px-5 ${i === index ? "bg-cocoa text-white" : "bg-blush"}`}
           >
             {titleOf(view)}
           </button>
@@ -40,7 +40,7 @@ export function RoutineResult({
         <h2 className="sr-only">{titleOf(routine)} 루틴</h2>
         <div className="px-6 pt-6">
           <p className="text-[15px] text-sub">이번 액티브</p>
-          <h3 className="emph mt-0.5 text-[26px] leading-snug tracking-tight">
+          <h3 className="title mt-0.5 text-[26px] leading-snug">
             {routine.focus.name}
           </h3>
           <p className="mt-1 leading-relaxed">{routine.focus.line}</p>
@@ -103,7 +103,7 @@ export function RoutineResult({
                           ? `/actives/${encodeURIComponent(actives[0])}`
                           : `/vanity/${id}`
                       }
-                      className="inline-flex min-h-11 items-center text-rose underline underline-offset-4"
+                      className="inline-flex min-h-11 items-center text-cocoa underline underline-offset-4"
                     >
                       {name}
                     </Link>
@@ -201,7 +201,7 @@ function Steps({ routine }: { routine: RoutineView }) {
               </span>
               <span className="mt-1.5 flex flex-wrap justify-center gap-1 empty:hidden">
                 {step.actives.map((active) => (
-                  <span key={active} className="rounded-full bg-rose px-2 py-0.5 text-xs text-white">
+                  <span key={active} className="rounded-full bg-cocoa px-2 py-0.5 text-xs text-white">
                     {active}
                   </span>
                 ))}

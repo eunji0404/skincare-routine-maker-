@@ -6,6 +6,7 @@ import { daysBetween, todayIso } from "./date";
 import type { Product } from "./product";
 import { mySkinType } from "./access";
 import { productStore } from "./products-db";
+import type { SkinType } from "./skin-type";
 import { settingFor, startOf, type Start } from "./start";
 import { ACTIVE_NAMES, isMedicine } from "./understand";
 
@@ -35,8 +36,22 @@ export async function loadBoard(): Promise<BoardItem[]> {
     store.settings(),
     mySkinType(),
   ]);
-  const today = todayIso();
+  return boardOf({ products, uses, settings, skin, today: todayIso() });
+}
 
+export function boardOf({
+  products,
+  uses,
+  settings,
+  skin,
+  today,
+}: {
+  products: Product[];
+  uses: Use[];
+  settings: ActiveSetting[];
+  skin: SkinType | null;
+  today: string;
+}): BoardItem[] {
   return ACTIVE_NAMES.flatMap((active) => {
     const mine = uses.filter(({ actives }) => actives.includes(active));
     const recency = ({ id }: Product) => {

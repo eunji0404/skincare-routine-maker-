@@ -39,7 +39,7 @@ export default async function VanityPage() {
       <Wall>
         <div className="flex items-start justify-between">
           <div>
-            <h1 className="emph text-[29px] tracking-tight">내 화장대</h1>
+            <h1 className="title text-[29px]">내 화장대</h1>
             <p className="mt-1 text-[15px] text-sub">
               {products.length > 0
                 ? `제품 ${products.length}개`
@@ -48,7 +48,7 @@ export default async function VanityPage() {
           </div>
           <Link
             href="/vanity/new"
-            className="emph mt-1 flex h-11 items-center gap-2 rounded-full bg-rose pr-5 pl-4 text-white"
+            className="emph mt-1 flex h-11 items-center gap-2 rounded-full bg-cocoa pr-5 pl-4 text-white"
           >
             <PlusIcon />
             제품 추가

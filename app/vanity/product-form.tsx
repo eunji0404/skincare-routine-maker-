@@ -19,7 +19,7 @@ import { ExpiryField } from "./expiry-field";
 import { LookEditor } from "./look-editor";
 
 const INPUT =
-  "mt-2 w-full border-b border-line bg-transparent py-2 text-lg placeholder:text-sub/70 focus:border-rose focus:outline-none";
+  "mt-2 w-full border-b border-line bg-transparent py-2 text-lg placeholder:text-sub/70 focus:border-cocoa focus:outline-none";
 
 export function ProductForm({
   id,
@@ -220,7 +220,7 @@ function Choices({
       {options.map((option) => (
         <label
           key={option}
-          className="relative flex h-11 cursor-pointer items-center rounded-full bg-blush px-4 has-checked:bg-rose has-checked:text-white has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink"
+          className="relative flex h-11 cursor-pointer items-center rounded-full bg-blush px-4 has-checked:bg-cocoa has-checked:text-white has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink"
         >
           <input
             type="radio"
@@ -271,7 +271,7 @@ function ScoreInput({
               onEdit();
             }}
             className={`h-11 rounded-lg ${
-              value !== null && n <= value ? "bg-rose text-white" : "bg-blush"
+              value !== null && n <= value ? "bg-cocoa text-white" : "bg-blush"
             }`}
           >
             {n}

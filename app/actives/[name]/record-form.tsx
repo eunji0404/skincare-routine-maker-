@@ -58,7 +58,7 @@ export function RecordForm({
           max={today}
           value={date}
           onChange={(e) => setDate(e.target.value)}
-          className="h-11 min-w-0 flex-1 border-b border-line bg-transparent focus:border-rose focus:outline-none"
+          className="h-11 min-w-0 flex-1 border-b border-line bg-transparent focus:border-cocoa focus:outline-none"
         />
       </div>
       <button type="submit" disabled={pending} className={`mt-5 ${primaryButton}`}>
@@ -88,7 +88,7 @@ function Chip({
       type="button"
       aria-pressed={on}
       onClick={onClick}
-      className={`min-h-11 rounded-full px-4 ${on ? "bg-rose text-white" : "bg-blush"}`}
+      className={`min-h-11 rounded-full px-4 ${on ? "bg-cocoa text-white" : "bg-blush"}`}
     >
       {children}
     </button>

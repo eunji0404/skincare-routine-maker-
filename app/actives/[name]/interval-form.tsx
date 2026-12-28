@@ -65,7 +65,7 @@ export function IntervalForm({
           value={days}
           onChange={(e) => setDays(e.target.value)}
           aria-label="사용 간격(일)"
-          className="w-20 border-b border-line bg-transparent py-2 text-center text-2xl focus:border-rose focus:outline-none"
+          className="w-20 border-b border-line bg-transparent py-2 text-center text-2xl focus:border-cocoa focus:outline-none"
         />
         일마다 한 번
       </label>
@@ -80,7 +80,7 @@ export function IntervalForm({
           maxLength={100}
           autoComplete="off"
           onChange={(e) => setNote(e.target.value)}
-          className="mt-1 w-full border-b border-line bg-transparent py-2 focus:border-rose focus:outline-none"
+          className="mt-1 w-full border-b border-line bg-transparent py-2 focus:border-cocoa focus:outline-none"
         />
       </label>
       {error && (

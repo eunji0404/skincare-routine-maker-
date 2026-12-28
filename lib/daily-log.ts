@@ -1,3 +1,4 @@
+import type { Time } from "./actives.ts";
 import type { SkinState } from "./skin-states.ts";
 
 /** 하루에 한 줄 남기는 기록. 바른 제품은 Use(lib/actives.ts)에 따로 있다. */
@@ -23,4 +24,11 @@ export function readLog(
     feedback: feedback.length === 0 && row.morning === "good" ? ["괜찮음"] : feedback,
     skin_states: row.skin_states ?? [],
   };
+}
+
+/** 지금 피부 상태. 아침에는 처음 고른 상태를, 저녁에는 저녁에 다시 고른 상태를 먼저 본다. */
+export function statesNow(log: DailyLog | undefined, time: Time): SkinState[] {
+  const { feedback = [], skin_states = [] } = log ?? {};
+  const [first, second] = time === "am" ? [feedback, skin_states] : [skin_states, feedback];
+  return first.length > 0 ? first : second;
 }

@@ -62,7 +62,7 @@ export function TodayForm({
     <>
       {asking ? (
         <>
-          <h2 className="emph mt-7 text-2xl tracking-tight">오늘 피부 어때요?</h2>
+          <h2 className="title mt-7 text-2xl">오늘 피부 어때요?</h2>
           <p className="mt-1 text-[15px] text-sub">여러 개를 골라도 돼요.</p>
           <div
             role="group"
@@ -96,7 +96,7 @@ export function TodayForm({
         </div>
       )}
 
-      <h2 id="cleansing" className="emph mt-10 text-2xl tracking-tight">
+      <h2 id="cleansing" className="title mt-10 text-2xl">
         저녁 클렌징은 뭘로 해요?
       </h2>
       <p className="mt-1 text-[15px] leading-relaxed text-sub">

@@ -12,7 +12,7 @@ export function UnderstandingView({
   return (
     <div>
       <p className="text-[15px] text-sub">성분으로 보면</p>
-      <p className="emph mt-1 text-2xl leading-snug">
+      <p className="title mt-1 text-2xl leading-snug">
         {role ? `${role}이에요` : "정체를 판단하기엔 정보가 부족해요"}
       </p>
 
@@ -65,7 +65,7 @@ function EvidenceLink({
       href={href}
       target="_blank"
       rel="noreferrer"
-      className="inline-flex min-h-11 items-center text-rose underline underline-offset-4"
+      className="inline-flex min-h-11 items-center text-cocoa underline underline-offset-4"
     >
       {children}
     </a>
