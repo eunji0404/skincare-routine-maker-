@@ -192,7 +192,13 @@ export async function research(
   request: Request,
   log: Log,
   signal: AbortSignal,
-): Promise<{ report: Checked["report"]; evidence: Evidence[]; run: Run }> {
+): Promise<{
+  report: Checked["report"];
+  evidence: Evidence[];
+  run: Run;
+  /** 한도나 키 때문에 웹을 쓰지 못했는지 */
+  blocked: boolean;
+}> {
   const seen = newSeen();
   const { task } = request;
   const limits = LIMITS[task];
@@ -282,6 +288,7 @@ export async function research(
   return {
     report: checked.report,
     evidence: checked.report.evidence,
+    blocked: seen.blocked !== null,
     run: runOf(
       log,
       request.name || checked.report.name || "",

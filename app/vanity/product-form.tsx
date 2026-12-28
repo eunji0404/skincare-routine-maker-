@@ -133,7 +133,7 @@ export function ProductForm({
           </p>
           <p className="mt-1 text-sm text-sub">
             {estimated
-              ? "AI가 짐작한 점수예요. 써 본 느낌과 다르면 고쳐 주세요."
+              ? "짐작한 점수예요. 써 본 느낌과 다르면 고쳐 주세요."
               : "모르면 비워 두세요. 한 번 더 누르면 지워져요."}
           </p>
           <div className="mt-5 space-y-6">

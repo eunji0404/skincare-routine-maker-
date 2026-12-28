@@ -10,8 +10,9 @@ import {
   type Concept,
   type FoundProduct,
 } from "./product";
-import { plain, type Run } from "./research";
+import { categoryOf, plain, type Run } from "./research";
 import { research, type Log } from "./research-agent";
+import { guessTexture } from "./texture";
 
 /**
  * 사진과 제품 이름으로 제품 정보를 찾는다. 서버에서만 쓸 수 있다.
@@ -19,6 +20,9 @@ import { research, type Log } from "./research-agent";
  * 1. 사진이 있으면 사진에 적힌 이름과 성분을 읽는다.
  * 2. 그 이름으로 조사 Agent(lib/research-agent.ts)가 성분표와 사용감을 찾는다.
  * 3. 사진에 용기가 없으면 제품 페이지의 대표 사진으로 생김새를 읽는다.
+ * 4. 사용감을 못 찾았으면 제품 종류와 성분으로 짐작한다 (lib/texture.ts).
+ *
+ * 웹 검색 한도를 다 써도 사진에서 읽은 것만으로 등록할 수 있다.
  *
  * 등록하는 동안 기다리게 하지 않으려고 성분 논문은 여기서 찾지 않는다.
  */
@@ -138,7 +142,7 @@ export async function findProduct(
     throw new UnusableAnswerError("사진에서 이름도 성분도 읽지 못함");
   }
 
-  const { report, run } = await research(
+  const { report, run, blocked } = await research(
     {
       task: "product",
       name,
@@ -158,8 +162,12 @@ export async function findProduct(
     parseLook(photo?.look) ??
     (web ? await readLookFromPages(name, web.product_urls, AbortSignal.any([signal, AbortSignal.timeout(LOOK_TIMEOUT)])) : null);
 
+  const productName = web?.name ?? (corrected ? null : photo?.name) ?? typedName;
   const category =
-    (corrected ? web?.category : null) ?? photo?.category ?? web?.category ?? null;
+    (corrected ? web?.category : null) ??
+    photo?.category ??
+    web?.category ??
+    (blocked ? categoryOf(productName) : null);
   const cleansing = category === "클렌징";
 
   // 성분표를 끝까지 읽었으면 사진이 가장 정확하다. 아니면 웹, 그다음 사진의 일부.
@@ -168,26 +176,35 @@ export async function findProduct(
     photoIngredients.length > 0 && (complete || webIngredients.length === 0);
   const ingredients = usePhoto ? photoIngredients : webIngredients;
 
+  const guessed = guessTexture({
+    name: productName,
+    category,
+    ingredients,
+    complete: usePhoto ? complete : true,
+  });
   const scores = {
-    viscosity: cleansing ? null : (web?.viscosity ?? null),
-    moisture: cleansing ? null : (web?.moisture ?? null),
-    weight: cleansing ? null : (web?.weight ?? null),
+    viscosity: cleansing ? null : (web?.viscosity ?? guessed.viscosity),
+    moisture: cleansing ? null : (web?.moisture ?? guessed.moisture),
+    weight: cleansing ? null : (web?.weight ?? guessed.weight),
   };
   const hasScore = Object.values(scores).some((value) => value !== null);
-  const textureUrls = hasScore ? (web?.texture_urls ?? []) : [];
+  const webScores = web ? [web.viscosity, web.moisture, web.weight] : [];
+  const allFromWeb = webScores.length > 0 && !webScores.includes(null);
+  const textureUrls =
+    !cleansing && webScores.some((value) => value !== null) ? (web?.texture_urls ?? []) : [];
   const ingredientsUrl = usePhoto ? null : web?.ingredients_url;
 
   return {
     product: {
-      name: web?.name ?? (corrected ? null : photo?.name) ?? typedName,
+      name: productName,
       brand: (corrected ? null : photo?.brand) ?? web?.brand ?? "",
       category,
       cleanser_type: cleansing
-        ? ((corrected ? null : photo?.cleanser_type) ?? web?.cleanser_type ?? null)
+        ? ((corrected ? null : photo?.cleanser_type) ?? web?.cleanser_type ?? photo?.cleanser_type ?? null)
         : null,
       ingredients,
       ...scores,
-      estimated: hasScore && !web?.texture_from_reviews,
+      estimated: hasScore && !(allFromWeb && web?.texture_from_reviews),
       source_urls: [
         ...new Set([...(ingredientsUrl ? [ingredientsUrl] : []), ...textureUrls]),
       ],
@@ -196,7 +213,11 @@ export async function findProduct(
       ingredients_from:
         ingredients.length === 0 ? null : usePhoto ? "photo" : "web",
       ingredients_complete: usePhoto ? complete : true,
-      identified: web !== null || (!corrected && Boolean(photo?.name)),
+      identified:
+        web !== null ||
+        (!corrected && Boolean(photo?.name)) ||
+        // 웹에서 확인할 수 없으면 되물어도 소용없으니, 사진이 있을 때는 적은 이름을 믿는다
+        (blocked && photo !== null && typedName !== "" && report.candidates.length === 0),
       candidates: report.candidates,
     },
     run,

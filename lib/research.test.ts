@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+  categoryOf,
   checkReport,
   handoverOf,
   LIMITS,
@@ -148,7 +149,7 @@ test("등록할 때는 논문이 없어도 통과한다", () => {
 
 test("사진에서 성분을 읽었으면 웹에서 못 찾아도 다시 묻지 않는다", () => {
   const checked = check({ found: false, evidence: [] }, newSeen(), { task: "product" });
-  assert.deepEqual(handoverOf(checked, "done", true, "웹 검색 한도에 걸렸어요."), []);
+  assert.deepEqual(handoverOf(checked, "done", true, null), []);
 });
 
 test("약에는 논문을 붙이지 않고 사용자에게 넘긴다", () => {
@@ -222,4 +223,20 @@ test("루틴에는 오늘 피부와 이어지는 성분 논문만 붙인다", ()
   assert.deepEqual(linked.map(({ product, ingredient }) => [product, ingredient]), [["토너", "판테놀"]]);
   assert.deepEqual(papersFor(products, evidence, ["번들거림"]), []);
   assert.deepEqual(papersFor([{ name: "젤", ingredients: ["정제수"] }], evidence, ["건조"]), []);
+});
+
+test("이름으로 종류를 짐작할 때 브랜드보다 뒤에 적힌 말을 믿는다", () => {
+  assert.equal(categoryOf("스킨1004 센텔라 앰플"), "세럼");
+  assert.equal(categoryOf("시험 클렌징 밤"), "클렌징");
+  assert.equal(categoryOf("시험 선 크림"), "선크림");
+  assert.equal(categoryOf("시험 마스크"), null);
+  assert.equal(categoryOf("바이오더마"), null);
+});
+
+test("웹이 막혀도 사진에서 성분을 읽었으면 그 까닭만 알린다", () => {
+  const seen = { ...newSeen(), blocked: "웹 검색 한도에 걸렸어요." };
+  const checked = check({ found: false, ingredients: [], evidence: [], concepts: [] }, seen, { task: "product" });
+  assert.deepEqual(handoverOf(checked, "stalled", true, seen.blocked), [
+    "웹 검색 한도에 걸렸어요. 사진에서 읽은 내용으로 채웠어요.",
+  ]);
 });

@@ -166,9 +166,9 @@ const FRONT = 10;
 /** 적게 들어도 쉬는 날을 챙겨야 하는 액티브 */
 const ALWAYS_WATCH = ["레티노이드", "벤조일퍼옥사이드"];
 
-const HUMECTANT =
+export const HUMECTANT =
   /글리세린|글라이콜|프로판다이올|헥산다이올|히알루론|하이알루로|판테놀|베타인$|트레할로스|소르비톨|자일리톨|소듐피씨에이|우레아|glycerin|glycol|propanediol|hexanediol|hyaluron|panthenol|^betaine$|trehalose|sorbitol|xylitol|sodium pca|^urea$/i;
-const EMOLLIENT =
+export const EMOLLIENT =
   /오일|버터|스쿠알란|스쿠알렌|트라이글리세라이드|다이메티콘|왁스|세테아릴알코올|세틸알코올|바셀린|페트롤라툼|세라마이드|\boil\b|butter|squalane|triglyceride|dimethicone|\bwax\b|cetearyl alcohol|cetyl alcohol|petrolatum|ceramide/i;
 
 export type Verdict = {
@@ -385,10 +385,7 @@ function roleOf(
   );
   if (enough) return { role: `${enough.label} ${thing}`, tip: null };
 
-  // 물을 뺀 앞쪽 성분이 제품의 대부분을 차지한다
-  const main = ingredients
-    .filter((item) => !/^(정제수|물|water|aqua)/i.test(item))
-    .slice(0, 6);
+  const main = frontIngredients(ingredients);
   const humectants = main.filter((item) => matches(HUMECTANT, item)).length;
   const emollients = main.filter((item) => matches(EMOLLIENT, item)).length;
   if (emollients >= 2 && emollients >= humectants) {
@@ -403,7 +400,12 @@ function roleOf(
   return { role: null, tip: null };
 }
 
-function matches(pattern: RegExp, ingredient: string): boolean {
+/** 물을 뺀 앞쪽 성분. 제품의 대부분을 차지한다. */
+export function frontIngredients(ingredients: string[]): string[] {
+  return ingredients.filter((item) => !/^(정제수|물|water|aqua)/i.test(item)).slice(0, 6);
+}
+
+export function matches(pattern: RegExp, ingredient: string): boolean {
   return pattern.test(ingredient) || pattern.test(ingredient.replace(/\s/g, ""));
 }
 
