@@ -305,7 +305,12 @@ function FoundNotice({
     ? understand({ ...found, category: found.category })
     : null;
 
-  const known = isMedicine(found) ? [] : knownIngredients(found.ingredients).slice(0, 3);
+  // 정제수나 점증제보다 논문이 있는 성분을 먼저 보여 준다
+  const known = isMedicine(found)
+    ? []
+    : knownIngredients(found.ingredients)
+        .filter(({ papers }) => papers.length > 0)
+        .slice(0, 3);
 
   return (
     <section aria-live="polite" className="mt-10 bg-wall px-6 py-6">

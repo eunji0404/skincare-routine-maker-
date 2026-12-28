@@ -229,6 +229,23 @@ export function plain(text: string): string {
   return text.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
 }
 
+/**
+ * 성분 이름을 비교할 때 쓴다. 괄호 속 함량과 풀이는 빼고, 예전 표기(디메치콘,
+ * 에칠헥실글리세린)와 지금 표준 이름(다이메티콘, 에틸헥실글리세린)을 같게 본다.
+ */
+export function nameKey(name: string): string {
+  const bare = plain(name.replace(/\([^()]*\)|\[[^\]]*\]/g, " "));
+  return (bare || plain(name))
+    .replace(/메칠/g, "메틸")
+    .replace(/에칠/g, "에틸")
+    .replace(/메치콘/g, "메티콘")
+    .replace(/디/g, "다이")
+    .replace(/트리/g, "트라이")
+    .replace(/소다이움/g, "소듐")
+    .replace(/([옥록])세인/g, "$1산")
+    .replace(/([코로노토])오스/g, "$1스");
+}
+
 /** 전성분이 읽은 페이지에 이 비율보다 적게 있으면 옮겨 적은 것으로 보지 않는다 */
 const MIN_MATCH = 0.7;
 /** 요약에 쓰면 안 되는 말. 화장품을 약처럼 보이게 하거나 단정한다. */
@@ -428,9 +445,9 @@ export function evidenceFor<T extends Pick<Evidence, "ingredient" | "aliases">>(
   ingredients: string[],
   evidence: T[],
 ): T[] {
-  const list = new Set(ingredients.map(plain));
+  const list = new Set(ingredients.map(nameKey));
   return evidence.filter(({ ingredient, aliases }) =>
-    [ingredient, ...aliases].some((name) => list.has(plain(name))),
+    [ingredient, ...aliases].some((name) => list.has(nameKey(name))),
   );
 }
 

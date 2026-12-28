@@ -29,6 +29,8 @@ export default async function ProductPage({
   const understanding = understand(product);
   // 약은 설명서와 처방이 기준이라 성분 설명을 붙이지 않는다
   const known = isMedicine(product) ? [] : knownIngredients(product.ingredients);
+  const studied = known.filter(({ papers }) => papers.length > 0);
+  const others = known.filter(({ papers }) => papers.length === 0);
   const sameRoleCount = (await store.list()).filter(
     (other) =>
       other.id !== id && understand(other).role === understanding.role,
@@ -146,14 +148,14 @@ export default async function ProductPage({
               ? product.ingredients.join(", ")
               : "정보 없음"}
           </p>
-          {known.length > 0 && (
+          {studied.length > 0 && (
             <>
               <p className="mt-5 text-[13px] leading-relaxed text-sub">
                 미리 모아 둔 성분 설명이에요. 논문은 이 제품이 아니라 성분을 시험한 연구라,
                 제품에 든 양과 다를 수 있어요.
               </p>
               <ul className="mt-1">
-                {known.map(({ ingredient, about, papers }) => (
+                {studied.map(({ ingredient, about, papers }) => (
                   <li key={ingredient} className="border-b border-line py-4">
                     <h3 className="emph">{ingredient}</h3>
                     <p className="mt-0.5 text-[15px] leading-relaxed">{about}</p>
@@ -168,12 +170,27 @@ export default async function ProductPage({
                   </li>
                 ))}
               </ul>
-              {product.ingredients.length > known.length && (
-                <p className="mt-3 text-[15px] text-sub">
-                  나머지 {product.ingredients.length - known.length}개는 정보 없음이에요.
-                </p>
-              )}
             </>
+          )}
+          {others.length > 0 && (
+            <details className="border-b border-line py-2">
+              <summary className="flex min-h-11 cursor-pointer items-center text-[15px] text-sub underline underline-offset-4">
+                {studied.length > 0 ? "다른 " : ""}성분 {others.length}개가 하는 일 보기
+              </summary>
+              <dl className="pb-3">
+                {others.map(({ ingredient, about }) => (
+                  <div key={ingredient} className="py-2 text-[15px] leading-relaxed">
+                    <dt className="emph">{ingredient}</dt>
+                    <dd className="text-sub">{about}</dd>
+                  </div>
+                ))}
+              </dl>
+            </details>
+          )}
+          {known.length > 0 && product.ingredients.length > known.length && (
+            <p className="mt-3 text-[15px] text-sub">
+              나머지 {product.ingredients.length - known.length}개는 정보 없음이에요.
+            </p>
           )}
         </section>
 

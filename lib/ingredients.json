@@ -65,7 +65,8 @@
       "하이알루로닉애씨드",
       "하이드롤라이즈드하이알루로닉애씨드",
       "Hydrolyzed Hyaluronic Acid",
-      "소듐하이알루로네이트크로스폴리머"
+      "소듐하이알루로네이트크로스폴리머",
+      "Sodium Hyaluronate Crosspolymer"
     ],
     "about": "히알루론산의 한 종류로, 물을 많이 머금는 보습 성분이에요.",
     "papers": [
@@ -208,8 +209,7 @@
       "Avena Sativa (Oat) Kernel Flour",
       "Colloidal Oatmeal",
       "콜로이달오트밀",
-      "귀리가루",
-      "Avena Sativa Kernel Flour"
+      "귀리가루"
     ],
     "about": "귀리를 곱게 간 가루예요.",
     "papers": [
@@ -504,5 +504,4554 @@
         "topic": "기타"
       }
     ]
+  },
+  {
+    "ingredient": "프로판다이올",
+    "aliases": [
+      "Propanediol",
+      "1,3-Propanediol",
+      "1,3-프로판다이올"
+    ],
+    "about": "수분을 붙잡고 다른 성분을 녹이는 보습 성분이에요.",
+    "papers": [
+      {
+        "pmid": "37699769",
+        "title": "Effects of 1,3-propanediol associated, or not, with butylene glycol and/or glycerol on skin hydration and skin barrier function.",
+        "journal": "International journal of cosmetic science",
+        "year": "2024",
+        "summary": "프로판다이올을 5~15% 넣어 팔에 바르자 8시간 뒤까지 피부 수분이 더 많았어요.",
+        "quote": "The 1,3-propanediol in all concentrations and in all combinations (with BG and/or glycerol) increased skin hydration and improved skin barrier function 15 min, 2 and 8 h after application.",
+        "study": "human",
+        "participants": null,
+        "topic": "보습"
+      }
+    ]
+  },
+  {
+    "ingredient": "부틸렌글라이콜",
+    "aliases": [
+      "Butylene Glycol",
+      "1,3-부틸렌글라이콜"
+    ],
+    "about": "수분을 붙잡고 다른 성분을 녹여 산뜻하게 해요.",
+    "papers": [
+      {
+        "pmid": "37699769",
+        "title": "Effects of 1,3-propanediol associated, or not, with butylene glycol and/or glycerol on skin hydration and skin barrier function.",
+        "journal": "International journal of cosmetic science",
+        "year": "2024",
+        "summary": "프로판다이올과 섞어 팔에 바르자 8시간 뒤까지 피부 수분이 더 많았어요. 이 성분만의 결과는 아니에요.",
+        "quote": "The 1,3-propanediol in all concentrations and in all combinations (with BG and/or glycerol) increased skin hydration and improved skin barrier function 15 min, 2 and 8 h after application.",
+        "study": "human",
+        "participants": null,
+        "topic": "보습"
+      }
+    ]
+  },
+  {
+    "ingredient": "자일리톨",
+    "aliases": [
+      "Xylitol"
+    ],
+    "about": "수분을 붙잡는 당알코올이에요.",
+    "papers": [
+      {
+        "pmid": "27349297",
+        "title": "Effects of Locally Applied Glycerol and Xylitol on the Hydration, Barrier Function and Morphological Parameters of the Skin.",
+        "journal": "Acta dermato-venereologica",
+        "year": "2017",
+        "summary": "글리세린 5%와 섞어 건조한 팔에 14일 바르자 수분이 늘고 날아가는 수분은 줄었어요. 이 성분만의 결과는 아니에요.",
+        "quote": "The polyols increased the skin hydration and protein quantity of filaggrin, elevated the interdigitation index, decreased the TEWL and improved the biomechanical properties of the skin, but did not change the protein expression of MMP-1.",
+        "study": "human",
+        "participants": null,
+        "topic": "보습"
+      }
+    ]
+  },
+  {
+    "ingredient": "사카라이드아이소머레이트",
+    "aliases": [
+      "Saccharide Isomerate"
+    ],
+    "about": "피부에 있는 당과 닮은 보습 성분이에요.",
+    "papers": [
+      {
+        "pmid": "41211697",
+        "title": "A novel facial moisturizer containing Saccharide isomerate accelerates skin barrier restoration following intense pulsed light treatment: a randomized split-face study.",
+        "journal": "The Journal of dermatological treatment",
+        "year": "2025",
+        "summary": "피부 관리용 빛 시술 뒤 이 성분이 든 크림을 7일 바른 쪽이 비교 크림 쪽보다 장벽이 빨리 돌아왔어요.",
+        "quote": "The saccharide isomerate-based moisturizer significantly accelerates skin barrier recovery, improves hydration, reduces erythema, alleviates discomfort and has a good safety profile with high subject satisfaction",
+        "study": "human",
+        "participants": null,
+        "topic": "장벽"
+      }
+    ]
+  },
+  {
+    "ingredient": "엑토인",
+    "aliases": [
+      "Ectoin"
+    ],
+    "about": "미생물이 메마른 곳에서 버티려고 만드는 보습 성분이에요.",
+    "papers": [
+      {
+        "pmid": "17519560",
+        "title": "In vivo assessment of Ectoin: a randomized, vehicle-controlled clinical trial.",
+        "journal": "Skin pharmacology and physiology",
+        "year": "2007",
+        "summary": "2% 크림을 이 성분을 뺀 크림과 비교하자, 보습과 탄력 등을 본 시험에서 대체로 이 성분이 든 쪽이 나았어요.",
+        "quote": "Statistical evaluations according to the Wilcoxon rank-sum test indicate a general preference for the Ectoin treatment by the test subjects in both the application and the efficacy tests.",
+        "study": "human",
+        "participants": 104,
+        "topic": "보습"
+      }
+    ]
+  },
+  {
+    "ingredient": "알로에베라잎추출물",
+    "aliases": [
+      "Aloe Barbadensis Leaf Extract",
+      "알로에베라추출물",
+      "Aloe Vera Extract",
+      "알로에베라잎즙",
+      "Aloe Barbadensis Leaf Juice",
+      "알로에베라잎즙가루",
+      "Aloe Barbadensis Leaf Juice Powder"
+    ],
+    "about": "알로에 잎에서 얻은 보습 성분이에요.",
+    "papers": [
+      {
+        "pmid": "17026654",
+        "title": "Moisturizing effect of cosmetic formulations containing Aloe vera extract in different concentrations assessed by skin bioengineering techniques.",
+        "journal": "Skin research and technology : official journal of International Society for Bioengineering and the Skin (ISBS) [and] International Society for Digital Imaging of Skin (ISDIS) [and] International Society for Skin Imaging (ISSI)",
+        "year": "2006",
+        "summary": "알로에 가루를 0.1~0.5% 넣은 제품을 팔에 2주 바르자 각질층 수분이 늘었어요. 날아가는 수분은 그대로였어요.",
+        "quote": "after the 2-week period application, all formulations containing the extract (0.10%, 0.25% and 0.50%) had the same effect, in both cases as compared with the vehicle.",
+        "study": "human",
+        "participants": 20,
+        "topic": "보습"
+      }
+    ]
+  },
+  {
+    "ingredient": "꿀추출물",
+    "aliases": [
+      "Honey Extract",
+      "Honey",
+      "Mel Extract"
+    ],
+    "about": "꿀에서 얻은 보습 성분이에요.",
+    "papers": [
+      {
+        "pmid": "43047024",
+        "title": "Efficacy of Honey as A Moisturizing Ingredient in Cosmetic Formulations: A Systematic Review of Clinical Trials.",
+        "journal": "Journal of cosmetic dermatology",
+        "year": "2026",
+        "summary": "보습을 살핀 연구 다섯 편 중 세 편은 도움이 됐고 두 편은 차이가 없었다고 정리한 글이에요.",
+        "quote": "Three studies reported relevant findings regarding honey-based cosmetic formulations, particularly in terms of skin hydration and wound healing efficacy, while two studies showed non-significant results.",
+        "study": "review",
+        "participants": null,
+        "topic": "보습"
+      }
+    ]
+  },
+  {
+    "ingredient": "하이드롤라이즈드콜라겐",
+    "aliases": [
+      "Hydrolyzed Collagen",
+      "콜라겐"
+    ],
+    "about": "콜라겐을 잘게 자른 보습 성분이에요.",
+    "papers": [
+      {
+        "pmid": "36547800",
+        "title": "Efficacy and Safety of Topical or Oral Hydrolyzed Collagen in Women with Dermatoporosis: A Randomized, Double-Blind, Factorial Design Study.",
+        "journal": "Dermatology and therapy",
+        "year": "2023",
+        "summary": "60세 이상 여성이 2.5% 세럼을 팔에 6개월 발랐지만 탄력과 두께에 차이가 없었어요.",
+        "quote": "oral or topical collagen peptides used alone or in combination do not have benefits on forearm skin after 6 months of intervention",
+        "study": "human",
+        "participants": 56,
+        "topic": "기타"
+      }
+    ]
+  },
+  {
+    "ingredient": "해바라기씨오일",
+    "aliases": [
+      "Helianthus Annuus (Sunflower) Seed Oil",
+      "Sunflower Seed Oil"
+    ],
+    "about": "해바라기 씨에서 얻은 기름이에요. 피부를 부드럽게 해요.",
+    "papers": [
+      {
+        "pmid": "22995032",
+        "title": "Effect of olive and sunflower seed oil on the adult skin barrier: implications for neonatal skin care.",
+        "journal": "Pediatric dermatology",
+        "year": "2013",
+        "summary": "팔에 4주 바르자 장벽이 상하지 않았고 수분이 늘었어요.",
+        "quote": "Sunflower seed oil preserved stratum corneum integrity, did not cause erythema, and improved hydration in the same volunteers.",
+        "study": "human",
+        "participants": null,
+        "topic": "장벽"
+      }
+    ]
+  },
+  {
+    "ingredient": "올리브오일",
+    "aliases": [
+      "Olea Europaea (Olive) Fruit Oil",
+      "올리브열매오일",
+      "Olive Oil"
+    ],
+    "about": "올리브에서 얻은 묵직한 기름이에요.",
+    "papers": [
+      {
+        "pmid": "22995032",
+        "title": "Effect of olive and sunflower seed oil on the adult skin barrier: implications for neonatal skin care.",
+        "journal": "Pediatric dermatology",
+        "year": "2013",
+        "summary": "기름만 팔에 4주 바르자 장벽이 약해지고 조금 붉어졌어요. 크림에 섞은 것과는 다를 수 있어요.",
+        "quote": "Topical application of olive oil for 4 weeks caused a significant reduction in stratum corneum integrity and induced mild erythema in volunteers with and without a history of atopic dermatitis.",
+        "study": "human",
+        "participants": null,
+        "topic": "기타"
+      }
+    ]
+  },
+  {
+    "ingredient": "코코넛야자오일",
+    "aliases": [
+      "Cocos Nucifera (Coconut) Oil",
+      "코코넛오일",
+      "Coconut Oil"
+    ],
+    "about": "코코넛에서 얻은 기름이에요. 피부를 덮어 촉촉하게 해요.",
+    "papers": [
+      {
+        "pmid": "15724344",
+        "title": "A randomized double-blind controlled trial comparing extra virgin coconut oil with mineral oil as a moisturizer for mild to moderate xerosis.",
+        "journal": "Dermatitis : contact, atopic, occupational, drug",
+        "year": "2004",
+        "summary": "건조한 피부에 바르자 미네랄오일과 비슷하게 수분이 늘었어요.",
+        "quote": "Both oils showed effectivity through significant improvement in skin hydration and increase in skin surface lipid levels.",
+        "study": "human",
+        "participants": null,
+        "topic": "보습"
+      }
+    ]
+  },
+  {
+    "ingredient": "미네랄오일",
+    "aliases": [
+      "Mineral Oil",
+      "Paraffinum Liquidum",
+      "유동파라핀"
+    ],
+    "about": "석유에서 얻어 정제한 기름이에요. 피부를 덮어 수분이 날아가지 않게 해요.",
+    "papers": [
+      {
+        "pmid": "15724344",
+        "title": "A randomized double-blind controlled trial comparing extra virgin coconut oil with mineral oil as a moisturizer for mild to moderate xerosis.",
+        "journal": "Dermatitis : contact, atopic, occupational, drug",
+        "year": "2004",
+        "summary": "건조한 피부에 바르자 코코넛오일과 비슷하게 수분이 늘었어요.",
+        "quote": "Both oils showed effectivity through significant improvement in skin hydration and increase in skin surface lipid levels.",
+        "study": "human",
+        "participants": null,
+        "topic": "보습"
+      }
+    ]
+  },
+  {
+    "ingredient": "아르간커넬오일",
+    "aliases": [
+      "Argania Spinosa Kernel Oil",
+      "아르간오일",
+      "Argan Oil"
+    ],
+    "about": "아르간 나무 열매에서 얻은 기름이에요. 피부를 부드럽게 해요.",
+    "papers": [
+      {
+        "pmid": "26327867",
+        "title": "Skin hydration in postmenopausal women: argan oil benefit with oral and/or topical use.",
+        "journal": "Przeglad menopauzalny = Menopause review",
+        "year": "2014",
+        "summary": "폐경 뒤 여성이 팔에 60일 바르자 날아가는 수분이 줄고 피부 수분이 늘었어요.",
+        "quote": "the daily consumption and application of argan oil have improved the skin hydration by restoring the barrier function and maintaining the water-holding capacity",
+        "study": "human",
+        "participants": null,
+        "topic": "장벽"
+      }
+    ]
+  },
+  {
+    "ingredient": "시어버터",
+    "aliases": [
+      "Butyrospermum Parkii (Shea) Butter",
+      "Shea Butter"
+    ],
+    "about": "시어나무 열매에서 얻은 고체 기름이에요. 피부를 덮어 촉촉하게 해요.",
+    "papers": [
+      {
+        "pmid": "26314567",
+        "title": "Patient acceptability, efficacy, and skin biophysiology of a cream and cleanser containing lipid complex with shea butter extract versus a ceramide product for eczema.",
+        "journal": "Hong Kong medical journal = Xianggang yi xue za zhi",
+        "year": "2015",
+        "summary": "시어버터 추출물이 든 크림을 아토피가 있는 아이들이 쓰자, 예전 연구의 세라마이드 계열 크림과 결과가 비슷했어요.",
+        "quote": "The cream containing shea butter extract did not differ in acceptability or efficacy from a ceramide-precursor product.",
+        "study": "human",
+        "participants": null,
+        "topic": "장벽"
+      }
+    ]
+  },
+  {
+    "ingredient": "리놀레익애씨드",
+    "aliases": [
+      "Linoleic Acid"
+    ],
+    "about": "식물 기름에 많은 지방산이에요. 피부 장벽에도 있어요.",
+    "papers": [
+      {
+        "pmid": "9692305",
+        "title": "Digital image analysis of the effect of topically applied linoleic acid on acne microcomedones.",
+        "journal": "Clinical and experimental dermatology",
+        "year": "1998",
+        "summary": "한 달 바르자 눈에 안 보이는 작은 면포의 크기가 25% 가까이 줄었어요.",
+        "quote": "There was a significant effect of topically applied linoleic acid on the size of follicular casts and microcomedones, an almost 25% reduction in their overall size being achieved over a 1-month treatment period.",
+        "study": "human",
+        "participants": null,
+        "topic": "유분"
+      }
+    ]
+  },
+  {
+    "ingredient": "피토스핑고신",
+    "aliases": [
+      "Phytosphingosine"
+    ],
+    "about": "피부 가장 바깥층에 원래 있는 지방 성분이에요.",
+    "papers": [
+      {
+        "pmid": "18489348",
+        "title": "Anti-microbial and -inflammatory activity and efficacy of phytosphingosine: an in vitro and in vivo study addressing acne vulgaris.",
+        "journal": "International journal of cosmetic science",
+        "year": "2007",
+        "summary": "여드름이 있는 피부를 관리하는 데 도움이 됐다고 해요. 이 원료를 만든 회사의 제품을 다룬 논문이에요.",
+        "quote": "PS shows excellent clinical results in the context of skin care in acne, based on both anti-inflammatory and anti-microbial activity.",
+        "study": "human",
+        "participants": null,
+        "topic": "진정"
+      }
+    ]
+  },
+  {
+    "ingredient": "달팽이점액여과물",
+    "aliases": [
+      "Snail Secretion Filtrate"
+    ],
+    "about": "달팽이 점액을 거른 보습 성분이에요.",
+    "papers": [
+      {
+        "pmid": "23652894",
+        "title": "The Effects of Filtrate of the Secretion of the Cryptomphalus Aspersa on Photoaged Skin",
+        "journal": "Journal of drugs in dermatology : JDD",
+        "year": "2013",
+        "summary": "8% 로션과 40% 세럼을 12주 바른 쪽의 눈가 주름이 가짜 제품을 바른 쪽보다 옅어졌어요.",
+        "quote": "Periocular rhytides on the active ingredient side showed significant improvement after 12 weeks (P=.03)",
+        "study": "human",
+        "participants": 25,
+        "topic": "기타"
+      }
+    ]
+  },
+  {
+    "ingredient": "프로폴리스추출물",
+    "aliases": [
+      "Propolis Extract",
+      "프로폴리스"
+    ],
+    "about": "꿀벌이 벌집을 지키려고 모은 물질에서 뽑은 성분이에요.",
+    "papers": [
+      {
+        "pmid": "30588129",
+        "title": "Treatment of acne with a combination of propolis, tea tree oil, and Aloe vera compared to erythromycin cream: two double-blind investigations.",
+        "journal": "Clinical pharmacology : advances and applications",
+        "year": "2018",
+        "summary": "티트리오일, 알로에와 섞은 크림을 30일 바르자 여드름 자리의 붉은 기가 가짜 크림보다 줄었어요. 이 성분만의 결과는 아니에요.",
+        "quote": "Unlike in the placebo group, papular and scar lesions showed high erythema reduction after 15 and 30 days of PTAC and ERC application.",
+        "study": "human",
+        "participants": null,
+        "topic": "진정"
+      }
+    ]
+  },
+  {
+    "ingredient": "티트리잎오일",
+    "aliases": [
+      "Melaleuca Alternifolia (Tea Tree) Leaf Oil",
+      "티트리오일",
+      "Tea Tree Oil"
+    ],
+    "about": "티트리 잎에서 얻은 향이 나는 기름이에요. 예민하면 따가울 수 있어요.",
+    "papers": [
+      {
+        "pmid": "42098589",
+        "title": "Efficacy and Safety of Melaleuca alternifolia (Tea Tree) Oil for Acne-A Systematic Review and Meta-Analysis.",
+        "journal": "Phytotherapy research : PTR",
+        "year": "2026",
+        "summary": "연구 일곱 편을 모아 보니 여드름이 조금 줄었어요. 더 큰 연구가 필요하다고 해요.",
+        "quote": "Current evidence suggests that TTO is associated with a modest reduction in acne severity and generally acceptable short-term tolerability.",
+        "study": "review",
+        "participants": null,
+        "topic": "진정"
+      }
+    ]
+  },
+  {
+    "ingredient": "버지니아풍년화추출물",
+    "aliases": [
+      "Hamamelis Virginiana (Witch Hazel) Extract",
+      "위치하젤추출물",
+      "Witch Hazel Extract",
+      "버지니아풍년화잎추출물",
+      "Hamamelis Virginiana (Witch Hazel) Leaf Extract"
+    ],
+    "about": "위치하젤이라고 부르는 식물의 추출물이에요. 산뜻한 느낌을 줘요.",
+    "papers": [
+      {
+        "pmid": "9621139",
+        "title": "Anti-inflammatory effect of hamamelis lotion in a UVB erythema test.",
+        "journal": "Dermatology (Basel, Switzerland)",
+        "year": "1998",
+        "summary": "위치하젤 증류액 10% 로션을 바르자 자외선으로 붉어진 피부가 다른 로션보다 더 가라앉았어요.",
+        "quote": "Erythema suppression ranged from approximately 20% of 7 h to 27% at 48 h in the hamamelis fields.",
+        "study": "human",
+        "participants": 30,
+        "topic": "진정"
+      }
+    ]
+  },
+  {
+    "ingredient": "쇠비름추출물",
+    "aliases": [
+      "Portulaca Oleracea Extract"
+    ],
+    "about": "쇠비름이라는 풀에서 뽑은 식물 추출물이에요. 진정용 제품에 많이 넣어요.",
+    "papers": [
+      {
+        "pmid": "41182319",
+        "title": "Low-temperature extracted Portulaca oleracea L. as a functional ingredient in facial masks for photorejuvenation of sensitive skin.",
+        "journal": "Cutaneous and ocular toxicology",
+        "year": "2025",
+        "summary": "빛 시술을 앞두고 이 성분이 든 팩을 14일 쓴 쪽은 시술 직후 붉은 기가 뚜렷이 늘지 않았어요.",
+        "quote": "Immediately after photorejuvenation, control group showed a significant increase in skin red area and red blood cell concentration, while experimental group did not.",
+        "study": "human",
+        "participants": null,
+        "topic": "진정"
+      }
+    ]
+  },
+  {
+    "ingredient": "감초추출물",
+    "aliases": [
+      "Glycyrrhiza Glabra (Licorice) Root Extract",
+      "감초뿌리추출물",
+      "스페인감초뿌리추출물",
+      "Licorice Extract",
+      "Glycyrrhiza Uralensis (Licorice) Root Extract"
+    ],
+    "about": "감초 뿌리에서 뽑은 식물 추출물이에요. 진정용 제품에 많이 넣어요.",
+    "papers": [
+      {
+        "pmid": "14522625",
+        "title": "The treatment of atopic dermatitis with licorice gel.",
+        "journal": "The Journal of dermatological treatment",
+        "year": "2003",
+        "summary": "감초추출물 2% 젤을 아토피 피부에 2주 바르자 붉은 기와 가려움이 1% 젤보다 더 줄었어요.",
+        "quote": "Two percent licorice topical gel was more effective than 1% in reducing the scores for erythema, oedema and itching over two weeks (p<0.05).",
+        "study": "human",
+        "participants": null,
+        "topic": "진정"
+      }
+    ]
+  },
+  {
+    "ingredient": "카렌둘라꽃추출물",
+    "aliases": [
+      "Calendula Officinalis Flower Extract",
+      "금잔화꽃추출물",
+      "카렌듈라추출물",
+      "금잔화추출물"
+    ],
+    "about": "금잔화에서 뽑은 식물 추출물이에요. 진정용 제품에 많이 넣어요.",
+    "papers": [
+      {
+        "pmid": "41527980",
+        "title": "Double-blind randomised controlled trial of an emollient cream with and without 1 % supercritical CO2 extract of Calendula officinalis in contact dermatitis.",
+        "journal": "Acta pharmaceutica (Zagreb, Croatia)",
+        "year": "2025",
+        "summary": "일부러 자극을 준 피부에 1% 크림을 바르자 이 성분을 뺀 크림보다 수분이 더 많았어요. 붉은 기는 차이가 없었어요.",
+        "quote": "The intervention site demonstrated significantly greater hydration compared with both the control ( p = 0.017) and placebo sites ( p = 0.035) on day 4",
+        "study": "human",
+        "participants": null,
+        "topic": "장벽"
+      }
+    ]
+  },
+  {
+    "ingredient": "인삼추출물",
+    "aliases": [
+      "Panax Ginseng Root Extract",
+      "인삼뿌리추출물"
+    ],
+    "about": "인삼 뿌리에서 뽑은 식물 추출물이에요.",
+    "papers": [
+      {
+        "pmid": "25867599",
+        "title": "Efficacy and Safety of Enzyme-Modified Panax ginseng for Anti-Wrinkle Therapy in Healthy Skin: A Single-Center, Randomized, Double-Blind, Placebo-Controlled Study.",
+        "journal": "Rejuvenation research",
+        "year": "2015",
+        "summary": "효소로 처리한 인삼추출물 크림을 눈가에 바르자 피부 거칠기가 가짜 크림보다 줄었어요.",
+        "quote": "EG sufficiently suppressed eye wrinkle formation by decreasing various roughness measures on the basis of assessment with non-invasive devices.",
+        "study": "human",
+        "participants": 23,
+        "topic": "기타"
+      }
+    ]
+  },
+  {
+    "ingredient": "비피다발효용해물",
+    "aliases": [
+      "Bifida Ferment Lysate"
+    ],
+    "about": "비피더스균을 발효시켜 잘게 깬 성분이에요.",
+    "papers": [
+      {
+        "pmid": "37218728",
+        "title": "The pivotal role of Bifida Ferment Lysate on reinforcing the skin barrier function and maintaining homeostasis of skin defenses in vitro.",
+        "journal": "Journal of cosmetic dermatology",
+        "year": "2023",
+        "summary": "실험실의 피부 세포에서 장벽과 관련된 유전자가 늘었어요. 사람 피부에 발라 본 연구는 아니에요.",
+        "quote": "BFL can strengthen the skin barrier function and stimulate skin barrier resistance, to reinforce the skin against oxidative stress and inflammatory stimuli.",
+        "study": "lab",
+        "participants": null,
+        "topic": "장벽"
+      }
+    ]
+  },
+  {
+    "ingredient": "갈락토미세스발효여과물",
+    "aliases": [
+      "Galactomyces Ferment Filtrate"
+    ],
+    "about": "효모와 비슷한 균을 발효시켜 거른 물이에요. 보습 성분이 들어 있어요.",
+    "papers": [
+      {
+        "pmid": "36769815",
+        "title": "Significant Reversal of Facial Wrinkle, Pigmented Spot and Roughness by Daily Application of Galactomyces Ferment Filtrate-Containing Skin Products for 12 Months-An 11-Year Longitudinal Skin Aging Rejuvenation Study.",
+        "journal": "Journal of clinical medicine",
+        "year": "2023",
+        "summary": "이 성분이 든 제품 세 가지를 12개월 바르자 수분이 늘었어요. 비교 제품 없이 한 연구예요.",
+        "quote": "treatment with G3 products significantly and cumulatively increased skin hydration with a correlated reduction of TEWL during the 12 M treatment period",
+        "study": "human",
+        "participants": 86,
+        "topic": "보습"
+      }
+    ]
+  },
+  {
+    "ingredient": "온천수",
+    "aliases": [
+      "Thermal Spring Water",
+      "Hot Spring Water",
+      "Thermal Water"
+    ],
+    "about": "미네랄이 든 온천물이에요.",
+    "papers": [
+      {
+        "pmid": "32870553",
+        "title": "Protective properties of Avène Thermal Spring Water on biomechanical, ultrastructural and clinical parameters of human skin.",
+        "journal": "Journal of the European Academy of Dermatology and Venereology : JEADV",
+        "year": "2020",
+        "summary": "프랑스 아벤느 온천수를 쓰자 필링 뒤 붉은 기가 줄었지만, 미네랄이 많은 다른 온천수는 오히려 늘었어요.",
+        "quote": "Avène TSW significantly decreased postpeeling redness, while MR-TSW increased it.",
+        "study": "human",
+        "participants": null,
+        "topic": "진정"
+      }
+    ]
+  },
+  {
+    "ingredient": "아젤라익애씨드",
+    "aliases": [
+      "Azelaic Acid"
+    ],
+    "about": "곡식에 든 산이에요. 여드름 자국 피부용 제품에 많이 넣어요.",
+    "papers": [
+      {
+        "pmid": "38734843",
+        "title": "Effects of 15% Azelaic Acid Gel in the Management of Post-Inflammatory Erythema and Post-Inflammatory Hyperpigmentation in Acne Vulgaris.",
+        "journal": "Dermatology and therapy",
+        "year": "2024",
+        "summary": "15% 젤을 12주 바르자 여드름 뒤에 남은 붉은 자국이 가짜 젤보다 줄었어요.",
+        "quote": "15% AzA gel effectively improved acne-induced PIE and PIH with minimal adverse reactions",
+        "study": "human",
+        "participants": 72,
+        "topic": "진정"
+      }
+    ]
+  },
+  {
+    "ingredient": "만델릭애씨드",
+    "aliases": [
+      "Mandelic Acid"
+    ],
+    "about": "AHA에 드는 각질 관리 성분이에요. 액티브라서 쓴 날을 챙겨야 해요.",
+    "papers": [
+      {
+        "pmid": "30513536",
+        "title": "Effects of Topical Mandelic Acid Treatment on Facial Skin Viscoelasticity.",
+        "journal": "Facial plastic surgery : FPS",
+        "year": "2018",
+        "summary": "얼굴에 4주 바르자 아래 눈꺼풀 피부의 탄력이 25% 늘었어요. 비교 제품 없이 한 연구예요.",
+        "quote": "After four weeks of topical mandelic acid treatment, the elasticity of lower eyelid skin increased 25.4% ( P = .003).",
+        "study": "human",
+        "participants": null,
+        "topic": "기타"
+      }
+    ]
+  },
+  {
+    "ingredient": "락토바이오닉애씨드",
+    "aliases": [
+      "Lactobionic Acid"
+    ],
+    "about": "PHA에 드는 각질 관리 성분이에요. 액티브라서 쓴 날을 챙겨야 해요.",
+    "papers": [
+      {
+        "pmid": "30859734",
+        "title": "A 10% Lactobionic acid-containing moisturizer reduces skin surface pH without irritation-An in vivo/in vitro study.",
+        "journal": "Journal of cosmetic dermatology",
+        "year": "2019",
+        "summary": "10% 로션을 바르자 자극 없이 피부 산도가 낮아졌어요.",
+        "quote": "Lactobionic acid (10%) in emulsion based on APGs reduces skin surface pH without irritation and skin barrier impairment",
+        "study": "human",
+        "participants": null,
+        "topic": "기타"
+      }
+    ]
+  },
+  {
+    "ingredient": "카프릴로일살리실릭애씨드",
+    "aliases": [
+      "Capryloyl Salicylic Acid"
+    ],
+    "about": "LHA라고 부르는 각질 관리 성분이에요. BHA로 만들었어요.",
+    "papers": [
+      {
+        "pmid": "36999489",
+        "title": "Efficacy and safety of a facial serum and a mask containing salicylic acid and lipohydroxy acid in acne management: A randomized controlled trial.",
+        "journal": "Journal of cosmetic dermatology",
+        "year": "2023",
+        "summary": "살리실릭애씨드와 섞은 세럼을 8주 바르자 피지와 면포가 줄었어요. 이 성분만의 결과는 아니에요.",
+        "quote": "The study serum improved skin conditions by regulating skin barrier function and achieving a balance of skin hydration and sebum secretion, removing comedones and improving PIE and PIH.",
+        "study": "human",
+        "participants": null,
+        "topic": "유분"
+      }
+    ]
+  },
+  {
+    "ingredient": "징크피씨에이",
+    "aliases": [
+      "Zinc PCA"
+    ],
+    "about": "아연과 보습 성분을 붙인 것이에요. 번들거리는 피부용 제품에 많이 넣어요.",
+    "papers": [
+      {
+        "pmid": "43047069",
+        "title": "Efficacy and Tolerability of a Multi-Targeted Anti-Acne Regimen Incorporating Salicylic Acid, Prebiotics, and Zinc PCA: A 30-Day Clinical Trial.",
+        "journal": "Journal of cosmetic dermatology",
+        "year": "2026",
+        "summary": "이 성분과 살리실릭애씨드가 든 제품 여덟 가지를 30일 쓰자 피지가 9% 줄었어요. 이 성분만의 결과는 아니에요.",
+        "quote": "After 30 days, there were significant decreases in sebum (-9.1%), erythema, seborrhoea, pores visibility",
+        "study": "human",
+        "participants": 20,
+        "topic": "유분"
+      }
+    ]
+  },
+  {
+    "ingredient": "카르니틴",
+    "aliases": [
+      "Carnitine",
+      "L-Carnitine",
+      "엘-카르니틴"
+    ],
+    "about": "몸에도 있는 아미노산 무리의 성분이에요.",
+    "papers": [
+      {
+        "pmid": "22360332",
+        "title": "Topically applied L-carnitine effectively reduces sebum secretion in human skin.",
+        "journal": "Journal of cosmetic dermatology",
+        "year": "2012",
+        "summary": "2% 제품을 3주 바르자 피지가 나오는 속도가 비교 제품보다 줄었어요.",
+        "quote": "topical in vivo application of a formulation containing 2% L-carnitine for 3 weeks significantly decreased the sebum secretion rate compared to the treatment with vehicle",
+        "study": "human",
+        "participants": null,
+        "topic": "유분"
+      }
+    ]
+  },
+  {
+    "ingredient": "에피갈로카테킨갈레이트",
+    "aliases": [
+      "Epigallocatechin Gallate",
+      "에피갈로카테친갈레이트",
+      "EGCG"
+    ],
+    "about": "녹차에 든 떫은맛 성분이에요.",
+    "papers": [
+      {
+        "pmid": "37194909",
+        "title": "Efficacy of anti-sebum moisturizing cream containing 2% l-carnitine and 5% epigallocatechin gallate in seborrhea: A randomized clinical trial.",
+        "journal": "Journal of cosmetic dermatology",
+        "year": "2023",
+        "summary": "5% 크림을 4주 바르자 피지가 줄었어요.",
+        "quote": "The mean sebum reduction from baseline was statistically significant in all treatment groups",
+        "study": "human",
+        "participants": null,
+        "topic": "유분"
+      }
+    ]
+  },
+  {
+    "ingredient": "카올린",
+    "aliases": [
+      "Kaolin"
+    ],
+    "about": "하얀 점토예요. 피지를 빨아들여 팩에 많이 써요.",
+    "papers": [
+      {
+        "pmid": "38009030",
+        "title": "Comprehensive assessment of the efficacy and safety of a clay mask in oily and acne skin.",
+        "journal": "Skin research and technology : official journal of International Society for Bioengineering and the Skin (ISBS) [and] International Society for Digital Imaging of Skin (ISDIS) [and] International Society for Skin Imaging (ISSI)",
+        "year": "2023",
+        "summary": "점토 팩을 일주일에 두 번씩 4주 쓰자 피지가 줄었어요. 비교 제품 없이 한 연구예요.",
+        "quote": "The study revealed significant improvements in acne-related outcomes, sebum content, skin evenness, stratum corneum water content, and transepidermal water loss following the application of the clay mask.",
+        "study": "human",
+        "participants": 75,
+        "topic": "유분"
+      }
+    ]
+  },
+  {
+    "ingredient": "벤토나이트",
+    "aliases": [
+      "Bentonite"
+    ],
+    "about": "물을 머금으면 부푸는 점토예요. 피지를 빨아들여 팩에 많이 써요.",
+    "papers": [
+      {
+        "pmid": "38009030",
+        "title": "Comprehensive assessment of the efficacy and safety of a clay mask in oily and acne skin.",
+        "journal": "Skin research and technology : official journal of International Society for Bioengineering and the Skin (ISBS) [and] International Society for Digital Imaging of Skin (ISDIS) [and] International Society for Skin Imaging (ISSI)",
+        "year": "2023",
+        "summary": "점토 팩을 일주일에 두 번씩 4주 쓰자 피지가 줄었어요. 비교 제품 없이 한 연구예요.",
+        "quote": "The study revealed significant improvements in acne-related outcomes, sebum content, skin evenness, stratum corneum water content, and transepidermal water loss following the application of the clay mask.",
+        "study": "human",
+        "participants": 75,
+        "topic": "유분"
+      }
+    ]
+  },
+  {
+    "ingredient": "황",
+    "aliases": [
+      "Sulfur"
+    ],
+    "about": "피지와 각질이 많은 피부용 제품에 넣는 성분이에요. 건조해질 수 있어요.",
+    "papers": [
+      {
+        "pmid": "33034949",
+        "title": "Evidence-based topical treatments (azelaic acid, salicylic acid, nicotinamide, sulfur, zinc, and fruit acid) for acne: an abridged version of a Cochrane systematic review.",
+        "journal": "Journal of evidence-based medicine",
+        "year": "2020",
+        "summary": "여드름 연구 49편을 모아 봤지만, 황이 도움이 되는지는 아직 분명하지 않다고 해요.",
+        "quote": "We were uncertain about the effects of sulfur and zinc.",
+        "study": "review",
+        "participants": null,
+        "topic": "기타"
+      }
+    ]
+  },
+  {
+    "ingredient": "징크옥사이드",
+    "aliases": [
+      "Zinc Oxide",
+      "CI 77947"
+    ],
+    "about": "자외선을 막는 하얀 가루예요. 하얗게 보일 수 있어요.",
+    "papers": [
+      {
+        "pmid": "35025234",
+        "title": "Penetration of Zinc into Human Skin after Topical Application of Nano Zinc Oxide Used in Commercial Sunscreen Formulations.",
+        "journal": "ACS applied bio materials",
+        "year": "2020",
+        "summary": "아주 작은 가루를 실험실의 사람 피부에 바르자, 가루째가 아니라 녹아 나온 아연만 스며들었어요.",
+        "quote": "the localized cutaneous zinc concentration increase is not present as the nano ZnO that is used in sunscreens but only after dissolution and permeation as a different solubilized zinc species",
+        "study": "lab",
+        "participants": null,
+        "topic": "기타"
+      }
+    ]
+  },
+  {
+    "ingredient": "레티날",
+    "aliases": [
+      "Retinal",
+      "레틴알",
+      "Retinaldehyde"
+    ],
+    "about": "비타민A의 한 종류예요. 액티브라서 쓴 날을 챙겨야 해요.",
+    "papers": [
+      {
+        "pmid": "29663701",
+        "title": "Efficacy and safety of retinaldehyde 0.1% and 0.05% creams used to treat photoaged skin: A randomized double-blind controlled trial.",
+        "journal": "Journal of cosmetic dermatology",
+        "year": "2018",
+        "summary": "0.1%와 0.05% 크림을 석 달 바르자 눈가 피부 결이 매끈해졌어요. 이 성분을 뺀 크림과는 비교하지 않았어요.",
+        "quote": "Both RAL 0.1% and RAL 0.05% creams were well tolerated and improved skin hydration and texture.",
+        "study": "human",
+        "participants": 40,
+        "topic": "기타"
+      }
+    ]
+  },
+  {
+    "ingredient": "하이드록시피나콜론레티노에이트",
+    "aliases": [
+      "Hydroxypinacolone Retinoate",
+      "HPR"
+    ],
+    "about": "비타민A 무리의 성분이에요. 액티브라서 쓴 날을 챙겨야 해요.",
+    "papers": [
+      {
+        "pmid": "40029737",
+        "title": "A Functional Skincare Formulation Mixed With Retinyl Propionate, Hydroxypinacolone Retinoate, and Vitamin C on Antiaging and Whitening Han Women in Shanghai, China.",
+        "journal": "Journal of cosmetic dermatology",
+        "year": "2025",
+        "summary": "레티닐프로피오네이트, 비타민C와 섞은 제품을 쓴 여성의 피부 노화 징후가 줄었다고 해요. 이 성분만의 결과는 아니에요.",
+        "quote": "Our results indicated the advanced skin antiaging and whitening effects of VitC and RP/HPR cotreatment in vitro and in vivo.",
+        "study": "human",
+        "participants": 120,
+        "topic": "기타"
+      }
+    ]
+  },
+  {
+    "ingredient": "레티닐프로피오네이트",
+    "aliases": [
+      "Retinyl Propionate"
+    ],
+    "about": "비타민A 무리의 성분이에요. 액티브라서 쓴 날을 챙겨야 해요.",
+    "papers": [
+      {
+        "pmid": "38685700",
+        "title": "Topical application of retinyl propionate, 4 hexyl resorcinol, and niacinamide reverses molecular and clinical features of ageing.",
+        "journal": "International journal of cosmetic science",
+        "year": "2024",
+        "summary": "나이아신아마이드 등과 섞은 제품을 바르자 주름이 처방약과 비슷하게 옅어졌어요. 이 성분만의 결과는 아니에요.",
+        "quote": "the novel triple-active cosmetic combination formulation improved the visual appearance of photoageing similarly to prescription tretinoin",
+        "study": "human",
+        "participants": null,
+        "topic": "기타"
+      }
+    ]
+  },
+  {
+    "ingredient": "마그네슘아스코빌포스페이트",
+    "aliases": [
+      "Magnesium Ascorbyl Phosphate"
+    ],
+    "about": "비타민C를 덜 변하게 바꾼 성분이에요. 액티브라서 쓴 날을 챙겨야 해요.",
+    "papers": [
+      {
+        "pmid": "39376788",
+        "title": "Efficacy and Safety of Nicotinamide 10%, Associated with Magnesium Ascorbyl Phosphate 5% and Hyaluronic Acid 5%, Compared to Hydroquinone 4% in Women with Facial Melasma: A Randomized, Double-Blind, Controlled Clinical Trial.",
+        "journal": "Clinical, cosmetic and investigational dermatology",
+        "year": "2024",
+        "summary": "나이아신아마이드 10%, 히알루론산과 섞어 60일 바르자 기미가 옅어졌어요. 이 성분만의 결과는 아니에요.",
+        "quote": "the mean reduction (95% CI) in mMASI was 16% (8-24%) on D14 and 32% (23-41%) on D60",
+        "study": "human",
+        "participants": 50,
+        "topic": "기타"
+      }
+    ]
+  },
+  {
+    "ingredient": "아스코빌글루코사이드",
+    "aliases": [
+      "Ascorbyl Glucoside"
+    ],
+    "about": "비타민C에 당을 붙여 덜 변하게 한 성분이에요. 액티브라서 쓴 날을 챙겨야 해요.",
+    "papers": [
+      {
+        "pmid": "39769217",
+        "title": "Treatment with Ascorbyl Glucoside-Arginine Complex Ameliorates Solar Lentigos.",
+        "journal": "International journal of molecular sciences",
+        "year": "2024",
+        "summary": "아르기닌과 묶은 로션을 24주 바른 쪽의 검은 반점이 가짜 로션을 바른 쪽보다 옅어졌어요.",
+        "quote": "with a significant decrease in pigmentation scores at 24 weeks compared to the placebo lotion",
+        "study": "human",
+        "participants": 27,
+        "topic": "기타"
+      }
+    ]
+  },
+  {
+    "ingredient": "테트라헥실데실아스코베이트",
+    "aliases": [
+      "Tetrahexyldecyl Ascorbate",
+      "아스코빌테트라아이소팔미테이트",
+      "Ascorbyl Tetraisopalmitate"
+    ],
+    "about": "비타민C를 기름에 녹게 바꾼 성분이에요. 액티브라서 쓴 날을 챙겨야 해요.",
+    "papers": [
+      {
+        "pmid": "38634176",
+        "title": "Open-label topical application of tetrahexyldecyl ascorbate and acetyl zingerone containing serum improves the appearance of photoaging and uneven pigmentation.",
+        "journal": "Journal of cosmetic dermatology",
+        "year": "2024",
+        "summary": "생강에서 온 성분과 섞은 세럼을 12주 바르자 색소가 옅어졌어요. 비교 제품 없이 한 연구예요.",
+        "quote": "the results at 12 weeks revealed significant decreases in skin pigmentation",
+        "study": "human",
+        "participants": 35,
+        "topic": "기타"
+      }
+    ]
+  },
+  {
+    "ingredient": "알파-알부틴",
+    "aliases": [
+      "Alpha-Arbutin"
+    ],
+    "about": "월귤에 든 알부틴과 닮은 성분이에요. 색소가 고민일 때 쓰는 제품에 많이 넣어요.",
+    "papers": [
+      {
+        "pmid": "39555866",
+        "title": "The Efficacy of Topical Cosmetic Containing Alpha-Arbutin 5% and Kojic Acid 2% Compared With Triple Combination Cream for the Treatment of Melasma: A Split-Face, Evaluator-Blinded Randomized Pilot Study.",
+        "journal": "Journal of cosmetic dermatology",
+        "year": "2025",
+        "summary": "코직애씨드와 섞은 크림을 12주 바르자 기미 점수가 처방 크림과 차이가 없었어요. 의사가 본 평가는 처방 크림 쪽만 좋아졌어요.",
+        "quote": "The PGA scores only showed improvement on the TCC-treated side (p = 0.032).",
+        "study": "human",
+        "participants": null,
+        "topic": "기타"
+      }
+    ]
+  },
+  {
+    "ingredient": "코직애씨드",
+    "aliases": [
+      "Kojic Acid"
+    ],
+    "about": "누룩곰팡이가 만드는 성분이에요. 색소가 고민일 때 쓰는 제품에 많이 넣어요.",
+    "papers": [
+      {
+        "pmid": "37048793",
+        "title": "Evaluation of the Reduction of Skin Hyperpigmentation Changes under the Influence of a Preparation Containing Kojic Acid Using Hyperspectral Imaging-Preliminary Study.",
+        "journal": "Journal of clinical medicine",
+        "year": "2023",
+        "summary": "3%를 바르자 여드름 자국이 있는 사람 넷 중 셋의 피부가 밝아졌어요. 비교 제품 없이 한 작은 연구예요.",
+        "quote": "kojic acid reduces skin discoloration by increasing skin brightness in 75% of patients tested",
+        "study": "human",
+        "participants": 12,
+        "topic": "기타"
+      }
+    ]
+  },
+  {
+    "ingredient": "트라넥사믹애씨드",
+    "aliases": [
+      "Tranexamic Acid"
+    ],
+    "about": "색소가 고민일 때 쓰는 제품에 많이 넣는 성분이에요.",
+    "papers": [
+      {
+        "pmid": "40923777",
+        "title": "Randomized Clinical Trial on the Efficacy of Oral Tranexamic Acid Versus Topical Tranexamic Acid in Treatment of Melasma.",
+        "journal": "Journal of cosmetic dermatology",
+        "year": "2025",
+        "summary": "12주 바르자 기미 점수가 절반쯤 줄었어요. 가짜 제품과는 비교하지 않았어요.",
+        "quote": "both groups demonstrated significant reductions in MASI scores (oral group: 58.86%; topical group: 50.88%; p = 0.001 for each)",
+        "study": "human",
+        "participants": 50,
+        "topic": "기타"
+      }
+    ]
+  },
+  {
+    "ingredient": "글루타티온",
+    "aliases": [
+      "Glutathione"
+    ],
+    "about": "몸에도 있는 항산화 성분이에요.",
+    "papers": [
+      {
+        "pmid": "41416233",
+        "title": "Systematic Review of the Efficacy and Safety of Topical Glutathione in Dermatology.",
+        "journal": "The Journal of clinical and aesthetic dermatology",
+        "year": "2025",
+        "summary": "바르는 연구 다섯 편을 모아 보니 색소가 옅어질 수 있지만, 더 많은 연구가 필요하다고 해요.",
+        "quote": "Studies suggest glutathione may improve hyperpigmentation and provide antioxidant advantages.",
+        "study": "review",
+        "participants": null,
+        "topic": "기타"
+      }
+    ]
+  },
+  {
+    "ingredient": "페룰릭애씨드",
+    "aliases": [
+      "Ferulic Acid"
+    ],
+    "about": "쌀겨 등에 든 항산화 성분이에요. 비타민C와 함께 많이 넣어요.",
+    "papers": [
+      {
+        "pmid": "40538529",
+        "title": "Ferulic Acid Use for Skin Applications: A Systematic Review.",
+        "journal": "The Journal of clinical and aesthetic dermatology",
+        "year": "2025",
+        "summary": "사람 대상 연구 18편에서 붉은 기나 색소가 줄었다고 정리한 글이에요. 작은 연구가 많다고 해요.",
+        "quote": "Existing literature supports the effectiveness of FA-containing formulations in reducing skin erythema, hyperpigmentation, and signs of aging in adults.",
+        "study": "review",
+        "participants": null,
+        "topic": "기타"
+      }
+    ]
+  },
+  {
+    "ingredient": "아스타잔틴",
+    "aliases": [
+      "Astaxanthin"
+    ],
+    "about": "바닷말에 든 붉은색 항산화 성분이에요.",
+    "papers": [
+      {
+        "pmid": "22428137",
+        "title": "Cosmetic benefits of astaxanthin on humans subjects.",
+        "journal": "Acta biochimica Polonica",
+        "year": "2012",
+        "summary": "먹으면서 함께 바르자 8주 뒤 눈가 주름이 옅어졌어요. 바르기만 한 결과는 아니에요.",
+        "quote": "Significant improvements were observed by combining 6 mg per day oral supplementation and 2 ml (78.9 μM solution) per day topical application of astaxanthin.",
+        "study": "human",
+        "participants": null,
+        "topic": "기타"
+      }
+    ]
+  },
+  {
+    "ingredient": "팔미토일펜타펩타이드-4",
+    "aliases": [
+      "Palmitoyl Pentapeptide-4"
+    ],
+    "about": "아미노산 다섯 개를 이은 펩타이드예요. 주름용 제품에 많이 넣어요.",
+    "papers": [
+      {
+        "pmid": "36909866",
+        "title": "Double-blind, Randomized Trial on the Effectiveness of Acetylhexapeptide-3 Cream and Palmitoyl Pentapeptide-4 Cream for Crow's Feet.",
+        "journal": "The Journal of clinical and aesthetic dermatology",
+        "year": "2023",
+        "summary": "눈가에 8주 바르자 가짜 크림보다 결과가 나았지만, 사람 수가 적어 더 큰 연구가 필요하다고 해요.",
+        "quote": "PPP-4 demonstrated better results when compared to AHP-3 and placebo.",
+        "study": "human",
+        "participants": 21,
+        "topic": "기타"
+      }
+    ]
+  },
+  {
+    "ingredient": "아세틸헥사펩타이드-8",
+    "aliases": [
+      "Acetyl Hexapeptide-8",
+      "Acetyl Hexapeptide-3",
+      "아세틸헥사펩타이드-3"
+    ],
+    "about": "아미노산 여섯 개를 이은 펩타이드예요. 주름용 제품에 많이 넣어요.",
+    "papers": [
+      {
+        "pmid": "36909866",
+        "title": "Double-blind, Randomized Trial on the Effectiveness of Acetylhexapeptide-3 Cream and Palmitoyl Pentapeptide-4 Cream for Crow's Feet.",
+        "journal": "The Journal of clinical and aesthetic dermatology",
+        "year": "2023",
+        "summary": "눈가에 8주 바르자 몇 사람은 좋아졌지만, 함께 시험한 다른 펩타이드보다는 못했어요.",
+        "quote": "Based on clinical photos and data, improvements were found in several subjects using AHP-3 and PPP-4.",
+        "study": "human",
+        "participants": 21,
+        "topic": "기타"
+      }
+    ]
+  },
+  {
+    "ingredient": "4-t-부틸사이클로헥산올",
+    "aliases": [
+      "4-t-Butylcyclohexanol"
+    ],
+    "about": "따가운 느낌을 줄이려고 넣는 성분이에요.",
+    "papers": [
+      {
+        "pmid": "28686779",
+        "title": "Efficacy and Tolerability of a Cosmetic Skin Care Product With Trans-4-t-butylcyclohexanol and Licochalcone A in Subjects With Sensitive Skin Prone to Redness and Rosacea.",
+        "journal": "Journal of drugs in dermatology : JDD",
+        "year": "2017",
+        "summary": "리코찰콘A와 섞은 제품을 4주 바르자 예민하고 붉은 피부가 좋아졌어요. 비교 제품 없이 한 연구예요.",
+        "quote": "both, clinical and subjective assessment have shown improvement of all symptoms of sensitive skin and rosacea in a significant number of subjects",
+        "study": "human",
+        "participants": 1221,
+        "topic": "진정"
+      }
+    ]
+  },
+  {
+    "ingredient": "정제수",
+    "aliases": [
+      "Water",
+      "Aqua",
+      "Purified Water"
+    ],
+    "about": "제품의 바탕이 되는 물이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "해수",
+    "aliases": [
+      "Sea Water",
+      "Maris Aqua",
+      "해양심층수"
+    ],
+    "about": "미네랄이 든 바닷물이에요. 정제수처럼 바탕으로 써요.",
+    "papers": []
+  },
+  {
+    "ingredient": "빙하수",
+    "aliases": [
+      "Glacier Water"
+    ],
+    "about": "빙하가 녹은 물이에요. 정제수처럼 바탕으로 써요.",
+    "papers": []
+  },
+  {
+    "ingredient": "에탄올",
+    "aliases": [
+      "Alcohol",
+      "Alcohol Denat.",
+      "Ethanol",
+      "변성알코올"
+    ],
+    "about": "빨리 마르고 산뜻하게 해 주는 알코올이에요. 건조하거나 예민하면 따갑게 느낄 수 있어요.",
+    "papers": []
+  },
+  {
+    "ingredient": "다이프로필렌글라이콜",
+    "aliases": [
+      "Dipropylene Glycol"
+    ],
+    "about": "다른 성분을 녹이고 촉촉한 느낌을 더해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "프로필렌글라이콜",
+    "aliases": [
+      "Propylene Glycol"
+    ],
+    "about": "다른 성분을 녹이고 수분을 붙잡아요. 예민한 피부에는 자극이 될 수 있어요.",
+    "papers": []
+  },
+  {
+    "ingredient": "펜틸렌글라이콜",
+    "aliases": [
+      "Pentylene Glycol"
+    ],
+    "about": "수분을 붙잡고 보존을 도와요.",
+    "papers": []
+  },
+  {
+    "ingredient": "헥실렌글라이콜",
+    "aliases": [
+      "Hexylene Glycol"
+    ],
+    "about": "다른 성분을 녹이는 용제예요.",
+    "papers": []
+  },
+  {
+    "ingredient": "메틸프로판다이올",
+    "aliases": [
+      "Methylpropanediol"
+    ],
+    "about": "다른 성분을 녹이고 수분감을 더해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "아이소펜틸다이올",
+    "aliases": [
+      "Isopentyldiol"
+    ],
+    "about": "수분을 붙잡고 다른 성분을 녹여요.",
+    "papers": []
+  },
+  {
+    "ingredient": "다이에톡시에틸석시네이트",
+    "aliases": [
+      "Diethoxyethyl Succinate"
+    ],
+    "about": "다른 성분을 녹이는 산뜻한 용제예요.",
+    "papers": []
+  },
+  {
+    "ingredient": "다이메틸아이소소바이드",
+    "aliases": [
+      "Dimethyl Isosorbide"
+    ],
+    "about": "잘 안 녹는 성분을 녹이는 용제예요.",
+    "papers": []
+  },
+  {
+    "ingredient": "t-부틸알코올",
+    "aliases": [
+      "t-Butyl Alcohol"
+    ],
+    "about": "다른 성분을 녹이는 데 조금 쓰는 용제예요.",
+    "papers": []
+  },
+  {
+    "ingredient": "피이지-8",
+    "aliases": [
+      "PEG-8",
+      "PEG-400"
+    ],
+    "about": "수분을 붙잡고 다른 성분을 녹여요.",
+    "papers": []
+  },
+  {
+    "ingredient": "폴리에틸렌글라이콜",
+    "aliases": [
+      "Polyethylene Glycol",
+      "PEG",
+      "피이지"
+    ],
+    "about": "수분을 붙잡고 다른 성분을 녹여요. 뒤에 붙는 숫자가 클수록 되직해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "1,2-헥산다이올",
+    "aliases": [
+      "1,2-Hexanediol"
+    ],
+    "about": "수분을 붙잡으면서 제품이 상하지 않게 도와요.",
+    "papers": []
+  },
+  {
+    "ingredient": "베타인",
+    "aliases": [
+      "Betaine",
+      "Trimethylglycine"
+    ],
+    "about": "사탕무에서 얻는 보습 성분이에요. 수분을 붙잡아요.",
+    "papers": []
+  },
+  {
+    "ingredient": "트레할로스",
+    "aliases": [
+      "Trehalose"
+    ],
+    "about": "수분을 붙잡는 당이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "소르비톨",
+    "aliases": [
+      "Sorbitol"
+    ],
+    "about": "수분을 붙잡는 당알코올이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "만니톨",
+    "aliases": [
+      "Mannitol"
+    ],
+    "about": "수분을 붙잡는 당알코올이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "에리스리톨",
+    "aliases": [
+      "Erythritol"
+    ],
+    "about": "수분을 붙잡는 당알코올이에요. 시원한 느낌이 나요.",
+    "papers": []
+  },
+  {
+    "ingredient": "글루코스",
+    "aliases": [
+      "Glucose"
+    ],
+    "about": "수분을 붙잡는 당이에요. 포도당이라고도 불러요.",
+    "papers": []
+  },
+  {
+    "ingredient": "프럭토스",
+    "aliases": [
+      "Fructose"
+    ],
+    "about": "수분을 붙잡는 당이에요. 과당이라고도 불러요.",
+    "papers": []
+  },
+  {
+    "ingredient": "람노스",
+    "aliases": [
+      "Rhamnose"
+    ],
+    "about": "식물에 든 당이에요. 수분을 붙잡아요.",
+    "papers": []
+  },
+  {
+    "ingredient": "수크로스",
+    "aliases": [
+      "Sucrose"
+    ],
+    "about": "설탕이에요. 수분을 붙잡거나 스크럽 알갱이로 써요.",
+    "papers": []
+  },
+  {
+    "ingredient": "라피노스",
+    "aliases": [
+      "Raffinose"
+    ],
+    "about": "수분을 붙잡는 당이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "프럭토올리고사카라이드",
+    "aliases": [
+      "Fructooligosaccharides",
+      "프룩토올리고사카라이드"
+    ],
+    "about": "여러 당이 이어진 보습 성분이에요. 피부 유익균의 먹이라는 뜻으로 넣기도 해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "알파-글루칸올리고사카라이드",
+    "aliases": [
+      "Alpha-Glucan Oligosaccharide"
+    ],
+    "about": "여러 당이 이어진 성분이에요. 피부 유익균의 먹이라는 뜻으로 넣어요.",
+    "papers": []
+  },
+  {
+    "ingredient": "이눌린",
+    "aliases": [
+      "Inulin"
+    ],
+    "about": "치커리 등에 든 당이에요. 수분을 붙잡아요.",
+    "papers": []
+  },
+  {
+    "ingredient": "이노시톨",
+    "aliases": [
+      "Inositol"
+    ],
+    "about": "피부에도 있는 보습 성분이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "다이글리세린",
+    "aliases": [
+      "Diglycerin"
+    ],
+    "about": "글리세린 두 개가 이어진 보습 성분이에요. 끈적임이 덜해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "글리세레스-26",
+    "aliases": [
+      "Glycereth-26"
+    ],
+    "about": "글리세린으로 만든 보습 성분이에요. 매끈한 느낌을 줘요.",
+    "papers": []
+  },
+  {
+    "ingredient": "메틸글루세스-20",
+    "aliases": [
+      "Methyl Gluceth-20"
+    ],
+    "about": "당으로 만든 보습 성분이에요. 끈적임이 적어요.",
+    "papers": []
+  },
+  {
+    "ingredient": "메틸글루세스-10",
+    "aliases": [
+      "Methyl Gluceth-10"
+    ],
+    "about": "당으로 만든 보습 성분이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "하이드록시에틸우레아",
+    "aliases": [
+      "Hydroxyethyl Urea"
+    ],
+    "about": "우레아로 만든 보습 성분이에요. 수분을 붙잡아요.",
+    "papers": []
+  },
+  {
+    "ingredient": "소듐피씨에이",
+    "aliases": [
+      "Sodium PCA"
+    ],
+    "about": "피부에 원래 있는 천연보습인자 중 하나예요.",
+    "papers": []
+  },
+  {
+    "ingredient": "소듐락테이트",
+    "aliases": [
+      "Sodium Lactate"
+    ],
+    "about": "피부에 원래 있는 천연보습인자 중 하나예요. 산도를 맞추는 데도 써요.",
+    "papers": []
+  },
+  {
+    "ingredient": "폴리글루타믹애씨드",
+    "aliases": [
+      "Polyglutamic Acid",
+      "Sodium Polyglutamate",
+      "소듐폴리글루타메이트"
+    ],
+    "about": "낫토에서 볼 수 있는 끈끈한 보습 성분이에요. 피부 위에 얇은 막을 만들어요.",
+    "papers": []
+  },
+  {
+    "ingredient": "소듐아세틸레이티드하이알루로네이트",
+    "aliases": [
+      "Sodium Acetylated Hyaluronate"
+    ],
+    "about": "히알루론산을 바꿔 피부에 더 잘 붙게 한 보습 성분이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "하이드록시프로필트라이모늄하이알루로네이트",
+    "aliases": [
+      "Hydroxypropyltrimonium Hyaluronate"
+    ],
+    "about": "히알루론산을 바꿔 피부에 더 잘 붙게 한 보습 성분이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "포타슘하이알루로네이트",
+    "aliases": [
+      "Potassium Hyaluronate"
+    ],
+    "about": "히알루론산의 한 종류로, 물을 머금는 보습 성분이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "소듐콘드로이틴설페이트",
+    "aliases": [
+      "Sodium Chondroitin Sulfate"
+    ],
+    "about": "수분을 머금는 보습 성분이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "베타-글루칸",
+    "aliases": [
+      "Beta-Glucan"
+    ],
+    "about": "버섯, 귀리, 효모에 든 보습 성분이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "하이드롤라이즈드엘라스틴",
+    "aliases": [
+      "Hydrolyzed Elastin"
+    ],
+    "about": "엘라스틴을 잘게 자른 보습 성분이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "솔루블콜라겐",
+    "aliases": [
+      "Soluble Collagen"
+    ],
+    "about": "콜라겐을 물에 녹게 만든 보습 성분이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "하이드롤라이즈드실크",
+    "aliases": [
+      "Hydrolyzed Silk",
+      "Sericin",
+      "세리신"
+    ],
+    "about": "누에고치 단백질을 잘게 자른 보습 성분이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "하이드롤라이즈드밀크프로틴",
+    "aliases": [
+      "Hydrolyzed Milk Protein"
+    ],
+    "about": "우유 단백질을 잘게 자른 보습 성분이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "알지닌",
+    "aliases": [
+      "Arginine",
+      "아르기닌"
+    ],
+    "about": "아미노산이에요. 수분을 돕고 산도를 맞추는 데 써요.",
+    "papers": []
+  },
+  {
+    "ingredient": "글라이신",
+    "aliases": [
+      "Glycine"
+    ],
+    "about": "아미노산이에요. 피부의 천연보습인자에도 있어요.",
+    "papers": []
+  },
+  {
+    "ingredient": "세린",
+    "aliases": [
+      "Serine"
+    ],
+    "about": "아미노산이에요. 피부의 천연보습인자에도 많아요.",
+    "papers": []
+  },
+  {
+    "ingredient": "알라닌",
+    "aliases": [
+      "Alanine"
+    ],
+    "about": "아미노산이에요. 피부의 천연보습인자에도 있어요.",
+    "papers": []
+  },
+  {
+    "ingredient": "프롤린",
+    "aliases": [
+      "Proline"
+    ],
+    "about": "아미노산이에요. 수분을 붙잡아요.",
+    "papers": []
+  },
+  {
+    "ingredient": "라이신",
+    "aliases": [
+      "Lysine"
+    ],
+    "about": "아미노산이에요. 수분을 붙잡아요.",
+    "papers": []
+  },
+  {
+    "ingredient": "트레오닌",
+    "aliases": [
+      "Threonine"
+    ],
+    "about": "아미노산이에요. 수분을 붙잡아요.",
+    "papers": []
+  },
+  {
+    "ingredient": "글루타믹애씨드",
+    "aliases": [
+      "Glutamic Acid"
+    ],
+    "about": "아미노산이에요. 수분을 붙잡아요.",
+    "papers": []
+  },
+  {
+    "ingredient": "아스파틱애씨드",
+    "aliases": [
+      "Aspartic Acid"
+    ],
+    "about": "아미노산이에요. 수분을 붙잡아요.",
+    "papers": []
+  },
+  {
+    "ingredient": "히스티딘",
+    "aliases": [
+      "Histidine"
+    ],
+    "about": "아미노산이에요. 수분을 붙잡아요.",
+    "papers": []
+  },
+  {
+    "ingredient": "타우린",
+    "aliases": [
+      "Taurine"
+    ],
+    "about": "아미노산과 비슷한 성분이에요. 보습을 도와요.",
+    "papers": []
+  },
+  {
+    "ingredient": "카르노신",
+    "aliases": [
+      "Carnosine"
+    ],
+    "about": "아미노산 두 개가 이어진 성분이에요. 산화를 막는 데 써요.",
+    "papers": []
+  },
+  {
+    "ingredient": "세라마이드에이피",
+    "aliases": [
+      "Ceramide AP",
+      "Ceramide 6 II"
+    ],
+    "about": "피부 가장 바깥층에 원래 있는 지방과 같은 종류예요.",
+    "papers": []
+  },
+  {
+    "ingredient": "세라마이드이오피",
+    "aliases": [
+      "Ceramide EOP",
+      "Ceramide 1"
+    ],
+    "about": "피부 가장 바깥층에 원래 있는 지방과 같은 종류예요.",
+    "papers": []
+  },
+  {
+    "ingredient": "세라마이드엔에스",
+    "aliases": [
+      "Ceramide NS",
+      "Ceramide 2"
+    ],
+    "about": "피부 가장 바깥층에 원래 있는 지방과 같은 종류예요.",
+    "papers": []
+  },
+  {
+    "ingredient": "세라마이드에이에스",
+    "aliases": [
+      "Ceramide AS"
+    ],
+    "about": "피부 가장 바깥층에 원래 있는 지방과 같은 종류예요.",
+    "papers": []
+  },
+  {
+    "ingredient": "하이드록시프로필비스팔미타마이드엠이에이",
+    "aliases": [
+      "Hydroxypropyl Bispalmitamide MEA"
+    ],
+    "about": "세라마이드와 비슷하게 만든 성분이에요. 피부의 지방을 채우는 데 써요.",
+    "papers": []
+  },
+  {
+    "ingredient": "하이드록시프로필비스라우라마이드엠이에이",
+    "aliases": [
+      "Hydroxypropyl Bislauramide MEA"
+    ],
+    "about": "세라마이드와 비슷하게 만든 성분이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "콜레스테롤",
+    "aliases": [
+      "Cholesterol"
+    ],
+    "about": "피부 가장 바깥층에 원래 있는 지방이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "피토스테롤",
+    "aliases": [
+      "Phytosterols",
+      "유채스테롤",
+      "Brassica Campestris (Rapeseed) Sterols"
+    ],
+    "about": "식물에 든 지방 성분이에요. 피부를 부드럽게 해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "스핑고신",
+    "aliases": [
+      "Sphingosine"
+    ],
+    "about": "피부 가장 바깥층에 원래 있는 지방 성분이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "하이드로제네이티드레시틴",
+    "aliases": [
+      "Hydrogenated Lecithin"
+    ],
+    "about": "콩 등에서 얻은 지방이에요. 물과 기름을 섞고 피부를 부드럽게 해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "레시틴",
+    "aliases": [
+      "Lecithin"
+    ],
+    "about": "콩이나 달걀에서 얻은 지방이에요. 물과 기름을 섞는 데 써요.",
+    "papers": []
+  },
+  {
+    "ingredient": "포스파티딜콜린",
+    "aliases": [
+      "Phosphatidylcholine"
+    ],
+    "about": "세포막에 있는 지방이에요. 다른 성분을 감싸는 데 써요.",
+    "papers": []
+  },
+  {
+    "ingredient": "알란토인",
+    "aliases": [
+      "Allantoin"
+    ],
+    "about": "피부를 순하게 가라앉히려고 넣는 성분이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "다이포타슘글리시리제이트",
+    "aliases": [
+      "Dipotassium Glycyrrhizate",
+      "Dipotassium Glycyrrhizinate"
+    ],
+    "about": "감초에서 얻은 성분이에요. 피부를 순하게 가라앉히려고 넣어요.",
+    "papers": []
+  },
+  {
+    "ingredient": "스테아릴글리시레티네이트",
+    "aliases": [
+      "Stearyl Glycyrrhetinate"
+    ],
+    "about": "감초에서 얻은 기름 성분이에요. 피부를 순하게 가라앉히려고 넣어요.",
+    "papers": []
+  },
+  {
+    "ingredient": "비사보롤",
+    "aliases": [
+      "Bisabolol",
+      "Alpha-Bisabolol",
+      "알파-비사보롤"
+    ],
+    "about": "캐모마일에 든 성분이에요. 피부를 순하게 가라앉히려고 넣어요.",
+    "papers": []
+  },
+  {
+    "ingredient": "아시아티코사이드",
+    "aliases": [
+      "Asiaticoside"
+    ],
+    "about": "병풀에서 뽑아낸 성분이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "아시아틱애씨드",
+    "aliases": [
+      "Asiatic Acid"
+    ],
+    "about": "병풀에서 뽑아낸 성분이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "마데카식애씨드",
+    "aliases": [
+      "Madecassic Acid"
+    ],
+    "about": "병풀에서 뽑아낸 성분이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "구아이아줄렌",
+    "aliases": [
+      "Guaiazulene"
+    ],
+    "about": "캐모마일 등에서 얻는 푸른색 성분이에요. 색을 내거나 진정용으로 넣어요.",
+    "papers": []
+  },
+  {
+    "ingredient": "하이드록시아세토페논",
+    "aliases": [
+      "Hydroxyacetophenone",
+      "4-Hydroxyacetophenone"
+    ],
+    "about": "산화를 막고 보존을 돕는 성분이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "멘톨",
+    "aliases": [
+      "Menthol"
+    ],
+    "about": "박하의 시원한 느낌을 내는 성분이에요. 예민하면 따갑게 느낄 수 있어요.",
+    "papers": []
+  },
+  {
+    "ingredient": "약모밀추출물",
+    "aliases": [
+      "Houttuynia Cordata Extract",
+      "어성초추출물",
+      "어성초"
+    ],
+    "about": "어성초라고 부르는 식물의 추출물이에요. 진정용 제품에 많이 넣어요.",
+    "papers": []
+  },
+  {
+    "ingredient": "마트리카리아꽃추출물",
+    "aliases": [
+      "Chamomilla Recutita (Matricaria) Flower Extract",
+      "Matricaria Flower Extract",
+      "캐모마일꽃추출물",
+      "캐모마일추출물"
+    ],
+    "about": "캐모마일 추출물이에요. 진정용 제품에 많이 넣어요.",
+    "papers": []
+  },
+  {
+    "ingredient": "황금추출물",
+    "aliases": [
+      "Scutellaria Baicalensis Root Extract",
+      "황금뿌리추출물"
+    ],
+    "about": "황금이라는 약초의 뿌리 추출물이에요. 산화를 막는 데 써요.",
+    "papers": []
+  },
+  {
+    "ingredient": "호장근추출물",
+    "aliases": [
+      "Polygonum Cuspidatum Root Extract",
+      "호장근뿌리추출물"
+    ],
+    "about": "호장근 뿌리의 추출물이에요. 산화를 막는 데 써요.",
+    "papers": []
+  },
+  {
+    "ingredient": "로즈마리잎추출물",
+    "aliases": [
+      "Rosmarinus Officinalis (Rosemary) Leaf Extract"
+    ],
+    "about": "로즈마리 잎 추출물이에요. 기름이 변하지 않게 도와요.",
+    "papers": []
+  },
+  {
+    "ingredient": "쑥추출물",
+    "aliases": [
+      "Artemisia Vulgaris Extract",
+      "약쑥추출물"
+    ],
+    "about": "쑥에서 뽑은 식물 추출물이에요. 진정용 제품에 많이 넣어요.",
+    "papers": []
+  },
+  {
+    "ingredient": "쑥잎추출물",
+    "aliases": [
+      "Artemisia Princeps Leaf Extract"
+    ],
+    "about": "쑥 잎에서 뽑은 식물 추출물이에요. 진정용 제품에 많이 넣어요.",
+    "papers": []
+  },
+  {
+    "ingredient": "황해쑥추출물",
+    "aliases": [
+      "Artemisia Argyi Extract"
+    ],
+    "about": "쑥의 한 종류에서 뽑은 식물 추출물이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "자작나무수액",
+    "aliases": [
+      "Betula Platyphylla Japonica Juice",
+      "Birch Sap",
+      "만주자작나무수액"
+    ],
+    "about": "자작나무에서 받은 물이에요. 정제수 대신 바탕으로 쓰기도 해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "쌀추출물",
+    "aliases": [
+      "Oryza Sativa (Rice) Extract"
+    ],
+    "about": "쌀에서 뽑은 보습 성분이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "쌀겨추출물",
+    "aliases": [
+      "Oryza Sativa (Rice) Bran Extract"
+    ],
+    "about": "쌀겨에서 뽑은 보습 성분이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "쌀배아추출물",
+    "aliases": [
+      "Oryza Sativa (Rice) Germ Extract"
+    ],
+    "about": "쌀눈에서 뽑은 보습 성분이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "쌀겨수",
+    "aliases": [
+      "Oryza Sativa (Rice) Bran Water"
+    ],
+    "about": "쌀겨를 우린 물이에요. 정제수처럼 바탕으로 써요.",
+    "papers": []
+  },
+  {
+    "ingredient": "홍차추출물",
+    "aliases": [
+      "Black Tea Extract"
+    ],
+    "about": "홍차에서 뽑은 식물 추출물이에요. 산화를 막는 데 써요.",
+    "papers": []
+  },
+  {
+    "ingredient": "홍삼추출물",
+    "aliases": [
+      "Red Ginseng Extract"
+    ],
+    "about": "홍삼에서 뽑은 식물 추출물이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "인삼수",
+    "aliases": [
+      "Panax Ginseng Root Water"
+    ],
+    "about": "인삼을 우린 물이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "돌콩추출물",
+    "aliases": [
+      "Glycine Soja (Soybean) Seed Extract",
+      "대두추출물"
+    ],
+    "about": "콩에서 뽑은 식물 추출물이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "작약뿌리추출물",
+    "aliases": [
+      "Paeonia Lactiflora Root Extract",
+      "작약추출물"
+    ],
+    "about": "작약 뿌리에서 뽑은 식물 추출물이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "우엉뿌리추출물",
+    "aliases": [
+      "Arctium Lappa Root Extract"
+    ],
+    "about": "우엉에서 뽑은 식물 추출물이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "사탕수수추출물",
+    "aliases": [
+      "Saccharum Officinarum (Sugarcane) Extract"
+    ],
+    "about": "사탕수수에서 뽑은 보습 성분이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "포도추출물",
+    "aliases": [
+      "Vitis Vinifera (Grape) Fruit Extract",
+      "포도열매추출물"
+    ],
+    "about": "포도에서 뽑은 식물 추출물이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "사과추출물",
+    "aliases": [
+      "Pyrus Malus (Apple) Fruit Extract",
+      "Malus Domestica Fruit Extract",
+      "사과열매추출물"
+    ],
+    "about": "사과에서 뽑은 식물 추출물이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "석류추출물",
+    "aliases": [
+      "Punica Granatum Fruit Extract",
+      "석류열매추출물"
+    ],
+    "about": "석류에서 뽑은 식물 추출물이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "토마토추출물",
+    "aliases": [
+      "Solanum Lycopersicum (Tomato) Fruit Extract",
+      "토마토열매추출물"
+    ],
+    "about": "토마토에서 뽑은 식물 추출물이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "오이추출물",
+    "aliases": [
+      "Cucumis Sativus (Cucumber) Fruit Extract",
+      "오이열매추출물"
+    ],
+    "about": "오이에서 뽑은 보습 성분이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "비타민나무열매추출물",
+    "aliases": [
+      "Hippophae Rhamnoides Fruit Extract",
+      "Hippophae Rhamnoides Extract"
+    ],
+    "about": "비타민나무 열매에서 뽑은 식물 추출물이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "유자추출물",
+    "aliases": [
+      "Citrus Junos Fruit Extract",
+      "유자열매추출물"
+    ],
+    "about": "유자에서 뽑은 식물 추출물이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "연꽃추출물",
+    "aliases": [
+      "Nelumbo Nucifera Flower Extract"
+    ],
+    "about": "연꽃에서 뽑은 식물 추출물이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "인동덩굴꽃추출물",
+    "aliases": [
+      "Lonicera Japonica (Honeysuckle) Flower Extract"
+    ],
+    "about": "인동덩굴 꽃에서 뽑은 식물 추출물이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "무화과추출물",
+    "aliases": [
+      "Ficus Carica (Fig) Fruit Extract"
+    ],
+    "about": "무화과에서 뽑은 식물 추출물이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "스타아니스추출물",
+    "aliases": [
+      "Illicium Verum (Anise) Fruit Extract",
+      "팔각회향추출물"
+    ],
+    "about": "팔각에서 뽑은 식물 추출물이에요. 보존을 돕기도 해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "편백수",
+    "aliases": [
+      "Chamaecyparis Obtusa Water"
+    ],
+    "about": "편백나무를 우린 물이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "티트리잎추출물",
+    "aliases": [
+      "Melaleuca Alternifolia (Tea Tree) Leaf Extract",
+      "티트리추출물"
+    ],
+    "about": "티트리 잎에서 뽑은 식물 추출물이에요. 번들거리는 피부용 제품에 많이 넣어요.",
+    "papers": []
+  },
+  {
+    "ingredient": "티트리잎수",
+    "aliases": [
+      "Melaleuca Alternifolia (Tea Tree) Leaf Water"
+    ],
+    "about": "티트리 잎을 우린 물이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "장미꽃수",
+    "aliases": [
+      "Rosa Damascena Flower Water",
+      "다마스크장미꽃수"
+    ],
+    "about": "장미꽃을 우린 물이에요. 은은한 향이 나요.",
+    "papers": []
+  },
+  {
+    "ingredient": "프로방스장미꽃수",
+    "aliases": [
+      "Rosa Centifolia Flower Water"
+    ],
+    "about": "장미꽃을 우린 물이에요. 은은한 향이 나요.",
+    "papers": []
+  },
+  {
+    "ingredient": "위치하젤수",
+    "aliases": [
+      "Hamamelis Virginiana (Witch Hazel) Water",
+      "버지니아풍년화수"
+    ],
+    "about": "위치하젤을 우린 물이에요. 산뜻한 느낌을 줘요.",
+    "papers": []
+  },
+  {
+    "ingredient": "병풀잎수",
+    "aliases": [
+      "Centella Asiatica Leaf Water"
+    ],
+    "about": "병풀 잎을 우린 물이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "진두발추출물",
+    "aliases": [
+      "Chondrus Crispus Extract"
+    ],
+    "about": "바닷말의 한 종류에서 뽑은 보습 성분이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "다시마추출물",
+    "aliases": [
+      "Laminaria Japonica Extract"
+    ],
+    "about": "다시마에서 뽑은 보습 성분이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "자이언트켈프추출물",
+    "aliases": [
+      "Macrocystis Pyrifera (Kelp) Extract"
+    ],
+    "about": "큰 바닷말에서 뽑은 보습 성분이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "스피룰리나추출물",
+    "aliases": [
+      "Spirulina Platensis Extract"
+    ],
+    "about": "아주 작은 바닷말에서 뽑은 성분이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "코코넛야자열매추출물",
+    "aliases": [
+      "Cocos Nucifera (Coconut) Fruit Extract"
+    ],
+    "about": "코코넛에서 뽑은 보습 성분이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "효모추출물",
+    "aliases": [
+      "Yeast Extract",
+      "Saccharomyces Cerevisiae Extract"
+    ],
+    "about": "효모에서 뽑은 보습 성분이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "사카로마이세스발효여과물",
+    "aliases": [
+      "Saccharomyces Ferment Filtrate",
+      "효모발효여과물"
+    ],
+    "about": "효모를 발효시켜 거른 물이에요. 보습 성분이 들어 있어요.",
+    "papers": []
+  },
+  {
+    "ingredient": "락토바실러스발효물",
+    "aliases": [
+      "Lactobacillus Ferment"
+    ],
+    "about": "유산균을 발효시켜 얻은 성분이에요. 보습을 도와요.",
+    "papers": []
+  },
+  {
+    "ingredient": "락토바실러스발효용해물",
+    "aliases": [
+      "Lactobacillus Ferment Lysate"
+    ],
+    "about": "유산균을 발효시켜 잘게 깬 성분이에요. 보습을 도와요.",
+    "papers": []
+  },
+  {
+    "ingredient": "락토바실러스/쌀발효물",
+    "aliases": [
+      "Lactobacillus/Rice Ferment"
+    ],
+    "about": "쌀을 유산균으로 발효시킨 보습 성분이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "락토바실러스/콩발효추출물",
+    "aliases": [
+      "Lactobacillus/Soybean Ferment Extract"
+    ],
+    "about": "콩을 유산균으로 발효시켜 뽑은 성분이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "바실러스/콩발효추출물",
+    "aliases": [
+      "Bacillus/Soybean Ferment Extract",
+      "바실러스/소이빈발효추출물"
+    ],
+    "about": "콩을 발효시켜 뽑은 성분이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "로얄젤리추출물",
+    "aliases": [
+      "Royal Jelly Extract"
+    ],
+    "about": "꿀벌이 만드는 로열젤리에서 뽑은 보습 성분이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "카프릴릭/카프릭트라이글리세라이드",
+    "aliases": [
+      "Caprylic/Capric Triglyceride"
+    ],
+    "about": "코코넛 등에서 얻은 가벼운 기름이에요. 피부를 부드럽게 해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "호호바씨오일",
+    "aliases": [
+      "Simmondsia Chinensis (Jojoba) Seed Oil",
+      "호호바오일",
+      "Jojoba Oil"
+    ],
+    "about": "피지와 닮은 액체 왁스예요. 피부를 부드럽게 해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "마카다미아씨오일",
+    "aliases": [
+      "Macadamia Integrifolia Seed Oil",
+      "Macadamia Ternifolia Seed Oil",
+      "퀸즈랜드넛오일"
+    ],
+    "about": "마카다미아에서 얻은 기름이에요. 피부를 부드럽게 해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "메도우폼씨오일",
+    "aliases": [
+      "Limnanthes Alba (Meadowfoam) Seed Oil",
+      "메도폼씨오일"
+    ],
+    "about": "메도폼이라는 꽃씨에서 얻은 기름이에요. 피부를 부드럽게 해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "포도씨오일",
+    "aliases": [
+      "Vitis Vinifera (Grape) Seed Oil"
+    ],
+    "about": "포도씨에서 얻은 가벼운 기름이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "스위트아몬드오일",
+    "aliases": [
+      "Prunus Amygdalus Dulcis (Sweet Almond) Oil"
+    ],
+    "about": "아몬드에서 얻은 기름이에요. 피부를 부드럽게 해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "아보카도오일",
+    "aliases": [
+      "Persea Gratissima (Avocado) Oil"
+    ],
+    "about": "아보카도에서 얻은 묵직한 기름이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "로즈힙열매오일",
+    "aliases": [
+      "Rosa Canina Fruit Oil",
+      "로즈힙씨오일",
+      "로즈힙오일"
+    ],
+    "about": "들장미 열매에서 얻은 기름이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "동백나무씨오일",
+    "aliases": [
+      "Camellia Japonica Seed Oil",
+      "동백오일"
+    ],
+    "about": "동백 씨에서 얻은 기름이에요. 피부를 부드럽게 해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "달맞이꽃오일",
+    "aliases": [
+      "Oenothera Biennis (Evening Primrose) Oil",
+      "달맞이꽃종자유"
+    ],
+    "about": "달맞이꽃 씨에서 얻은 기름이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "콩오일",
+    "aliases": [
+      "Glycine Soja (Soybean) Oil",
+      "Glycine Max (Soybean) Oil",
+      "대두유"
+    ],
+    "about": "콩에서 얻은 기름이에요. 피부를 부드럽게 해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "카놀라오일",
+    "aliases": [
+      "Canola Oil"
+    ],
+    "about": "유채 씨에서 얻은 기름이에요. 피부를 부드럽게 해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "피마자씨오일",
+    "aliases": [
+      "Ricinus Communis (Castor) Seed Oil",
+      "피마자오일"
+    ],
+    "about": "피마자에서 얻은 끈끈한 기름이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "쌀겨오일",
+    "aliases": [
+      "Oryza Sativa (Rice) Bran Oil",
+      "미강유"
+    ],
+    "about": "쌀겨에서 얻은 기름이에요. 피부를 부드럽게 해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "녹차씨오일",
+    "aliases": [
+      "Camellia Sinensis Seed Oil"
+    ],
+    "about": "녹차 씨에서 얻은 기름이에요. 피부를 부드럽게 해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "마룰라오일",
+    "aliases": [
+      "Sclerocarya Birrea Seed Oil"
+    ],
+    "about": "마룰라 열매 씨에서 얻은 기름이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "망고씨버터",
+    "aliases": [
+      "Mangifera Indica (Mango) Seed Butter"
+    ],
+    "about": "망고 씨에서 얻은 고체 기름이에요. 피부를 덮어 촉촉하게 해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "카카오씨버터",
+    "aliases": [
+      "Theobroma Cacao (Cocoa) Seed Butter"
+    ],
+    "about": "카카오에서 얻은 고체 기름이에요. 피부를 덮어 촉촉하게 해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "라놀린",
+    "aliases": [
+      "Lanolin"
+    ],
+    "about": "양털에서 얻은 끈끈한 기름이에요. 피부를 덮어 수분이 날아가지 않게 해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "하이드로제네이티드폴리데센",
+    "aliases": [
+      "Hydrogenated Polydecene"
+    ],
+    "about": "피부를 부드럽게 하는 가벼운 기름이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "하이드로제네이티드폴리아이소부텐",
+    "aliases": [
+      "Hydrogenated Polyisobutene"
+    ],
+    "about": "피부를 부드럽게 하는 기름이에요. 윤기를 더해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "폴리아이소부텐",
+    "aliases": [
+      "Polyisobutene"
+    ],
+    "about": "끈끈한 막을 만들어 제품이 잘 붙게 해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "아이소헥사데칸",
+    "aliases": [
+      "Isohexadecane"
+    ],
+    "about": "가볍고 산뜻한 기름이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "아이소도데칸",
+    "aliases": [
+      "Isododecane"
+    ],
+    "about": "발랐을 때 빨리 날아가는 가벼운 기름이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "에틸헥실팔미테이트",
+    "aliases": [
+      "Ethylhexyl Palmitate"
+    ],
+    "about": "부드럽게 펴 발리게 하는 기름이에요. 클렌징오일에도 많이 써요.",
+    "papers": []
+  },
+  {
+    "ingredient": "세틸에틸헥사노에이트",
+    "aliases": [
+      "Cetyl Ethylhexanoate"
+    ],
+    "about": "산뜻하게 펴 발리게 하는 기름이에요. 클렌징오일에도 많이 써요.",
+    "papers": []
+  },
+  {
+    "ingredient": "아이소프로필미리스테이트",
+    "aliases": [
+      "Isopropyl Myristate"
+    ],
+    "about": "가볍게 펴 발리게 하는 기름이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "아이소프로필팔미테이트",
+    "aliases": [
+      "Isopropyl Palmitate"
+    ],
+    "about": "가볍게 펴 발리게 하는 기름이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "트라이에틸헥사노인",
+    "aliases": [
+      "Triethylhexanoin"
+    ],
+    "about": "산뜻하게 펴 발리게 하는 기름이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "코코-카프릴레이트/카프레이트",
+    "aliases": [
+      "Coco-Caprylate/Caprate"
+    ],
+    "about": "가볍고 산뜻하게 펴 발리는 기름이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "다이카프릴릴카보네이트",
+    "aliases": [
+      "Dicaprylyl Carbonate"
+    ],
+    "about": "가볍고 보송하게 펴 발리는 기름이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "다이카프릴릴에터",
+    "aliases": [
+      "Dicaprylyl Ether"
+    ],
+    "about": "가볍게 펴 발리는 기름이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "부틸렌글라이콜다이카프릴레이트/다이카프레이트",
+    "aliases": [
+      "Butylene Glycol Dicaprylate/Dicaprate"
+    ],
+    "about": "가볍게 펴 발리는 기름이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "네오펜틸글라이콜다이헵타노에이트",
+    "aliases": [
+      "Neopentyl Glycol Diheptanoate"
+    ],
+    "about": "산뜻하게 펴 발리는 기름이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "펜타에리스리틸테트라아이소스테아레이트",
+    "aliases": [
+      "Pentaerythrityl Tetraisostearate"
+    ],
+    "about": "피부를 부드럽게 하는 묵직한 기름이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "옥틸도데칸올",
+    "aliases": [
+      "Octyldodecanol"
+    ],
+    "about": "부드럽게 펴 발리게 하는 기름이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "C12-15알킬벤조에이트",
+    "aliases": [
+      "C12-15 Alkyl Benzoate"
+    ],
+    "about": "자외선 차단 성분을 녹이고 보송하게 해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "다이부틸아디페이트",
+    "aliases": [
+      "Dibutyl Adipate"
+    ],
+    "about": "자외선 차단 성분을 녹이는 가벼운 기름이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "다이아이소스테아릴말레이트",
+    "aliases": [
+      "Diisostearyl Malate"
+    ],
+    "about": "윤기 있고 묵직한 기름이에요. 립 제품에 많이 써요.",
+    "papers": []
+  },
+  {
+    "ingredient": "다이메티콘",
+    "aliases": [
+      "Dimethicone"
+    ],
+    "about": "실리콘이에요. 매끈하게 발리고 수분이 날아가는 것을 막아요.",
+    "papers": []
+  },
+  {
+    "ingredient": "사이클로펜타실록세인",
+    "aliases": [
+      "Cyclopentasiloxane"
+    ],
+    "about": "발랐을 때 날아가는 가벼운 실리콘이에요. 산뜻하고 매끈하게 해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "사이클로헥사실록세인",
+    "aliases": [
+      "Cyclohexasiloxane"
+    ],
+    "about": "발랐을 때 날아가는 가벼운 실리콘이에요. 매끈하게 해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "사이클로메티콘",
+    "aliases": [
+      "Cyclomethicone"
+    ],
+    "about": "발랐을 때 날아가는 가벼운 실리콘이에요. 매끈하게 해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "페닐트라이메티콘",
+    "aliases": [
+      "Phenyl Trimethicone"
+    ],
+    "about": "윤기를 더하는 실리콘이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "다이페닐실록시페닐트라이메티콘",
+    "aliases": [
+      "Diphenylsiloxy Phenyl Trimethicone"
+    ],
+    "about": "윤기를 더하는 실리콘이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "카프릴릴메티콘",
+    "aliases": [
+      "Caprylyl Methicone"
+    ],
+    "about": "가볍게 펴 발리게 하는 실리콘이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "다이메티콘올",
+    "aliases": [
+      "Dimethiconol"
+    ],
+    "about": "매끈한 느낌을 주는 실리콘이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "다이메티콘크로스폴리머",
+    "aliases": [
+      "Dimethicone Crosspolymer"
+    ],
+    "about": "보송하고 매끈한 느낌을 주는 실리콘이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "다이메티콘/비닐다이메티콘크로스폴리머",
+    "aliases": [
+      "Dimethicone/Vinyl Dimethicone Crosspolymer"
+    ],
+    "about": "보송하고 매끈한 느낌을 주는 실리콘이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "폴리메틸실세스퀴옥세인",
+    "aliases": [
+      "Polymethylsilsesquioxane"
+    ],
+    "about": "동그란 실리콘 가루예요. 보송하고 매끈하게 해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "비스-피이지-18메틸에터다이메틸실레인",
+    "aliases": [
+      "Bis-PEG-18 Methyl Ether Dimethyl Silane"
+    ],
+    "about": "물에 녹는 실리콘이에요. 부드러운 느낌을 줘요.",
+    "papers": []
+  },
+  {
+    "ingredient": "세테아릴알코올",
+    "aliases": [
+      "Cetearyl Alcohol"
+    ],
+    "about": "크림을 되직하고 부드럽게 해요. 이름과 달리 따가운 알코올이 아니에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "세틸알코올",
+    "aliases": [
+      "Cetyl Alcohol"
+    ],
+    "about": "크림을 되직하고 부드럽게 해요. 이름과 달리 따가운 알코올이 아니에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "스테아릴알코올",
+    "aliases": [
+      "Stearyl Alcohol"
+    ],
+    "about": "크림을 되직하고 부드럽게 해요. 이름과 달리 따가운 알코올이 아니에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "베헤닐알코올",
+    "aliases": [
+      "Behenyl Alcohol"
+    ],
+    "about": "크림을 되직하고 부드럽게 해요. 이름과 달리 따가운 알코올이 아니에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "아라키딜알코올",
+    "aliases": [
+      "Arachidyl Alcohol"
+    ],
+    "about": "크림을 되직하고 부드럽게 해요. 이름과 달리 따가운 알코올이 아니에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "C14-22알코올",
+    "aliases": [
+      "C14-22 Alcohols"
+    ],
+    "about": "크림을 되직하고 부드럽게 해요. 이름과 달리 따가운 알코올이 아니에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "비즈왁스",
+    "aliases": [
+      "Beeswax",
+      "Cera Alba",
+      "밀랍"
+    ],
+    "about": "벌집에서 얻은 왁스예요. 제품을 단단하게 하고 피부를 덮어 줘요.",
+    "papers": []
+  },
+  {
+    "ingredient": "칸데릴라왁스",
+    "aliases": [
+      "Euphorbia Cerifera (Candelilla) Wax",
+      "Candelilla Wax"
+    ],
+    "about": "식물에서 얻은 왁스예요. 제품을 단단하게 해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "카나우바왁스",
+    "aliases": [
+      "Copernicia Cerifera (Carnauba) Wax",
+      "Carnauba Wax"
+    ],
+    "about": "야자 잎에서 얻은 단단한 왁스예요.",
+    "papers": []
+  },
+  {
+    "ingredient": "마이크로크리스탈린왁스",
+    "aliases": [
+      "Microcrystalline Wax"
+    ],
+    "about": "제품을 단단하게 하고 피부를 덮어 줘요.",
+    "papers": []
+  },
+  {
+    "ingredient": "합성왁스",
+    "aliases": [
+      "Synthetic Wax"
+    ],
+    "about": "제품을 단단하게 하고 매끈하게 해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "오조케라이트",
+    "aliases": [
+      "Ozokerite"
+    ],
+    "about": "광물에서 얻은 왁스예요. 제품을 단단하게 해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "스테아릭애씨드",
+    "aliases": [
+      "Stearic Acid"
+    ],
+    "about": "크림을 되직하게 하는 지방산이에요. 클렌징폼에서는 비누 성분을 만들어요.",
+    "papers": []
+  },
+  {
+    "ingredient": "팔미틱애씨드",
+    "aliases": [
+      "Palmitic Acid"
+    ],
+    "about": "크림을 되직하게 하는 지방산이에요. 클렌징폼에서는 비누 성분을 만들어요.",
+    "papers": []
+  },
+  {
+    "ingredient": "미리스틱애씨드",
+    "aliases": [
+      "Myristic Acid"
+    ],
+    "about": "거품을 풍성하게 하는 지방산이에요. 클렌징폼에 많이 써요.",
+    "papers": []
+  },
+  {
+    "ingredient": "라우릭애씨드",
+    "aliases": [
+      "Lauric Acid"
+    ],
+    "about": "세정과 거품을 돕는 지방산이에요. 클렌징폼에 많이 써요.",
+    "papers": []
+  },
+  {
+    "ingredient": "아라키딕애씨드",
+    "aliases": [
+      "Arachidic Acid"
+    ],
+    "about": "크림을 되직하게 하는 지방산이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "올레익애씨드",
+    "aliases": [
+      "Oleic Acid"
+    ],
+    "about": "올리브 등에 든 지방산이에요. 피부를 부드럽게 해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "글리세릴스테아레이트",
+    "aliases": [
+      "Glyceryl Stearate"
+    ],
+    "about": "물과 기름이 섞이게 하고 부드럽게 해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "피이지-100스테아레이트",
+    "aliases": [
+      "PEG-100 Stearate"
+    ],
+    "about": "물과 기름이 섞이게 해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "글리세릴스테아레이트에스이",
+    "aliases": [
+      "Glyceryl Stearate SE"
+    ],
+    "about": "물과 기름이 섞이게 해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "폴리솔베이트20",
+    "aliases": [
+      "Polysorbate 20",
+      "폴리소르베이트20"
+    ],
+    "about": "물과 기름이 섞이게 하고 향이나 기름을 물에 녹여요.",
+    "papers": []
+  },
+  {
+    "ingredient": "폴리솔베이트60",
+    "aliases": [
+      "Polysorbate 60",
+      "폴리소르베이트60"
+    ],
+    "about": "물과 기름이 섞이게 해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "폴리솔베이트80",
+    "aliases": [
+      "Polysorbate 80",
+      "폴리소르베이트80"
+    ],
+    "about": "물과 기름이 섞이게 해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "솔비탄스테아레이트",
+    "aliases": [
+      "Sorbitan Stearate",
+      "소르비탄스테아레이트"
+    ],
+    "about": "물과 기름이 섞이게 해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "솔비탄올리베이트",
+    "aliases": [
+      "Sorbitan Olivate",
+      "소르비탄올리베이트"
+    ],
+    "about": "올리브에서 얻은 성분으로 물과 기름이 섞이게 해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "세테아릴올리베이트",
+    "aliases": [
+      "Cetearyl Olivate"
+    ],
+    "about": "올리브에서 얻은 성분으로 물과 기름이 섞이게 해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "솔비탄아이소스테아레이트",
+    "aliases": [
+      "Sorbitan Isostearate",
+      "소르비탄아이소스테아레이트"
+    ],
+    "about": "물과 기름이 섞이게 해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "솔비탄세스퀴올리에이트",
+    "aliases": [
+      "Sorbitan Sesquioleate",
+      "소르비탄세스퀴올리에이트"
+    ],
+    "about": "물과 기름이 섞이게 해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "세테아릴글루코사이드",
+    "aliases": [
+      "Cetearyl Glucoside"
+    ],
+    "about": "당에서 얻은 성분으로 물과 기름이 섞이게 해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "아라키딜글루코사이드",
+    "aliases": [
+      "Arachidyl Glucoside"
+    ],
+    "about": "당에서 얻은 성분으로 물과 기름이 섞이게 해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "C12-20알킬글루코사이드",
+    "aliases": [
+      "C12-20 Alkyl Glucoside"
+    ],
+    "about": "당에서 얻은 성분으로 물과 기름이 섞이게 해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "폴리글리세릴-3메틸글루코스다이스테아레이트",
+    "aliases": [
+      "Polyglyceryl-3 Methylglucose Distearate"
+    ],
+    "about": "물과 기름이 섞이게 해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "폴리글리세릴-10라우레이트",
+    "aliases": [
+      "Polyglyceryl-10 Laurate"
+    ],
+    "about": "물과 기름이 섞이게 해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "폴리글리세릴-10스테아레이트",
+    "aliases": [
+      "Polyglyceryl-10 Stearate"
+    ],
+    "about": "물과 기름이 섞이게 해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "폴리글리세릴-10올리에이트",
+    "aliases": [
+      "Polyglyceryl-10 Oleate"
+    ],
+    "about": "물과 기름이 섞이게 해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "폴리글리세릴-6스테아레이트",
+    "aliases": [
+      "Polyglyceryl-6 Stearate"
+    ],
+    "about": "물과 기름이 섞이게 해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "폴리글리세릴-6베헤네이트",
+    "aliases": [
+      "Polyglyceryl-6 Behenate"
+    ],
+    "about": "물과 기름이 섞이게 해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "피이지-60하이드로제네이티드캐스터오일",
+    "aliases": [
+      "PEG-60 Hydrogenated Castor Oil"
+    ],
+    "about": "향이나 기름을 물에 녹여요.",
+    "papers": []
+  },
+  {
+    "ingredient": "피이지-40하이드로제네이티드캐스터오일",
+    "aliases": [
+      "PEG-40 Hydrogenated Castor Oil"
+    ],
+    "about": "향이나 기름을 물에 녹여요.",
+    "papers": []
+  },
+  {
+    "ingredient": "소르베스-30테트라올리에이트",
+    "aliases": [
+      "Sorbeth-30 Tetraoleate",
+      "소르베스-30테트라올레이트"
+    ],
+    "about": "클렌징오일이 물에 씻기게 해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "피이지-20글리세릴트라이아이소스테아레이트",
+    "aliases": [
+      "PEG-20 Glyceryl Triisostearate"
+    ],
+    "about": "클렌징오일이 물에 씻기게 해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "포타슘세틸포스페이트",
+    "aliases": [
+      "Potassium Cetyl Phosphate"
+    ],
+    "about": "물과 기름이 섞이게 해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "소듐스테아로일글루타메이트",
+    "aliases": [
+      "Sodium Stearoyl Glutamate"
+    ],
+    "about": "아미노산에서 얻은 성분으로 물과 기름이 섞이게 해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "글리세릴카프릴레이트",
+    "aliases": [
+      "Glyceryl Caprylate"
+    ],
+    "about": "피부를 부드럽게 하고 보존을 도와요.",
+    "papers": []
+  },
+  {
+    "ingredient": "세테스-3",
+    "aliases": [
+      "Ceteth-3"
+    ],
+    "about": "물과 기름이 섞이게 해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "세테스-5",
+    "aliases": [
+      "Ceteth-5"
+    ],
+    "about": "물과 기름이 섞이게 해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "세테아레스-20",
+    "aliases": [
+      "Ceteareth-20"
+    ],
+    "about": "물과 기름이 섞이게 해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "라우레스-7",
+    "aliases": [
+      "Laureth-7"
+    ],
+    "about": "물과 기름이 섞이게 해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "스테아레스-21",
+    "aliases": [
+      "Steareth-21"
+    ],
+    "about": "물과 기름이 섞이게 해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "소듐라우레스설페이트",
+    "aliases": [
+      "Sodium Laureth Sulfate",
+      "SLES"
+    ],
+    "about": "거품을 내고 때를 씻어 내는 세정 성분이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "소듐라우릴설페이트",
+    "aliases": [
+      "Sodium Lauryl Sulfate",
+      "SLS"
+    ],
+    "about": "거품을 내고 때를 씻어 내는 세정 성분이에요. 예민하면 자극이 될 수 있어요.",
+    "papers": []
+  },
+  {
+    "ingredient": "암모늄라우레스설페이트",
+    "aliases": [
+      "Ammonium Laureth Sulfate"
+    ],
+    "about": "거품을 내고 때를 씻어 내는 세정 성분이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "코카미도프로필베타인",
+    "aliases": [
+      "Cocamidopropyl Betaine",
+      "코카미도프로필비타인"
+    ],
+    "about": "거품을 부드럽게 하는 세정 성분이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "코코-베타인",
+    "aliases": [
+      "Coco-Betaine"
+    ],
+    "about": "거품을 부드럽게 하는 세정 성분이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "라우라미도프로필베타인",
+    "aliases": [
+      "Lauramidopropyl Betaine"
+    ],
+    "about": "거품을 부드럽게 하는 세정 성분이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "소듐코코암포아세테이트",
+    "aliases": [
+      "Sodium Cocoamphoacetate"
+    ],
+    "about": "순한 편인 세정 성분이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "다이소듐코코암포다이아세테이트",
+    "aliases": [
+      "Disodium Cocoamphodiacetate"
+    ],
+    "about": "순한 편인 세정 성분이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "소듐코코일글리시네이트",
+    "aliases": [
+      "Sodium Cocoyl Glycinate"
+    ],
+    "about": "아미노산으로 만든 세정 성분이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "포타슘코코일글리시네이트",
+    "aliases": [
+      "Potassium Cocoyl Glycinate"
+    ],
+    "about": "아미노산으로 만든 세정 성분이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "소듐코코일아이세티오네이트",
+    "aliases": [
+      "Sodium Cocoyl Isethionate"
+    ],
+    "about": "코코넛에서 얻은 세정 성분이에요. 거품이 부드러워요.",
+    "papers": []
+  },
+  {
+    "ingredient": "소듐코코일글루타메이트",
+    "aliases": [
+      "Sodium Cocoyl Glutamate"
+    ],
+    "about": "아미노산으로 만든 세정 성분이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "다이소듐코코일글루타메이트",
+    "aliases": [
+      "Disodium Cocoyl Glutamate"
+    ],
+    "about": "아미노산으로 만든 세정 성분이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "소듐코코일알라니네이트",
+    "aliases": [
+      "Sodium Cocoyl Alaninate"
+    ],
+    "about": "아미노산으로 만든 세정 성분이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "소듐라우로일사코시네이트",
+    "aliases": [
+      "Sodium Lauroyl Sarcosinate"
+    ],
+    "about": "아미노산으로 만든 세정 성분이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "소듐메틸코코일타우레이트",
+    "aliases": [
+      "Sodium Methyl Cocoyl Taurate"
+    ],
+    "about": "거품을 내고 때를 씻어 내는 세정 성분이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "다이소듐라우레스설포석시네이트",
+    "aliases": [
+      "Disodium Laureth Sulfosuccinate"
+    ],
+    "about": "순한 편인 세정 성분이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "데실글루코사이드",
+    "aliases": [
+      "Decyl Glucoside"
+    ],
+    "about": "당에서 얻은 순한 편인 세정 성분이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "라우릴글루코사이드",
+    "aliases": [
+      "Lauryl Glucoside"
+    ],
+    "about": "당에서 얻은 순한 편인 세정 성분이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "코코-글루코사이드",
+    "aliases": [
+      "Coco-Glucoside"
+    ],
+    "about": "당에서 얻은 순한 편인 세정 성분이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "카프릴릴/카프릴글루코사이드",
+    "aliases": [
+      "Caprylyl/Capryl Glucoside"
+    ],
+    "about": "당에서 얻은 순한 편인 세정 성분이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "코카마이드엠이에이",
+    "aliases": [
+      "Cocamide MEA"
+    ],
+    "about": "거품을 풍성하고 되직하게 해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "라우라마이드디이에이",
+    "aliases": [
+      "Lauramide DEA"
+    ],
+    "about": "거품을 풍성하고 되직하게 해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "글라이콜다이스테아레이트",
+    "aliases": [
+      "Glycol Distearate"
+    ],
+    "about": "세안제를 뽀얗고 되직하게 해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "글라이콜스테아레이트",
+    "aliases": [
+      "Glycol Stearate"
+    ],
+    "about": "세안제를 뽀얗고 되직하게 해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "폴록사머184",
+    "aliases": [
+      "Poloxamer 184"
+    ],
+    "about": "메이크업과 때를 녹이는 세정 성분이에요. 클렌징워터에 많이 써요.",
+    "papers": []
+  },
+  {
+    "ingredient": "피이지-6카프릴릭/카프릭글리세라이즈",
+    "aliases": [
+      "PEG-6 Caprylic/Capric Glycerides"
+    ],
+    "about": "메이크업을 녹이는 세정 성분이에요. 클렌징워터에 많이 써요.",
+    "papers": []
+  },
+  {
+    "ingredient": "카보머",
+    "aliases": [
+      "Carbomer"
+    ],
+    "about": "제품을 젤처럼 되직하게 해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "잔탄검",
+    "aliases": [
+      "Xanthan Gum"
+    ],
+    "about": "제품을 되직하게 하고 물과 기름이 나뉘지 않게 해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "아크릴레이트/C10-30알킬아크릴레이트크로스폴리머",
+    "aliases": [
+      "Acrylates/C10-30 Alkyl Acrylate Crosspolymer"
+    ],
+    "about": "제품을 되직하게 하고 물과 기름이 나뉘지 않게 해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "암모늄아크릴로일다이메틸타우레이트/브이피코폴리머",
+    "aliases": [
+      "Ammonium Acryloyldimethyltaurate/VP Copolymer"
+    ],
+    "about": "제품을 산뜻한 젤처럼 되직하게 해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "소듐아크릴레이트/소듐아크릴로일다이메틸타우레이트코폴리머",
+    "aliases": [
+      "Sodium Acrylate/Sodium Acryloyldimethyl Taurate Copolymer"
+    ],
+    "about": "제품을 되직하게 해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "하이드록시에틸아크릴레이트/소듐아크릴로일다이메틸타우레이트코폴리머",
+    "aliases": [
+      "Hydroxyethyl Acrylate/Sodium Acryloyldimethyl Taurate Copolymer"
+    ],
+    "about": "제품을 되직하고 부드럽게 해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "폴리아크릴레이트크로스폴리머-6",
+    "aliases": [
+      "Polyacrylate Crosspolymer-6"
+    ],
+    "about": "제품을 되직하고 산뜻하게 해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "폴리아크릴레이트-13",
+    "aliases": [
+      "Polyacrylate-13"
+    ],
+    "about": "제품을 되직하게 해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "소듐폴리아크릴레이트",
+    "aliases": [
+      "Sodium Polyacrylate"
+    ],
+    "about": "제품을 되직하고 매끈하게 해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "폴리C10-30알킬아크릴레이트",
+    "aliases": [
+      "Poly C10-30 Alkyl Acrylate"
+    ],
+    "about": "제품을 되직하고 매끈하게 해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "하이드록시에틸셀룰로스",
+    "aliases": [
+      "Hydroxyethylcellulose"
+    ],
+    "about": "제품을 되직하게 하는 식물 섬유예요.",
+    "papers": []
+  },
+  {
+    "ingredient": "하이드록시프로필메틸셀룰로스",
+    "aliases": [
+      "Hydroxypropyl Methylcellulose"
+    ],
+    "about": "제품을 되직하게 하는 식물 섬유예요.",
+    "papers": []
+  },
+  {
+    "ingredient": "셀룰로스검",
+    "aliases": [
+      "Cellulose Gum"
+    ],
+    "about": "제품을 되직하게 하는 식물 섬유예요.",
+    "papers": []
+  },
+  {
+    "ingredient": "셀룰로스",
+    "aliases": [
+      "Cellulose"
+    ],
+    "about": "식물 섬유예요. 되직하게 하거나 각질을 밀어 내는 데 써요.",
+    "papers": []
+  },
+  {
+    "ingredient": "젤란검",
+    "aliases": [
+      "Gellan Gum"
+    ],
+    "about": "제품을 젤처럼 굳혀요.",
+    "papers": []
+  },
+  {
+    "ingredient": "스클레로튬검",
+    "aliases": [
+      "Sclerotium Gum"
+    ],
+    "about": "제품을 되직하고 촉촉하게 해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "카라기난",
+    "aliases": [
+      "Carrageenan"
+    ],
+    "about": "바닷말에서 얻은 성분이에요. 제품을 되직하게 해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "알진",
+    "aliases": [
+      "Algin",
+      "Sodium Alginate"
+    ],
+    "about": "바닷말에서 얻은 성분이에요. 제품을 되직하게 해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "풀루란",
+    "aliases": [
+      "Pullulan"
+    ],
+    "about": "피부 위에 얇은 막을 만드는 당이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "덱스트린",
+    "aliases": [
+      "Dextrin"
+    ],
+    "about": "전분에서 얻은 성분이에요. 제품을 되직하게 해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "사이클로덱스트린",
+    "aliases": [
+      "Cyclodextrin"
+    ],
+    "about": "전분에서 얻은 성분이에요. 다른 성분을 감싸 안정되게 해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "하이드록시프로필사이클로덱스트린",
+    "aliases": [
+      "Hydroxypropyl Cyclodextrin"
+    ],
+    "about": "다른 성분을 감싸 물에 녹게 해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "피브이피",
+    "aliases": [
+      "PVP",
+      "Polyvinylpyrrolidone"
+    ],
+    "about": "얇은 막을 만들어 제품이 잘 붙게 해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "폴리비닐알코올",
+    "aliases": [
+      "Polyvinyl Alcohol"
+    ],
+    "about": "얇은 막을 만들어요. 떼어 내는 팩에 많이 써요.",
+    "papers": []
+  },
+  {
+    "ingredient": "다이스테아다이모늄헥토라이트",
+    "aliases": [
+      "Disteardimonium Hectorite"
+    ],
+    "about": "기름을 되직하게 하는 흙 성분이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "마그네슘알루미늄실리케이트",
+    "aliases": [
+      "Magnesium Aluminum Silicate"
+    ],
+    "about": "제품을 되직하게 하는 흙 성분이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "덱스트린팔미테이트",
+    "aliases": [
+      "Dextrin Palmitate"
+    ],
+    "about": "기름을 되직하게 해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "실리카",
+    "aliases": [
+      "Silica"
+    ],
+    "about": "보송하게 하는 고운 가루예요. 피지를 빨아들여요.",
+    "papers": []
+  },
+  {
+    "ingredient": "탤크",
+    "aliases": [
+      "Talc"
+    ],
+    "about": "매끈하고 보송하게 하는 고운 가루예요.",
+    "papers": []
+  },
+  {
+    "ingredient": "마이카",
+    "aliases": [
+      "Mica"
+    ],
+    "about": "은은하게 반짝이는 가루예요.",
+    "papers": []
+  },
+  {
+    "ingredient": "합성플루오르플로고파이트",
+    "aliases": [
+      "Synthetic Fluorphlogopite"
+    ],
+    "about": "은은하게 반짝이는 가루예요.",
+    "papers": []
+  },
+  {
+    "ingredient": "옥수수전분",
+    "aliases": [
+      "Zea Mays (Corn) Starch"
+    ],
+    "about": "보송하게 하는 고운 가루예요.",
+    "papers": []
+  },
+  {
+    "ingredient": "나일론-12",
+    "aliases": [
+      "Nylon-12"
+    ],
+    "about": "매끈하고 보송하게 하는 고운 가루예요.",
+    "papers": []
+  },
+  {
+    "ingredient": "징크스테아레이트",
+    "aliases": [
+      "Zinc Stearate"
+    ],
+    "about": "가루가 뭉치지 않고 잘 붙게 해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "알루미늄하이드록사이드",
+    "aliases": [
+      "Aluminum Hydroxide"
+    ],
+    "about": "자외선 차단 가루를 감싸는 데 많이 써요.",
+    "papers": []
+  },
+  {
+    "ingredient": "알루미나",
+    "aliases": [
+      "Alumina"
+    ],
+    "about": "가루를 감싸거나 되직하게 하는 데 써요.",
+    "papers": []
+  },
+  {
+    "ingredient": "트라이에톡시카프릴릴실레인",
+    "aliases": [
+      "Triethoxycaprylylsilane"
+    ],
+    "about": "가루를 감싸 잘 퍼지게 해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "적색산화철",
+    "aliases": [
+      "CI 77491",
+      "레드옥사이드"
+    ],
+    "about": "붉은색을 내는 색소예요.",
+    "papers": []
+  },
+  {
+    "ingredient": "황색산화철",
+    "aliases": [
+      "CI 77492"
+    ],
+    "about": "노란색을 내는 색소예요.",
+    "papers": []
+  },
+  {
+    "ingredient": "흑색산화철",
+    "aliases": [
+      "CI 77499"
+    ],
+    "about": "검은색을 내는 색소예요.",
+    "papers": []
+  },
+  {
+    "ingredient": "차콜파우더",
+    "aliases": [
+      "Charcoal Powder",
+      "숯가루"
+    ],
+    "about": "숯을 곱게 간 가루예요. 색을 내거나 피지를 빨아들이는 데 써요.",
+    "papers": []
+  },
+  {
+    "ingredient": "트로메타민",
+    "aliases": [
+      "Tromethamine"
+    ],
+    "about": "제품의 산도를 맞춰요.",
+    "papers": []
+  },
+  {
+    "ingredient": "소듐하이드록사이드",
+    "aliases": [
+      "Sodium Hydroxide"
+    ],
+    "about": "제품의 산도를 맞추려고 조금 넣어요. 비누를 만들 때도 써요.",
+    "papers": []
+  },
+  {
+    "ingredient": "포타슘하이드록사이드",
+    "aliases": [
+      "Potassium Hydroxide"
+    ],
+    "about": "제품의 산도를 맞춰요. 클렌징폼에서는 비누 성분을 만들어요.",
+    "papers": []
+  },
+  {
+    "ingredient": "트라이에탄올아민",
+    "aliases": [
+      "Triethanolamine"
+    ],
+    "about": "제품의 산도를 맞춰요.",
+    "papers": []
+  },
+  {
+    "ingredient": "시트릭애씨드",
+    "aliases": [
+      "Citric Acid",
+      "구연산"
+    ],
+    "about": "제품의 산도를 맞추려고 조금 넣어요. 많이 넣으면 각질을 부드럽게 해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "소듐시트레이트",
+    "aliases": [
+      "Sodium Citrate",
+      "Trisodium Citrate"
+    ],
+    "about": "제품의 산도를 맞춰요.",
+    "papers": []
+  },
+  {
+    "ingredient": "말릭애씨드",
+    "aliases": [
+      "Malic Acid"
+    ],
+    "about": "사과에 든 산이에요. 산도를 맞추거나 각질을 부드럽게 해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "타타릭애씨드",
+    "aliases": [
+      "Tartaric Acid"
+    ],
+    "about": "포도에 든 산이에요. 산도를 맞추거나 각질을 부드럽게 해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "석시닉애씨드",
+    "aliases": [
+      "Succinic Acid",
+      "숙신산"
+    ],
+    "about": "제품의 산도를 맞춰요.",
+    "papers": []
+  },
+  {
+    "ingredient": "다이소듐포스페이트",
+    "aliases": [
+      "Disodium Phosphate"
+    ],
+    "about": "제품의 산도를 맞춰요.",
+    "papers": []
+  },
+  {
+    "ingredient": "소듐포스페이트",
+    "aliases": [
+      "Sodium Phosphate"
+    ],
+    "about": "제품의 산도를 맞춰요.",
+    "papers": []
+  },
+  {
+    "ingredient": "소듐바이카보네이트",
+    "aliases": [
+      "Sodium Bicarbonate"
+    ],
+    "about": "베이킹소다예요. 산도를 맞추거나 각질 제거제에 써요.",
+    "papers": []
+  },
+  {
+    "ingredient": "다이소듐이디티에이",
+    "aliases": [
+      "Disodium EDTA"
+    ],
+    "about": "물속 금속과 붙어 제품이 변하지 않게 해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "테트라소듐이디티에이",
+    "aliases": [
+      "Tetrasodium EDTA"
+    ],
+    "about": "물속 금속과 붙어 제품이 변하지 않게 해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "트라이소듐에틸렌다이아민다이석시네이트",
+    "aliases": [
+      "Trisodium Ethylenediamine Disuccinate"
+    ],
+    "about": "물속 금속과 붙어 제품이 변하지 않게 해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "소듐파이테이트",
+    "aliases": [
+      "Sodium Phytate"
+    ],
+    "about": "곡식에서 얻은 성분이에요. 물속 금속과 붙어 제품이 변하지 않게 해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "비에이치티",
+    "aliases": [
+      "BHT"
+    ],
+    "about": "기름이 변하지 않게 해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "펜타에리스리틸테트라-디-t-부틸하이드록시하이드로신나메이트",
+    "aliases": [
+      "Pentaerythrityl Tetra-Di-t-Butyl Hydroxyhydrocinnamate"
+    ],
+    "about": "기름이 변하지 않게 해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "소듐메타바이설파이트",
+    "aliases": [
+      "Sodium Metabisulfite"
+    ],
+    "about": "제품이 산화되지 않게 해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "소듐클로라이드",
+    "aliases": [
+      "Sodium Chloride",
+      "소금"
+    ],
+    "about": "소금이에요. 제품을 되직하게 하거나 안정되게 해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "마그네슘설페이트",
+    "aliases": [
+      "Magnesium Sulfate"
+    ],
+    "about": "물과 기름이 나뉘지 않게 도와요.",
+    "papers": []
+  },
+  {
+    "ingredient": "칼슘클로라이드",
+    "aliases": [
+      "Calcium Chloride"
+    ],
+    "about": "제품을 안정되게 하는 미네랄이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "마그네슘클로라이드",
+    "aliases": [
+      "Magnesium Chloride"
+    ],
+    "about": "제품을 안정되게 하는 미네랄이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "페녹시에탄올",
+    "aliases": [
+      "Phenoxyethanol"
+    ],
+    "about": "제품이 상하지 않게 하는 보존제예요.",
+    "papers": []
+  },
+  {
+    "ingredient": "에틸헥실글리세린",
+    "aliases": [
+      "Ethylhexylglycerin"
+    ],
+    "about": "보존을 돕고 피부를 부드럽게 해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "카프릴릴글라이콜",
+    "aliases": [
+      "Caprylyl Glycol"
+    ],
+    "about": "보존을 돕고 수분을 붙잡아요.",
+    "papers": []
+  },
+  {
+    "ingredient": "카프릴하이드록사믹애씨드",
+    "aliases": [
+      "Caprylhydroxamic Acid"
+    ],
+    "about": "제품이 상하지 않게 도와요.",
+    "papers": []
+  },
+  {
+    "ingredient": "클로페네신",
+    "aliases": [
+      "Chlorphenesin"
+    ],
+    "about": "제품이 상하지 않게 하는 보존제예요.",
+    "papers": []
+  },
+  {
+    "ingredient": "소듐벤조에이트",
+    "aliases": [
+      "Sodium Benzoate"
+    ],
+    "about": "제품이 상하지 않게 하는 보존제예요.",
+    "papers": []
+  },
+  {
+    "ingredient": "포타슘솔베이트",
+    "aliases": [
+      "Potassium Sorbate",
+      "포타슘소르베이트"
+    ],
+    "about": "제품이 상하지 않게 하는 보존제예요.",
+    "papers": []
+  },
+  {
+    "ingredient": "벤질알코올",
+    "aliases": [
+      "Benzyl Alcohol"
+    ],
+    "about": "제품이 상하지 않게 하는 보존제예요. 향료에도 들어 있어요.",
+    "papers": []
+  },
+  {
+    "ingredient": "벤조익애씨드",
+    "aliases": [
+      "Benzoic Acid"
+    ],
+    "about": "제품이 상하지 않게 하는 보존제예요.",
+    "papers": []
+  },
+  {
+    "ingredient": "데하이드로아세틱애씨드",
+    "aliases": [
+      "Dehydroacetic Acid"
+    ],
+    "about": "제품이 상하지 않게 하는 보존제예요.",
+    "papers": []
+  },
+  {
+    "ingredient": "메틸파라벤",
+    "aliases": [
+      "Methylparaben"
+    ],
+    "about": "제품이 상하지 않게 하는 보존제예요.",
+    "papers": []
+  },
+  {
+    "ingredient": "에틸파라벤",
+    "aliases": [
+      "Ethylparaben"
+    ],
+    "about": "제품이 상하지 않게 하는 보존제예요.",
+    "papers": []
+  },
+  {
+    "ingredient": "프로필파라벤",
+    "aliases": [
+      "Propylparaben"
+    ],
+    "about": "제품이 상하지 않게 하는 보존제예요.",
+    "papers": []
+  },
+  {
+    "ingredient": "부틸파라벤",
+    "aliases": [
+      "Butylparaben"
+    ],
+    "about": "제품이 상하지 않게 하는 보존제예요.",
+    "papers": []
+  },
+  {
+    "ingredient": "에틸헥산다이올",
+    "aliases": [
+      "Ethyl Hexanediol"
+    ],
+    "about": "다른 성분을 녹이고 보존을 도와요.",
+    "papers": []
+  },
+  {
+    "ingredient": "향료",
+    "aliases": [
+      "Fragrance",
+      "Parfum"
+    ],
+    "about": "향을 내는 성분을 한데 묶어 부르는 이름이에요. 예민하면 자극이 될 수 있어요.",
+    "papers": []
+  },
+  {
+    "ingredient": "리모넨",
+    "aliases": [
+      "Limonene"
+    ],
+    "about": "감귤 향이 나는 향료 성분이에요. 알레르기가 있으면 확인해 보세요.",
+    "papers": []
+  },
+  {
+    "ingredient": "리날룰",
+    "aliases": [
+      "Linalool"
+    ],
+    "about": "꽃향기가 나는 향료 성분이에요. 알레르기가 있으면 확인해 보세요.",
+    "papers": []
+  },
+  {
+    "ingredient": "시트로넬올",
+    "aliases": [
+      "Citronellol"
+    ],
+    "about": "장미 향이 나는 향료 성분이에요. 알레르기가 있으면 확인해 보세요.",
+    "papers": []
+  },
+  {
+    "ingredient": "제라니올",
+    "aliases": [
+      "Geraniol"
+    ],
+    "about": "장미 향이 나는 향료 성분이에요. 알레르기가 있으면 확인해 보세요.",
+    "papers": []
+  },
+  {
+    "ingredient": "시트랄",
+    "aliases": [
+      "Citral"
+    ],
+    "about": "레몬 향이 나는 향료 성분이에요. 알레르기가 있으면 확인해 보세요.",
+    "papers": []
+  },
+  {
+    "ingredient": "헥실신남알",
+    "aliases": [
+      "Hexyl Cinnamal"
+    ],
+    "about": "꽃향기가 나는 향료 성분이에요. 알레르기가 있으면 확인해 보세요.",
+    "papers": []
+  },
+  {
+    "ingredient": "벤질살리실레이트",
+    "aliases": [
+      "Benzyl Salicylate"
+    ],
+    "about": "은은한 꽃향기가 나는 향료 성분이에요. 알레르기가 있으면 확인해 보세요.",
+    "papers": []
+  },
+  {
+    "ingredient": "라벤더오일",
+    "aliases": [
+      "Lavandula Angustifolia (Lavender) Oil"
+    ],
+    "about": "라벤더에서 얻은 향이 나는 기름이에요. 예민하면 자극이 될 수 있어요.",
+    "papers": []
+  },
+  {
+    "ingredient": "베르가모트오일",
+    "aliases": [
+      "Citrus Aurantium Bergamia (Bergamot) Fruit Oil"
+    ],
+    "about": "베르가모트 껍질에서 얻은 향이 나는 기름이에요. 예민하면 자극이 될 수 있어요.",
+    "papers": []
+  },
+  {
+    "ingredient": "오렌지껍질오일",
+    "aliases": [
+      "Citrus Aurantium Dulcis (Orange) Peel Oil"
+    ],
+    "about": "오렌지 껍질에서 얻은 향이 나는 기름이에요. 예민하면 자극이 될 수 있어요.",
+    "papers": []
+  },
+  {
+    "ingredient": "유칼립투스잎오일",
+    "aliases": [
+      "Eucalyptus Globulus Leaf Oil"
+    ],
+    "about": "유칼립투스 잎에서 얻은 향이 나는 기름이에요. 예민하면 자극이 될 수 있어요.",
+    "papers": []
+  },
+  {
+    "ingredient": "티타늄디옥사이드",
+    "aliases": [
+      "Titanium Dioxide",
+      "CI 77891"
+    ],
+    "about": "자외선을 막는 하얀 가루예요. 하얗게 보이게 하는 데도 써요.",
+    "papers": []
+  },
+  {
+    "ingredient": "에틸헥실메톡시신나메이트",
+    "aliases": [
+      "Ethylhexyl Methoxycinnamate",
+      "Octinoxate"
+    ],
+    "about": "자외선B를 막는 성분이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "에틸헥실살리실레이트",
+    "aliases": [
+      "Ethylhexyl Salicylate",
+      "Octisalate"
+    ],
+    "about": "자외선B를 막는 성분이에요. 각질 관리 성분인 BHA와는 달라요.",
+    "papers": []
+  },
+  {
+    "ingredient": "호모살레이트",
+    "aliases": [
+      "Homosalate"
+    ],
+    "about": "자외선B를 막는 성분이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "옥토크릴렌",
+    "aliases": [
+      "Octocrylene"
+    ],
+    "about": "자외선B를 막는 성분이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "에틸헥실트라이아존",
+    "aliases": [
+      "Ethylhexyl Triazone"
+    ],
+    "about": "자외선B를 막는 성분이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "다이에틸헥실부타미도트라이아존",
+    "aliases": [
+      "Diethylhexyl Butamido Triazone"
+    ],
+    "about": "자외선B를 막는 성분이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "다이에틸아미노하이드록시벤조일헥실벤조에이트",
+    "aliases": [
+      "Diethylamino Hydroxybenzoyl Hexyl Benzoate"
+    ],
+    "about": "자외선A를 막는 성분이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "부틸메톡시다이벤조일메탄",
+    "aliases": [
+      "Butyl Methoxydibenzoylmethane",
+      "Avobenzone",
+      "아보벤존"
+    ],
+    "about": "자외선A를 막는 성분이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "비스-에틸헥실옥시페놀메톡시페닐트라이아진",
+    "aliases": [
+      "Bis-Ethylhexyloxyphenol Methoxyphenyl Triazine"
+    ],
+    "about": "자외선A와 B를 함께 막는 성분이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "메틸렌비스-벤조트라이아졸릴테트라메틸부틸페놀",
+    "aliases": [
+      "Methylene Bis-Benzotriazolyl Tetramethylbutylphenol"
+    ],
+    "about": "자외선A와 B를 함께 막는 성분이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "테레프탈릴리덴다이캠퍼설포닉애씨드",
+    "aliases": [
+      "Terephthalylidene Dicamphor Sulfonic Acid"
+    ],
+    "about": "자외선A를 막는 성분이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "페닐벤즈이미다졸설포닉애씨드",
+    "aliases": [
+      "Phenylbenzimidazole Sulfonic Acid"
+    ],
+    "about": "자외선B를 막는 성분이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "폴리실리콘-15",
+    "aliases": [
+      "Polysilicone-15"
+    ],
+    "about": "자외선B를 막는 성분이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "알파-아이소메틸아이오논",
+    "aliases": [
+      "Alpha-Isomethyl Ionone"
+    ],
+    "about": "꽃향기가 나는 향료 성분이에요. 알레르기가 있으면 확인해 보세요.",
+    "papers": []
+  },
+  {
+    "ingredient": "토코트라이에놀",
+    "aliases": [
+      "Tocotrienols"
+    ],
+    "about": "비타민E 무리의 성분이에요. 산화를 막는 데 써요.",
+    "papers": []
+  },
+  {
+    "ingredient": "카페인",
+    "aliases": [
+      "Caffeine"
+    ],
+    "about": "커피에 든 성분이에요. 눈가 제품에 많이 넣어요.",
+    "papers": []
+  },
+  {
+    "ingredient": "레스베라트롤",
+    "aliases": [
+      "Resveratrol"
+    ],
+    "about": "포도 등에 든 성분이에요. 산화를 막는 데 써요.",
+    "papers": []
+  },
+  {
+    "ingredient": "카퍼트라이펩타이드-1",
+    "aliases": [
+      "Copper Tripeptide-1",
+      "GHK-Cu"
+    ],
+    "about": "구리와 아미노산 세 개가 붙은 펩타이드예요.",
+    "papers": []
+  },
+  {
+    "ingredient": "팔미토일트라이펩타이드-1",
+    "aliases": [
+      "Palmitoyl Tripeptide-1"
+    ],
+    "about": "아미노산 세 개를 이은 펩타이드예요. 주름용 제품에 많이 넣어요.",
+    "papers": []
+  },
+  {
+    "ingredient": "팔미토일테트라펩타이드-7",
+    "aliases": [
+      "Palmitoyl Tetrapeptide-7"
+    ],
+    "about": "아미노산 네 개를 이은 펩타이드예요. 주름용 제품에 많이 넣어요.",
+    "papers": []
+  },
+  {
+    "ingredient": "에스에이치-올리고펩타이드-1",
+    "aliases": [
+      "sh-Oligopeptide-1",
+      "rh-Oligopeptide-1",
+      "EGF"
+    ],
+    "about": "EGF라고 부르는 단백질이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "시아노코발아민",
+    "aliases": [
+      "Cyanocobalamin"
+    ],
+    "about": "비타민B12예요. 분홍빛을 띠어요.",
+    "papers": []
+  },
+  {
+    "ingredient": "바이오틴",
+    "aliases": [
+      "Biotin"
+    ],
+    "about": "비타민B7이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "베타-카로틴",
+    "aliases": [
+      "Beta-Carotene"
+    ],
+    "about": "당근에 든 주황색 성분이에요. 색을 내거나 산화를 막는 데 써요.",
+    "papers": []
+  },
+  {
+    "ingredient": "프로테아제",
+    "aliases": [
+      "Protease"
+    ],
+    "about": "단백질을 끊는 효소예요. 묵은 각질을 부드럽게 하려고 넣어요.",
+    "papers": []
+  },
+  {
+    "ingredient": "파파인",
+    "aliases": [
+      "Papain"
+    ],
+    "about": "파파야에 든 효소예요. 묵은 각질을 부드럽게 하려고 넣어요.",
+    "papers": []
+  },
+  {
+    "ingredient": "산화철",
+    "aliases": [
+      "Iron Oxides"
+    ],
+    "about": "색을 내는 광물 가루예요. 붉은색, 노란색, 검은색이 있어요.",
+    "papers": []
+  },
+  {
+    "ingredient": "글리세릴아크릴레이트/아크릴릭애씨드코폴리머",
+    "aliases": [
+      "Glyceryl Acrylate/Acrylic Acid Copolymer"
+    ],
+    "about": "수분을 머금은 젤을 만들어 촉촉하게 해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "비닐다이메티콘",
+    "aliases": [
+      "Vinyl Dimethicone"
+    ],
+    "about": "매끈하고 보송한 느낌을 주는 실리콘이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "C12-14아이소파라핀",
+    "aliases": [
+      "C12-14 Isoparaffin"
+    ],
+    "about": "발랐을 때 빨리 날아가는 가벼운 기름이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "C13-16아이소파라핀",
+    "aliases": [
+      "C13-16 Isoparaffin",
+      "C13-16이소파라핀"
+    ],
+    "about": "발랐을 때 빨리 날아가는 가벼운 기름이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "부들레야추출물",
+    "aliases": [
+      "Buddleja Davidii Extract",
+      "부들레야다비디추출물"
+    ],
+    "about": "부들레야라는 꽃나무에서 뽑은 식물 추출물이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "백리향추출물",
+    "aliases": [
+      "Thymus Vulgaris (Thyme) Extract",
+      "타임추출물"
+    ],
+    "about": "타임이라는 허브에서 뽑은 식물 추출물이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "바오밥나무씨오일",
+    "aliases": [
+      "Adansonia Digitata Seed Oil"
+    ],
+    "about": "바오밥나무 씨에서 얻은 기름이에요. 피부를 부드럽게 해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "레몬껍질오일",
+    "aliases": [
+      "Citrus Limon (Lemon) Peel Oil"
+    ],
+    "about": "레몬 껍질에서 얻은 향이 나는 기름이에요. 예민하면 자극이 될 수 있어요.",
+    "papers": []
+  },
+  {
+    "ingredient": "코코넛애씨드",
+    "aliases": [
+      "Coconut Acid"
+    ],
+    "about": "코코넛에서 얻은 지방산이에요. 세정과 거품을 도와요.",
+    "papers": []
+  },
+  {
+    "ingredient": "소듐아이세티오네이트",
+    "aliases": [
+      "Sodium Isethionate"
+    ],
+    "about": "세정 성분과 함께 들어 거품을 부드럽게 해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "폴리쿼터늄-67",
+    "aliases": [
+      "Polyquaternium-67"
+    ],
+    "about": "씻은 뒤 매끈한 느낌을 남겨요.",
+    "papers": []
+  },
+  {
+    "ingredient": "폴리쿼터늄-51",
+    "aliases": [
+      "Polyquaternium-51"
+    ],
+    "about": "수분을 붙잡고 얇은 막을 만들어요.",
+    "papers": []
+  },
+  {
+    "ingredient": "소듐아세테이트",
+    "aliases": [
+      "Sodium Acetate"
+    ],
+    "about": "제품의 산도를 맞춰요.",
+    "papers": []
+  },
+  {
+    "ingredient": "규조토",
+    "aliases": [
+      "Diatomaceous Earth"
+    ],
+    "about": "피지를 빨아들이거나 각질을 밀어 내는 고운 흙이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "아이소프로필알코올",
+    "aliases": [
+      "Isopropyl Alcohol"
+    ],
+    "about": "빨리 마르는 알코올이에요. 다른 성분을 녹이는 데 써요.",
+    "papers": []
+  },
+  {
+    "ingredient": "2,3-부탄다이올",
+    "aliases": [
+      "2,3-Butanediol"
+    ],
+    "about": "수분을 붙잡고 다른 성분을 녹여요.",
+    "papers": []
+  },
+  {
+    "ingredient": "말라카이트추출물",
+    "aliases": [
+      "Malachite Extract"
+    ],
+    "about": "말라카이트라는 초록색 광물에서 얻은 성분이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "팥추출물",
+    "aliases": [
+      "Phaseolus Angularis Seed Extract"
+    ],
+    "about": "팥에서 뽑은 식물 추출물이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "정향추출물",
+    "aliases": [
+      "Eugenia Caryophyllus (Clove) Flower Extract"
+    ],
+    "about": "정향에서 뽑은 식물 추출물이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "하이드롤라이즈드소듐하이알루로네이트",
+    "aliases": [
+      "Hydrolyzed Sodium Hyaluronate"
+    ],
+    "about": "히알루론산을 잘게 자른 보습 성분이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "클로렐라추출물",
+    "aliases": [
+      "Chlorella Vulgaris Extract"
+    ],
+    "about": "아주 작은 바닷말 무리에서 뽑은 보습 성분이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "아스퍼질러스발효물",
+    "aliases": [
+      "Aspergillus Ferment"
+    ],
+    "about": "누룩곰팡이로 발효시켜 얻은 성분이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "모나스커스/쌀발효물",
+    "aliases": [
+      "Monascus/Rice Ferment"
+    ],
+    "about": "쌀을 붉은 누룩으로 발효시켜 얻은 성분이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "효모/쌀발효여과물",
+    "aliases": [
+      "Saccharomyces/Rice Ferment Filtrate"
+    ],
+    "about": "쌀을 효모로 발효시켜 거른 물이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "락토바실러스/호박발효추출물",
+    "aliases": [
+      "Lactobacillus/Pumpkin Ferment Extract"
+    ],
+    "about": "호박을 유산균으로 발효시켜 뽑은 성분이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "효모/자일리눔/홍차발효물",
+    "aliases": [
+      "Saccharomyces/Xylinum/Black Tea Ferment"
+    ],
+    "about": "홍차를 발효시켜 얻은 성분이에요. 콤부차와 비슷해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "노랑만병초잎추출물",
+    "aliases": [
+      "Rhododendron Chrysanthum Leaf Extract"
+    ],
+    "about": "노랑만병초 잎에서 뽑은 식물 추출물이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "송이버섯추출물",
+    "aliases": [
+      "Tricholoma Matsutake Extract"
+    ],
+    "about": "송이버섯에서 뽑은 보습 성분이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "프럭탄",
+    "aliases": [
+      "Fructan"
+    ],
+    "about": "식물에 든 당이에요. 수분을 붙잡아요.",
+    "papers": []
+  },
+  {
+    "ingredient": "레티닐팔미테이트",
+    "aliases": [
+      "Retinyl Palmitate"
+    ],
+    "about": "비타민A 무리의 성분이에요. 액티브라서 쓴 날을 챙겨야 해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "레티닐아세테이트",
+    "aliases": [
+      "Retinyl Acetate"
+    ],
+    "about": "비타민A 무리의 성분이에요. 액티브라서 쓴 날을 챙겨야 해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "3-O-에틸아스코빅애씨드",
+    "aliases": [
+      "3-O-Ethyl Ascorbic Acid",
+      "에틸아스코빅애씨드",
+      "에틸아스코빌에터",
+      "Ethyl Ascorbic Acid",
+      "Ethyl Ascorbyl Ether"
+    ],
+    "about": "비타민C를 덜 변하게 바꾼 성분이에요. 액티브라서 쓴 날을 챙겨야 해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "소듐아스코빌포스페이트",
+    "aliases": [
+      "Sodium Ascorbyl Phosphate"
+    ],
+    "about": "비타민C를 덜 변하게 바꾼 성분이에요. 액티브라서 쓴 날을 챙겨야 해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "아스코빌팔미테이트",
+    "aliases": [
+      "Ascorbyl Palmitate"
+    ],
+    "about": "비타민C를 기름에 녹게 바꾼 성분이에요. 기름이 변하지 않게도 해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "베타인살리실레이트",
+    "aliases": [
+      "Betaine Salicylate"
+    ],
+    "about": "BHA와 비슷한 각질 관리 성분이에요. 액티브라서 쓴 날을 챙겨야 해요.",
+    "papers": []
+  },
+  {
+    "ingredient": "유비퀴논",
+    "aliases": [
+      "Ubiquinone",
+      "Coenzyme Q10",
+      "코엔자임큐텐"
+    ],
+    "about": "코큐텐이라고도 불러요. 몸에도 있는 항산화 성분이에요.",
+    "papers": []
+  },
+  {
+    "ingredient": "알부틴",
+    "aliases": [
+      "Arbutin",
+      "Beta-Arbutin",
+      "베타-알부틴"
+    ],
+    "about": "월귤에 든 성분이에요. 색소가 고민일 때 쓰는 제품에 많이 넣어요.",
+    "papers": []
   }
 ]
