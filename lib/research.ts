@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { CATEGORIES, CLEANSER_TYPES, type FoundProduct } from "./product.ts";
+import { CATEGORIES, CLEANSER_TYPES, type Category, type FoundProduct } from "./product.ts";
 import type { SkinState } from "./skin-states.ts";
 import { isMedicine } from "./understand.ts";
 
@@ -259,6 +259,16 @@ const KINDS: [RegExp, string][] = [
 ];
 const kindOf = (name: string) => KINDS.find(([pattern]) => pattern.test(name))?.[1] ?? null;
 
+/** 이름으로 짐작한 제품 종류. "스킨1004 앰플"처럼 브랜드에 든 말보다 뒤에 적힌 말을 믿는다. */
+export function categoryOf(name: string): Category | null {
+  const whole = kindOf(name);
+  const kind =
+    whole === "클렌징" || whole === "선크림"
+      ? whole
+      : name.split(/\s+/).reverse().map(kindOf).find((kind) => kind !== null);
+  return CATEGORIES.find((category) => category === kind) ?? null;
+}
+
 /** 적은 이름에 종류가 없는데 찾은 제품의 종류가 갈리면, 하나로 정할 수 없다 */
 export function isAmbiguous(name: string, products: string[]): boolean {
   if (kindOf(name)) return false;
@@ -488,6 +498,7 @@ export function handoverOf(
   const list: string[] = [];
   if (hasPhotoIngredients && (report.found || report.candidates.length === 0)) {
     // 성분을 이미 사진에서 읽었으니 웹에서 못 찾아도 등록할 수 있다
+    if (blocked && !report.found) list.push(`${blocked} 사진에서 읽은 내용으로 채웠어요.`);
   } else if (blocked && report.ingredients.length === 0) {
     list.push(`${blocked} 잠시 뒤 다시 찾거나 직접 적어 주세요.`);
   } else if (!report.found) {
@@ -509,7 +520,7 @@ export function handoverOf(
     list.push("약으로 보여요. 쓰는 간격은 설명서나 처방대로 직접 적어 주세요.");
   }
   if (outcome === "budget") list.push("정해 둔 만큼 찾아보고 멈췄어요. 빠진 내용이 있을 수 있어요.");
-  if (outcome === "stalled") list.push("더 찾아도 새로운 자료가 나오지 않아서 멈췄어요.");
+  if (outcome === "stalled" && !blocked) list.push("더 찾아도 새로운 자료가 나오지 않아서 멈췄어요.");
   if (outcome === "rejected" && problems.length > 0) {
     list.push("점검을 통과하지 못한 내용은 빼고 적었어요. 빈 곳을 확인해 주세요.");
   }
