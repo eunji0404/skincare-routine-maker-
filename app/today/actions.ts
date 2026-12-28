@@ -1,6 +1,6 @@
 "use server";
 
-import { canUseAi } from "@/lib/access";
+import { takeAiTurn } from "@/lib/access";
 import type { Time } from "@/lib/actives";
 import { activeStore } from "@/lib/actives-db";
 import { dailyLogStore } from "@/lib/daily-logs-db";
@@ -89,13 +89,11 @@ export async function recommend(input: {
     const cleansers = products.filter(({ id }) => input.cleanserIds.includes(id));
 
     let choices: (AiChoice | null)[] = plans.map(() => null);
-    if (await canUseAi()) {
-      try {
-        choices = await chooseWithAi(plans, states, cleansers);
-      } catch (error) {
-        // AI가 안 되어도 규칙으로 고른 루틴은 보여 준다
-        console.error("AI 추천 실패, 규칙으로 대신함:", error);
-      }
+    try {
+      if (await takeAiTurn()) choices = await chooseWithAi(plans, states, cleansers);
+    } catch (error) {
+      // AI가 안 되어도 규칙으로 고른 루틴은 보여 준다
+      console.error("AI 추천 실패, 규칙으로 대신함:", error);
     }
 
     return {

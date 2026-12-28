@@ -3,8 +3,9 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import { cookies } from "next/headers";
 import { addDays, todayIso } from "./date";
+import { fileTable, isUuid, supabase, type JsonTable } from "./db";
 import { exampleData } from "./example-data";
-import { fileTable, isUuid, supabase, type JsonTable, type TableName } from "./storage";
+import type { TableName } from "./storage";
 
 /**
  * 예시 화장대에서 바꾼 내용을 두는 곳.

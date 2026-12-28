@@ -110,3 +110,90 @@ create table if not exists public.agent_runs (
 alter table public.agent_runs enable row level security;
 revoke all on public.agent_runs from anon, authenticated;
 grant select, insert, update, delete on public.agent_runs to service_role;
+
+-- 소셜 로그인 추가: 가입한 사람. 이메일과 비밀번호는 저장하지 않는다.
+create table if not exists public.users (
+  id uuid primary key default gen_random_uuid(),
+  provider text not null check (provider in ('kakao', 'naver', 'google')),
+  -- 그 회사가 정한 이 사람의 번호
+  provider_id text not null,
+  name text,
+  created_at timestamptz not null default now(),
+  unique (provider, provider_id)
+);
+
+alter table public.users enable row level security;
+revoke all on public.users from anon, authenticated;
+grant select, insert, update, delete on public.users to service_role;
+
+-- 제품과 기록마다 주인을 적는다. 비어 있으면 로그인을 켜기 전에 저장한 것이다.
+-- 탈퇴하면 그 사람의 줄도 함께 지워진다.
+alter table public.products
+  add column if not exists user_id uuid references public.users (id) on delete cascade;
+alter table public.product_uses
+  add column if not exists user_id uuid references public.users (id) on delete cascade;
+alter table public.active_settings
+  add column if not exists user_id uuid references public.users (id) on delete cascade;
+alter table public.daily_logs
+  add column if not exists user_id uuid references public.users (id) on delete cascade;
+alter table public.agent_runs
+  add column if not exists user_id uuid references public.users (id) on delete cascade;
+
+create index if not exists products_user on public.products (user_id);
+create index if not exists product_uses_user on public.product_uses (user_id, date);
+create index if not exists agent_runs_user on public.agent_runs (user_id, started_at);
+
+-- 액티브 설정과 하루 기록은 사람마다 한 줄씩 둔다
+alter table public.active_settings drop constraint if exists active_settings_pkey;
+create unique index if not exists active_settings_user
+  on public.active_settings (user_id, active_name) nulls not distinct;
+alter table public.daily_logs drop constraint if exists daily_logs_pkey;
+create unique index if not exists daily_logs_user
+  on public.daily_logs (user_id, date) nulls not distinct;
+
+-- 로그인을 켜기 전에 저장한 것을 한 사람에게 옮긴다. 그 사람에게 이미 있는 줄은 그대로 둔다.
+create or replace function public.move_old_rows(new_owner uuid)
+returns void language sql set search_path = '' as $$
+  update public.products set user_id = new_owner where user_id is null;
+  update public.product_uses set user_id = new_owner where user_id is null;
+  update public.agent_runs set user_id = new_owner where user_id is null;
+  update public.active_settings old set user_id = new_owner
+    where user_id is null and not exists (
+      select 1 from public.active_settings mine
+      where mine.user_id = new_owner and mine.active_name = old.active_name
+    );
+  update public.daily_logs old set user_id = new_owner
+    where user_id is null and not exists (
+      select 1 from public.daily_logs mine
+      where mine.user_id = new_owner and mine.date = old.date
+    );
+$$;
+
+-- 한 사람이 하루에 AI를 부른 횟수. 무료 한도를 한 사람이 다 쓰지 않게 센다.
+create table if not exists public.ai_turns (
+  user_id uuid not null references public.users (id) on delete cascade,
+  date date not null,
+  count int not null,
+  primary key (user_id, date)
+);
+
+alter table public.ai_turns enable row level security;
+revoke all on public.ai_turns from anon, authenticated;
+grant select, insert, update, delete on public.ai_turns to service_role;
+
+-- 한 번 세고, 하루에 쓸 수 있는 횟수(most)를 넘었으면 false를 돌려준다
+create or replace function public.take_ai_turn(who uuid, day date, most int)
+returns boolean language sql set search_path = '' as $$
+  insert into public.ai_turns as t (user_id, date, count) values (who, day, 1)
+  on conflict (user_id, date) do update set count = t.count + 1
+  returning t.count <= most;
+$$;
+
+-- 두 함수도 앱 서버만 부를 수 있다
+revoke execute on function public.move_old_rows(uuid) from public, anon, authenticated;
+revoke execute on function public.take_ai_turn(uuid, date, int) from public, anon, authenticated;
+grant execute on function public.move_old_rows(uuid) to service_role;
+grant execute on function public.take_ai_turn(uuid, date, int) to service_role;
+
+-- 바뀐 표를 앱이 바로 알아보게 한다
+notify pgrst, 'reload schema';

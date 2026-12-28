@@ -1,4 +1,4 @@
-import { enterExample } from "@/app/unlock/actions";
+import { enterExample } from "@/app/login/actions";
 import { inExample } from "@/lib/access";
 
 /** 내 화장대에서 예시 화장대로 가는 버튼 */

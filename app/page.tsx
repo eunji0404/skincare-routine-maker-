@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { connection } from "next/server";
+import { AccountLink } from "@/components/account-link";
 import { Bottle } from "@/components/bottle";
 import { primaryButton, secondaryButton } from "@/components/button-style";
 import { ExampleLink } from "@/components/example-link";
@@ -44,7 +45,10 @@ export default async function HomePage() {
     <>
       <div className="bg-wall pb-6">
         <Wall>
-          <p className="text-[15px] text-sub">{formatToday()}</p>
+          <div className="flex items-center justify-between">
+            <p className="text-[15px] text-sub">{formatToday()}</p>
+            <AccountLink />
+          </div>
           <h1 className="emph mt-2 text-[29px] leading-snug tracking-tight">
             오늘은
             <br />

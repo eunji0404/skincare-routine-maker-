@@ -43,6 +43,34 @@ Secret key는 데이터를 모두 읽고 지울 수 있는 열쇠입니다. 채�
 - 무료 등급으로 보낸 내용은 Google이 서비스를 개선하는 데 쓸 수 있습니다. 앱의 제품 추가 화면에도 적어 두었습니다.
 - Gemini의 Google 검색 기능은 무료 등급에서 쓸 수 없어서 Tavily를 따로 붙였습니다.
 
+## 소셜 로그인 켜기
+
+카카오, 네이버, 구글로 로그인하면 사람마다 자기 화장대가 생깁니다. 처음 로그인할 때 가입도 함께 됩니다. 키를 넣은 회사의 버튼만 나오니 하나씩 붙여도 됩니다.
+
+1. `supabase/schema.sql`의 최신 내용을 **SQL Editor**에서 다시 실행합니다. 저장한 제품은 지워지지 않습니다. 로그인을 켜지 않더라도 이 버전부터는 꼭 필요합니다.
+2. 앱 폴더의 터미널에서 아래 명령을 한 번 실행합니다. 로그인 쿠키를 잠그는 `AUTH_SECRET`이 `.env.local`에 적힙니다.
+
+   ```bash
+   printf '\nAUTH_SECRET=%s\n' "$(openssl rand -base64 33)" >> .env.local
+   ```
+
+3. 아래에서 받은 ID와 Secret을 `.env.local`에 넣고 앱을 껐다 켭니다.
+
+| | 키를 만드는 곳 | 콜백 주소 | `.env.local`에 넣을 이름 |
+|---|---|---|---|
+| 구글 | [Google Cloud](https://console.cloud.google.com/auth/clients) | `http://localhost:3000/api/auth/callback/google` | `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET` |
+| 카카오 | [Kakao Developers](https://developers.kakao.com/console/app) | `http://localhost:3000/api/auth/callback/kakao` | `AUTH_KAKAO_ID`, `AUTH_KAKAO_SECRET` |
+| 네이버 | [NAVER Developers](https://developers.naver.com/apps) | `http://localhost:3000/api/auth/callback/naver` | `AUTH_NAVER_ID`, `AUTH_NAVER_SECRET` |
+
+- **구글**: OAuth 클라이언트를 **웹 애플리케이션**으로 만들고, 콜백 주소를 **승인된 리디렉션 URI**에 넣습니다.
+- **카카오**: 앱을 만들고 **카카오 로그인 > 사용 설정**을 ON으로 바꿉니다. ID는 **앱 > 플랫폼 키**의 REST API 키이고, Secret은 그 키 안의 클라이언트 시크릿입니다. 콜백 주소는 리다이렉트 URI에 넣습니다. 이름을 받으려면 **동의항목**에서 닉네임을 켭니다. 이메일은 필요 없습니다.
+- **네이버**: 애플리케이션을 등록할 때 사용 API로 **네이버 로그인**을 고르고, 환경은 **PC 웹**, 콜백 주소는 Callback URL에 넣습니다. 검수를 받기 전에는 등록한 멤버만 로그인할 수 있습니다.
+- 배포한 뒤에는 세 곳에 `https://배포한주소/api/auth/callback/google` 같은 주소를 하나씩 더 넣습니다.
+
+회사마다 다른 계정이 됩니다. 카카오로 만든 화장대는 카카오로 로그인해야 보입니다. AI는 한 사람이 하루 30번까지 쓸 수 있습니다(`lib/access.ts`).
+
+로그인을 켜기 전에 저장한 제품은 홈의 **내 계정**에서 한 번 옮길 수 있습니다. 배포한 앱에서는 `APP_PASSWORD`를 넣어야 합니다.
+
 ## 예시 화장대
 
 내 화장대 맨 아래의 **예시 화장대 구경하기**를 누르면 지어낸 제품 12개와 2주 기록이 나옵니다. 화면 위에 예시라고 적힌 띠가 붙습니다.
@@ -59,9 +87,10 @@ Secret key는 데이터를 모두 읽고 지울 수 있는 열쇠입니다. 채�
 3. **Environment Variables**에 아래 다섯 개를 넣고 **Deploy**를 누릅니다.
    - `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `GEMINI_API_KEY`, `TAVILY_API_KEY`: `.env.local`과 같은 값
    - `APP_PASSWORD`: 새로 정한 12자 이상의 비밀번호
-4. 배포된 주소를 엽니다. 처음에는 예시 화장대가 보이고, **로그인**에서 비밀번호를 넣으면 내 화장대가 열립니다.
+   - 소셜 로그인을 켰으면 `AUTH_SECRET`과 `AUTH_`로 시작하는 ID, Secret도 넣습니다.
+4. 배포된 주소를 엽니다. 처음에는 예시 화장대가 보이고, **로그인**을 하면 내 화장대가 열립니다. 소셜 로그인 키가 없으면 비밀번호로 엽니다.
 
-비밀번호를 모르는 사람은 예시만 볼 수 있고, AI 기능도 쓸 수 없습니다. 값을 나중에 바꿨다면 Vercel에서 다시 배포해야 적용됩니다.
+로그인하지 않은 사람은 예시만 볼 수 있고, AI 기능도 쓸 수 없습니다. 값을 나중에 바꿨다면 Vercel에서 다시 배포해야 적용됩니다.
 
 ## 발표 시연 순서
 
@@ -125,4 +154,5 @@ Secret key는 데이터를 모두 읽고 지울 수 있는 열쇠입니다. 채�
 - [x] 추가: 조사 Agent, 성분 논문 근거, 조사 기록, 평가 도구
 - [x] 추가: 어제 루틴 피드백(홈에서 피부 상태를 한 번만 고르면 추천에도 쓰임)
 - [x] 추가: AI로 찾기 빠르게, 맞음/틀림 확인, 성분 데이터베이스와 RAG
+- [x] 추가: 카카오, 네이버, 구글 로그인과 사람마다 따로 쓰는 화장대
 - [ ] 8단계: 배포, 시연 녹화

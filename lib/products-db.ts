@@ -2,8 +2,9 @@ import "server-only";
 
 import { randomUUID } from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { isUuid, type JsonTable } from "./db";
 import type { Product, ProductInput } from "./product";
-import { isUuid, openStorage, type JsonTable } from "./storage";
+import { openStorage, type Mine } from "./storage";
 
 /** 제품을 읽고 쓰는 곳. 어디에 저장할지는 lib/storage.ts 가 정한다. */
 type Store = {
@@ -15,36 +16,52 @@ type Store = {
 };
 
 export async function productStore(): Promise<Store> {
-  const { client, table } = await openStorage();
-  return client ? supabaseStore(client) : jsonStore(table("products"));
+  const { client, userId, mine, table } = await openStorage();
+  return client ? supabaseStore(client, userId, mine) : jsonStore(table("products"));
 }
 
-function supabaseStore(client: SupabaseClient): Store {
+function supabaseStore(
+  client: SupabaseClient,
+  user_id: string | null,
+  mine: Mine,
+): Store {
   const table = client.from("products");
 
   return {
     async list() {
-      const { data, error } = await table.select("*").order("created_at");
+      const { data, error } = await table.select("*").filter(...mine).order("created_at");
       if (error) throw new Error(error.message);
       return data as Product[];
     },
     async get(id) {
       if (!isUuid(id)) return null;
-      const { data, error } = await table.select("*").eq("id", id).maybeSingle();
+      const { data, error } = await table
+        .select("*")
+        .filter(...mine)
+        .eq("id", id)
+        .maybeSingle();
       if (error) throw new Error(error.message);
       return data as Product | null;
     },
     async create(input) {
-      const { data, error } = await table.insert(input).select("id").single();
+      const { data, error } = await table
+        .insert({ ...input, user_id })
+        .select("id")
+        .single();
       if (error) throw new Error(error.message);
       return data.id as string;
     },
     async update(id, input) {
-      const { error } = await table.update(input).eq("id", id).select("id").single();
+      const { error } = await table
+        .update(input)
+        .filter(...mine)
+        .eq("id", id)
+        .select("id")
+        .single();
       if (error) throw new Error(error.message);
     },
     async remove(id) {
-      const { error } = await table.delete().eq("id", id);
+      const { error } = await table.delete().filter(...mine).eq("id", id);
       if (error) throw new Error(error.message);
     },
   };
