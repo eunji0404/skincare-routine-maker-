@@ -3,6 +3,7 @@ import "@fontsource-variable/pretendard/index.css";
 import "./globals.css";
 import { BottomNav } from "@/components/bottom-nav";
 import { ExampleBar } from "@/components/example-bar";
+import { usesSocialLogin } from "@/lib/access";
 
 export const metadata: Metadata = {
   title: "내 화장대",
@@ -25,7 +26,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <ExampleBar />
           {children}
         </main>
-        <BottomNav />
+        <BottomNav hasAccounts={usesSocialLogin()} />
       </body>
     </html>
   );

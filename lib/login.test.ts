@@ -26,3 +26,8 @@ test("오류가 없으면 안내 문구도 없다", () => {
   assert.equal(loginProblem(undefined), null);
   assert.match(loginProblem("AccessDenied") ?? "", /다시/);
 });
+
+test("표가 없을 때와 키가 틀렸을 때를 구분해서 알린다", () => {
+  assert.match(loginProblem("NoTable") ?? "", /schema\.sql/);
+  assert.match(loginProblem("Configuration") ?? "", /키/);
+});

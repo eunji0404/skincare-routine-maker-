@@ -14,28 +14,35 @@ const TABS = [
     icon: "M9 5H6v15.5h12V5h-3M9 3.5h6V7H9zM9 11.5h6M9 15.5h4" },
 ];
 
-export function BottomNav() {
+// 로그인하지 않았으면 이 화면이 로그인 화면으로 보낸다
+const ACCOUNT_TAB = { href: "/account", label: "내 계정",
+  icon: "M8 8a4 4 0 1 0 8 0a4 4 0 1 0-8 0M4.5 20.5c0-4 3.2-6 7.5-6s7.5 2 7.5 6z" };
+
+/** hasAccounts: 소셜 로그인을 켰는지. 켜지 않았으면 계정이 없으니 내 계정 탭을 뺀다. */
+export function BottomNav({ hasAccounts }: { hasAccounts: boolean }) {
   const pathname = usePathname();
+  const tabs = hasAccounts ? [...TABS, ACCOUNT_TAB] : TABS;
 
   return (
     <nav
       aria-label="주요 메뉴"
       className="fixed inset-x-0 bottom-0 mx-auto max-w-md border-t border-line bg-paper pb-[env(safe-area-inset-bottom)]"
     >
-      <ul className="flex justify-between px-3">
-        {TABS.map((tab) => {
+      <ul className="flex justify-between px-2">
+        {tabs.map((tab) => {
           // 홈은 "/"와 액티브 화면에서, 나머지는 하위 화면에서도 켜진 상태로 둔다
           const active =
             tab.href === "/"
               ? pathname === "/" || pathname.startsWith("/actives/")
-              : pathname === tab.href || pathname.startsWith(`${tab.href}/`);
+              : pathname === tab.href ||
+                (tab === ACCOUNT_TAB && pathname === "/login") || pathname.startsWith(`${tab.href}/`);
 
           return (
             <li key={tab.href}>
               <Link
                 href={tab.href}
                 aria-current={active ? "page" : undefined}
-                className={`flex h-17 min-w-16 flex-col items-center justify-center gap-1 px-2 text-[13px] ${
+                className={`flex h-17 min-w-14 flex-col items-center justify-center gap-1 px-0.5 whitespace-nowrap text-[13px] ${
                   active ? "emph text-rose" : "text-sub"
                 }`}
               >
