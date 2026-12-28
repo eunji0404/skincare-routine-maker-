@@ -7,6 +7,7 @@ import { auth } from "./auth";
 import { todayIso } from "./date";
 import { supabase } from "./db";
 import { readyProviders } from "./login";
+import type { SkinType } from "./skin-type";
 import { findUser, type User } from "./users-db";
 
 /**
@@ -24,6 +25,7 @@ import { findUser, type User } from "./users-db";
  */
 const OWNER_COOKIE = "owner";
 const EXAMPLE_COOKIE = "example";
+const SKIN_LATER_COOKIE = "skin_later";
 
 /** 한 사람이 하루에 AI를 부를 수 있는 횟수. 무료 한도를 한 사람이 다 쓰지 않게 한다. */
 const AI_PER_DAY = 30;
@@ -81,6 +83,26 @@ export async function showExample(on: boolean): Promise<void> {
   const store = await cookies();
   if (on) store.set(EXAMPLE_COOKIE, "1", cookieOptions);
   else store.delete(EXAMPLE_COOKIE);
+}
+
+/** 추천에 쓸 내 피부타입. 예시 화장대는 다른 사람의 것이니 쓰지 않는다. */
+export async function mySkinType(): Promise<SkinType | null> {
+  return (await inExample()) ? null : ((await currentUser())?.skin_type ?? null);
+}
+
+/** 피부타입 고르기를 먼저 보여 줄지. 전에 가입한 사람도 아직 고르지 않았으면 보여 준다. */
+export async function needsSkinChoice(): Promise<boolean> {
+  const user = await currentUser();
+  if (!user || user.skin_type || (await inExample())) return false;
+  return (await cookies()).get(SKIN_LATER_COOKIE)?.value !== user.id;
+}
+
+/** "나중에 할게요"를 누르면 일주일 동안 다시 묻지 않는다 */
+export async function postponeSkinChoice(userId: string): Promise<void> {
+  (await cookies()).set(SKIN_LATER_COOKIE, userId, {
+    ...cookieOptions,
+    maxAge: 60 * 60 * 24 * 7,
+  });
 }
 
 /** AI는 하루에 쓸 수 있는 횟수가 정해져 있으므로 주인만 쓴다 */

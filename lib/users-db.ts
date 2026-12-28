@@ -3,6 +3,7 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import { DbError, fileTable, isUuid, supabase } from "./db";
 import type { ProviderId } from "./login";
+import { readSkinType, type SkinType } from "./skin-type";
 
 /** 가입한 사람. 이메일이나 비밀번호는 저장하지 않는다. */
 export type User = {
@@ -12,9 +13,10 @@ export type User = {
   provider_id: string;
   /** 별명. 받지 못했으면 null */
   name: string | null;
+  /** 평소 피부타입. 아직 고르지 않았으면 null */
+  skin_type: SkinType | null;
 };
 
-const COLUMNS = "id, provider, provider_id, name";
 const file = () => fileTable<User>("users");
 
 /** 처음 온 사람이면 가입시키고, 온 적이 있으면 그 사람의 번호를 돌려준다 */
@@ -35,7 +37,13 @@ export async function signUp(
   }
   const users = await file().readAll();
   const old = users.find((u) => u.provider === provider && u.provider_id === provider_id);
-  const user = { id: old?.id ?? randomUUID(), provider, provider_id, name };
+  const user: User = {
+    id: old?.id ?? randomUUID(),
+    provider,
+    provider_id,
+    name,
+    skin_type: old?.skin_type ?? null,
+  };
   await file().writeAll([...users.filter((u) => u !== old), user]);
   return user.id;
 }
@@ -43,14 +51,30 @@ export async function signUp(
 export async function findUser(id: string): Promise<User | null> {
   if (!isUuid(id)) return null;
   const client = supabase();
-  if (!client) return (await file().readAll()).find((u) => u.id === id) ?? null;
+  if (!client) return readUser((await file().readAll()).find((u) => u.id === id));
   const { data, error } = await client
     .from("users")
-    .select(COLUMNS)
+    // skin_type 칸을 아직 만들지 않았어도 앱이 열리게 칸 이름을 적지 않는다
+    .select("*")
     .eq("id", id)
     .maybeSingle();
   if (error) throw new Error(error.message);
-  return data;
+  return readUser(data);
+}
+
+function readUser(row: User | null | undefined): User | null {
+  return row ? { ...row, skin_type: readSkinType(row.skin_type) } : null;
+}
+
+export async function setSkinType(id: string, skin_type: SkinType): Promise<void> {
+  const client = supabase();
+  if (client) {
+    const { error } = await client.from("users").update({ skin_type }).eq("id", id);
+    if (error) throw new Error(error.message);
+    return;
+  }
+  const users = await file().readAll();
+  await file().writeAll(users.map((u) => (u.id === id ? { ...u, skin_type } : u)));
 }
 
 /** 탈퇴. Supabase에서는 그 사람의 제품과 기록도 함께 지워진다. */

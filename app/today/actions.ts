@@ -1,6 +1,6 @@
 "use server";
 
-import { takeAiTurn } from "@/lib/access";
+import { mySkinType, takeAiTurn } from "@/lib/access";
 import type { Time } from "@/lib/actives";
 import { activeStore } from "@/lib/actives-db";
 import { dailyLogStore } from "@/lib/daily-logs-db";
@@ -15,6 +15,7 @@ import { chooseWithAi, type AiChoice } from "@/lib/routine-ai";
 import { papersFor, type LinkedPaper } from "@/lib/research";
 import { save } from "@/lib/save";
 import { SKIN_STATES, type SkinState } from "@/lib/skin-states";
+import { concernsOf } from "@/lib/skin-type";
 import { isMedicine } from "@/lib/understand";
 
 export type RoutineView = {
@@ -67,10 +68,11 @@ export async function recommend(input: {
   await keepFirstFeedback(states);
   try {
     const store = await activeStore();
-    const [products, uses, settings] = await Promise.all([
+    const [products, uses, settings, skin] = await Promise.all([
       productStore().then((store) => store.list()),
       store.uses(),
       store.settings(),
+      mySkinType(),
     ]);
     if (!products.some(({ category }) => category !== "클렌징")) {
       return { error: "내 화장대에 바를 제품을 먼저 등록해 주세요." };
@@ -81,6 +83,7 @@ export async function recommend(input: {
       uses,
       settings,
       states,
+      skin,
       cleanserIds: input.cleanserIds,
       waterOnly: input.waterOnly,
       today,
@@ -90,7 +93,7 @@ export async function recommend(input: {
 
     let choices: (AiChoice | null)[] = plans.map(() => null);
     try {
-      if (await takeAiTurn()) choices = await chooseWithAi(plans, states, cleansers);
+      if (await takeAiTurn()) choices = await chooseWithAi(plans, states, skin, cleansers);
     } catch (error) {
       // AI가 안 되어도 규칙으로 고른 루틴은 보여 준다
       console.error("AI 추천 실패, 규칙으로 대신함:", error);
@@ -99,7 +102,7 @@ export async function recommend(input: {
     return {
       result: {
         routines: plans.map((plan, i) => {
-          const steps = stepsOf(plan, choices[i]?.picks ?? plan.picks, states);
+          const steps = stepsOf(plan, choices[i]?.picks ?? plan.picks, states, skin);
           const recordedIds = uses
             .filter(({ date, time }) => date === plan.date && time === plan.time)
             .flatMap(({ product_id }) => product_id ?? []);
@@ -117,11 +120,11 @@ export async function recommend(input: {
               estimated: product.estimated,
               how,
             })),
-            reason: choices[i]?.reason ?? reasonOf(plan, steps, states, cleansers),
+            reason: choices[i]?.reason ?? reasonOf(plan, steps, states, skin, cleansers),
             papers: papersFor(
               steps.map(({ product }) => product),
               INGREDIENTS,
-              states,
+              concernsOf(states, skin),
             ),
             byAi: Boolean(choices[i]),
             resting: plan.resting,

@@ -4,6 +4,7 @@ import type { ActiveSetting, Use } from "./actives.ts";
 import type { Product } from "./product.ts";
 import { checkPicks, planRoutines, reasonOf, stepsOf, type RoutineInput } from "./routine.ts";
 import type { SkinState } from "./skin-states.ts";
+import type { Sensitivity, SkinType } from "./skin-type.ts";
 
 const TODAY = "2026-12-23";
 const make = (id: string, category: Product["category"], more: Partial<Product> = {}): Product => ({
@@ -56,6 +57,7 @@ const plan = (states: SkinState[], more: Partial<RoutineInput> = {}) =>
     uses: [],
     settings: every(2, "레티노이드", "AHA", "비타민C"),
     states,
+    skin: null,
     cleanserIds: [],
     waterOnly: false,
     today: TODAY,
@@ -75,13 +77,13 @@ test("속은 건조하고 겉은 번들거리면 쫀쫀한 토너를 얇게, 크
   const states: SkinState[] = ["건조", "번들거림"];
   const [am] = plan(states);
   assert.deepEqual([am.picks.토너, am.picks.보습], ["쫀쫀토너", "젤크림"]);
-  const toner = stepsOf(am, am.picks, states).find(({ product }) => product.id === "쫀쫀토너");
+  const toner = stepsOf(am, am.picks, states, null).find(({ product }) => product.id === "쫀쫀토너");
   assert.equal(toner?.how, "얇게 한 겹만 발라요");
 });
 
 test("바르는 순서를 지키고 선크림은 아침 마지막에만 넣는다", () => {
   const [am, pm] = plan(["괜찮음"]);
-  const order = names(stepsOf(am, am.picks, ["괜찮음"]).map(({ product }) => product));
+  const order = names(stepsOf(am, am.picks, ["괜찮음"], null).map(({ product }) => product));
   assert.equal(order.at(-1), "선크림");
   assert.equal(pm.sunscreen, null);
 });
@@ -130,7 +132,7 @@ test("약은 루틴에 넣지 않고, 겹칠 수 있는 액티브도 뺀다", ()
   const medicine = make("디페린 겔", "기타", { actives: ["레티노이드"], ingredients: ["아다팔렌"] });
   const [am, pm] = plan(["괜찮음"], { products: [...VANITY, medicine] });
   for (const p of [am, pm]) {
-    const ids = names(stepsOf(p, p.picks, ["괜찮음"]).map(({ product }) => product));
+    const ids = names(stepsOf(p, p.picks, ["괜찮음"], null).map(({ product }) => product));
     assert.ok(!ids.includes("디페린 겔") && !ids.includes("레티놀") && !ids.includes("아하"));
   }
   assert.match(pm.resting.find(({ active }) => active === "AHA")!.reason, /확인해 주세요/);
@@ -159,9 +161,9 @@ test("AI가 후보에 없는 제품을 고르면 받아들이지 않는다", () 
 
 test("제품이 거의 없어도 멈추지 않고 이유를 쓴다", () => {
   const [am] = plan(["트러블"], { products: [make("크림", "크림")] });
-  const steps = stepsOf(am, am.picks, ["트러블"]);
+  const steps = stepsOf(am, am.picks, ["트러블"], null);
   assert.equal(steps.length, 1);
-  assert.match(reasonOf(am, steps, ["트러블"], []), /트러블이 있는 날/);
+  assert.match(reasonOf(am, steps, ["트러블"], null, []), /트러블이 있는 날/);
   assert.match(am.notes.join(), /선크림/);
 });
 
@@ -169,7 +171,72 @@ test("추천 이유를 자연스러운 말로 쓴다", () => {
   const states: SkinState[] = ["건조"];
   const [am] = plan(states, { settings: [] });
   assert.equal(
-    reasonOf(am, stepsOf(am, am.picks, states), states, []),
+    reasonOf(am, stepsOf(am, am.picks, states, null), states, null, []),
     "건조한 날이라 쫀쫀한 토너와 묵직한 크림을 골랐어요.",
+  );
+});
+
+const type = (base: SkinType["base"], sensitivity: Sensitivity = "낮음"): SkinType => ({
+  base,
+  sensitivity,
+});
+const picked = (states: SkinState[], skin: SkinType) => {
+  const [am] = plan(states, { skin });
+  return [am.picks.토너, am.picks.보습];
+};
+
+test("평소 같은 날에는 피부타입에 따라 토너와 크림이 달라진다", () => {
+  assert.deepEqual(picked(["괜찮음"], type("건성")), ["쫀쫀토너", "무거운크림"]);
+  assert.deepEqual(picked(["괜찮음"], type("지성")), ["물토너", "젤크림"]);
+  assert.deepEqual(picked(["괜찮음"], type("수부지")), ["쫀쫀토너", "젤크림"]);
+});
+
+test("오늘 고른 피부 상태가 피부타입보다 먼저다", () => {
+  assert.deepEqual(picked(["건조"], type("지성")), ["쫀쫀토너", "무거운크림"]);
+  assert.deepEqual(picked(["번들거림"], type("건성")), ["물토너", "젤크림"]);
+});
+
+test("불편한 날에도 비슷하게 맞는 제품끼리는 피부타입이 순서를 가른다", () => {
+  const products = [make("보통", "크림", feel(3, 4, 3)), make("묵직", "크림", feel(5, 5, 5))];
+  const cream = (base: SkinType["base"]) =>
+    plan(["건조"], { products, skin: type(base) })[0].picks.보습;
+  assert.deepEqual([cream("건성"), cream("지성")], ["묵직", "보통"]);
+});
+
+test("민감도가 높다고 액티브를 늘 쉬게 하지는 않고, 적은 양부터 바르게 한다", () => {
+  const skin = type("복합성", "높음");
+  const [am] = plan(["괜찮음"], { skin });
+  assert.deepEqual(names(am.actives), ["비타씨"]);
+  const step = stepsOf(am, am.picks, ["괜찮음"], skin).find(({ product }) => product.id === "비타씨");
+  assert.equal(step?.how, "적은 양부터 발라요");
+});
+
+test("민감도가 높으면 수분, 진정 쪽 세럼이 있을 때 그것을 고른다", () => {
+  const products = [
+    make("그냥세럼", "세럼", feel(3, 3, 2)),
+    make("순한세럼", "세럼", { ...feel(2, 4, 2), ingredients: ["정제수", "글리세린", "소듐하이알루로네이트", "판테놀"] }),
+  ];
+  const serum = (sensitivity: Sensitivity) =>
+    plan(["괜찮음"], { products, skin: type("복합성", sensitivity) })[0].picks.세럼;
+  assert.deepEqual([serum("낮음"), serum("높음")], ["그냥세럼", "순한세럼"]);
+});
+
+test("민감도가 높을수록 예민한 날에 맞는 발림감 쪽으로 옮겨 간다", () => {
+  const products = [
+    make("가벼움", "크림", feel(2, 2, 1)),
+    make("조금순함", "크림", feel(2.15, 2.3, 1.3)),
+    make("순함", "크림", feel(2.35, 2.7, 1.7)),
+  ];
+  const cream = (sensitivity: Sensitivity) =>
+    plan(["괜찮음"], { products, skin: type("지성", sensitivity) })[0].picks.보습;
+  assert.deepEqual([cream("낮음"), cream("보통"), cream("높음")], ["가벼움", "조금순함", "순함"]);
+});
+
+test("평소 같은 날의 이유에는 피부타입을 쓴다", () => {
+  const skin = type("지성");
+  const [am] = plan(["괜찮음"], { skin, settings: [] });
+  assert.equal(
+    reasonOf(am, stepsOf(am, am.picks, ["괜찮음"], skin), ["괜찮음"], skin, []),
+    "평소 같은 날이라 지성 피부에 맞춰 물 같은 토너와 가벼운 크림을 골랐어요.",
   );
 });

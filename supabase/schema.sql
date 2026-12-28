@@ -126,6 +126,10 @@ alter table public.users enable row level security;
 revoke all on public.users from anon, authenticated;
 grant select, insert, update, delete on public.users to service_role;
 
+-- 피부타입 추가: 평소 피부타입과 민감도. 아직 고르지 않았으면 비어 있다.
+alter table public.users
+  add column if not exists skin_type jsonb;
+
 -- 제품과 기록마다 주인을 적는다. 비어 있으면 로그인을 켜기 전에 저장한 것이다.
 -- 탈퇴하면 그 사람의 줄도 함께 지워진다.
 alter table public.products
