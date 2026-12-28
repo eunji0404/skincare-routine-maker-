@@ -14,7 +14,6 @@ const TABS = [
     icon: "M9 5H6v15.5h12V5h-3M9 3.5h6V7H9zM9 11.5h6M9 15.5h4" },
 ];
 
-// 로그인하지 않았으면 이 화면이 로그인 화면으로 보낸다
 const ACCOUNT_TAB = { href: "/account", label: "내 계정",
   icon: "M8 8a4 4 0 1 0 8 0a4 4 0 1 0-8 0M4.5 20.5c0-4 3.2-6 7.5-6s7.5 2 7.5 6z" };
 
@@ -34,8 +33,7 @@ export function BottomNav({ hasAccounts }: { hasAccounts: boolean }) {
           const active =
             tab.href === "/"
               ? pathname === "/" || pathname.startsWith("/actives/")
-              : pathname === tab.href ||
-                (tab === ACCOUNT_TAB && pathname === "/login") || pathname.startsWith(`${tab.href}/`);
+              : pathname === tab.href || pathname.startsWith(`${tab.href}/`);
 
           return (
             <li key={tab.href}>

@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
+import { redirect, unstable_rethrow } from "next/navigation";
 import { parseProductForm } from "@/lib/product";
 import { productStore } from "@/lib/products-db";
 
@@ -19,6 +19,8 @@ export async function saveProduct(
     if (savedId) await store.update(savedId, parsed.input);
     else savedId = await store.create(parsed.input);
   } catch (error) {
+    // 로그인이 풀렸으면 로그인 화면으로 간다
+    unstable_rethrow(error);
     console.error("제품 저장 실패:", error);
     return { error: "저장하지 못했어요. 잠시 뒤 다시 눌러 주세요." };
   }
@@ -31,6 +33,8 @@ export async function deleteProduct(id: string): Promise<{ error: string }> {
   try {
     await (await productStore()).remove(id);
   } catch (error) {
+    // 로그인이 풀렸으면 로그인 화면으로 간다
+    unstable_rethrow(error);
     console.error("제품 삭제 실패:", error);
     return { error: "삭제하지 못했어요. 잠시 뒤 다시 눌러 주세요." };
   }

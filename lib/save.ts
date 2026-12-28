@@ -1,6 +1,7 @@
 import "server-only";
 
 import { revalidatePath } from "next/cache";
+import { unstable_rethrow } from "next/navigation";
 
 export type SaveResult = { error?: string };
 
@@ -9,6 +10,8 @@ export async function save(work: () => Promise<void>): Promise<SaveResult> {
   try {
     await work();
   } catch (error) {
+    // 로그인이 풀렸으면 로그인 화면으로 간다
+    unstable_rethrow(error);
     console.error("기록 저장 실패:", error);
     return {
       error: String(error).includes("schema cache")

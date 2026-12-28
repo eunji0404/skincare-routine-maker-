@@ -15,7 +15,7 @@ import { findUser, type User } from "./users-db";
  * 곳이 모두 여기를 거친다.
  *
  * - 주인: 내 화장대와 AI를 쓴다. 원하면 예시 화장대로 바꿔 볼 수 있다.
- * - 손님: 예시 화장대만 쓴다.
+ * - 손님: 로그인 화면만 본다.
  *
  * 소셜 로그인 키를 넣었으면 로그인한 사람마다 자기 화장대의 주인이다.
  *
@@ -75,7 +75,7 @@ export function canMoveOld(attempt: string): boolean {
 }
 
 export async function inExample(): Promise<boolean> {
-  return !(await isOwner()) || (await cookies()).has(EXAMPLE_COOKIE);
+  return (await isOwner()) && (await cookies()).has(EXAMPLE_COOKIE);
 }
 
 /** 주인이 내 화장대와 예시 화장대를 오간다 */

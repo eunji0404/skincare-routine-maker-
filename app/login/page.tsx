@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Wall } from "@/components/wall";
-import { usesSocialLogin } from "@/lib/access";
+import { isOwner, usesSocialLogin } from "@/lib/access";
 import { loginProblem, readyProviders } from "@/lib/login";
 import { PasswordForm } from "./password-form";
 import { SocialButtons } from "./social-buttons";
@@ -11,13 +12,14 @@ export const metadata: Metadata = { title: "로그인" };
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   // 배포한 뒤에 넣은 키도 읽는다
   await connection();
+  if (await isOwner()) redirect("/");
   if (!usesSocialLogin()) {
     return (
       <>
         <Wall>
           <h1 className="emph text-[29px] tracking-tight">내 화장대 열기</h1>
           <p className="mt-2 pb-7 leading-relaxed text-sub">
-            화장대 주인만 열 수 있어요. 예시 화장대는 비밀번호 없이 쓸 수 있어요.
+            화장대 주인만 열 수 있어요.
           </p>
         </Wall>
         <div className="px-6 pt-7">

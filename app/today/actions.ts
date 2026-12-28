@@ -1,5 +1,6 @@
 "use server";
 
+import { unstable_rethrow } from "next/navigation";
 import { mySkinType, takeAiTurn } from "@/lib/access";
 import type { Time } from "@/lib/actives";
 import { activeStore } from "@/lib/actives-db";
@@ -152,6 +153,8 @@ export async function recommend(input: {
       },
     };
   } catch (error) {
+    // 로그인이 풀렸으면 로그인 화면으로 간다
+    unstable_rethrow(error);
     console.error("루틴 추천 실패:", error);
     return { error: "루틴을 짜지 못했어요. 잠시 뒤 다시 눌러 주세요." };
   }

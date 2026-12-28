@@ -3,7 +3,7 @@ import "@fontsource-variable/pretendard/index.css";
 import "./globals.css";
 import { BottomNav } from "@/components/bottom-nav";
 import { ExampleBar } from "@/components/example-bar";
-import { usesSocialLogin } from "@/lib/access";
+import { isOwner, usesSocialLogin } from "@/lib/access";
 
 export const metadata: Metadata = {
   title: "내 화장대",
@@ -17,7 +17,7 @@ export const viewport: Viewport = {
   themeColor: "#f8ecea",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="ko" className="antialiased">
       <body>
@@ -26,7 +26,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <ExampleBar />
           {children}
         </main>
-        <BottomNav hasAccounts={usesSocialLogin()} />
+        {/* 로그인 화면에서는 갈 수 있는 곳이 없으니 메뉴를 뺀다 */}
+        {(await isOwner()) && <BottomNav hasAccounts={usesSocialLogin()} />}
       </body>
     </html>
   );
