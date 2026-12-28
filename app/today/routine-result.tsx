@@ -38,7 +38,14 @@ export function RoutineResult({
 
       <div aria-live="polite">
         <h2 className="sr-only">{titleOf(routine)} 루틴</h2>
-        <p className="px-6 pt-5 text-lg leading-relaxed">{routine.reason}</p>
+        <div className="px-6 pt-6">
+          <p className="text-[15px] text-sub">이번 액티브</p>
+          <h3 className="emph mt-0.5 text-[26px] leading-snug tracking-tight">
+            {routine.focus.name}
+          </h3>
+          <p className="mt-1 leading-relaxed">{routine.focus.line}</p>
+        </div>
+        <p className="px-6 pt-4 text-lg leading-relaxed">{routine.reason}</p>
         <p className="px-6 pt-1 text-[13px] text-sub">
           {routine.byAi
             ? "앱 규칙으로 추린 제품 중에서 AI가 골랐어요."
@@ -84,6 +91,8 @@ export function RoutineResult({
               <p className="mt-1 text-[15px] leading-relaxed text-sub">
                 약을 언제, 어떤 순서로 바를지는 앱이 정하지 않아요. 설명서나
                 처방받은 대로 써 주세요.
+                {result.medicines.some(({ hasInterval }) => !hasInterval) &&
+                  " 설명서나 처방에 적힌 간격을 넣어 두면 나머지 루틴을 그날에 맞춰 짜 드려요."}
               </p>
               <ul className="mt-1">
                 {result.medicines.map(({ id, name, actives }) => (
@@ -193,6 +202,11 @@ function Steps({ routine }: { routine: RoutineView }) {
               <span className="mt-1.5 flex flex-wrap justify-center gap-1 empty:hidden">
                 {step.actives.map((active) => (
                   <span key={active} className="rounded-full bg-rose px-2 py-0.5 text-xs text-white">
+                    {active}
+                  </span>
+                ))}
+                {step.daily.map((active) => (
+                  <span key={active} className="rounded-full bg-blush px-2 py-0.5 text-xs">
                     {active}
                   </span>
                 ))}

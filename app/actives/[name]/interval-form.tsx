@@ -2,17 +2,21 @@
 
 import { useState, useTransition } from "react";
 import { secondaryButton } from "@/components/button-style";
-import { MAX_INTERVAL_DAYS, type ActiveSetting } from "@/lib/actives";
+import { SourceLinks } from "@/components/source-links";
+import { intervalText, MAX_INTERVAL_DAYS, type ActiveSetting } from "@/lib/actives";
+import type { Start } from "@/lib/start";
 import { saveInterval } from "../actions";
 
-/** 며칠마다 쓸지 사용자가 직접 정한다. 앱은 숫자를 권하지 않는다. */
+/** 며칠마다 쓸지 사용자가 직접 정한다. 약이 아니면 시작 간격을 제안한다. */
 export function IntervalForm({
   active,
   setting,
+  start,
   medicine,
 }: {
   active: string;
   setting: ActiveSetting | null;
+  start: Start | null;
   medicine: boolean;
 }) {
   const [days, setDays] = useState(String(setting?.min_interval_days ?? ""));
@@ -38,6 +42,20 @@ export function IntervalForm({
           ? "약이 들어 있어요. 설명서나 처방받은 대로 적어 주세요. 모르면 처방받은 곳이나 약국에 물어보세요."
           : "제품 설명서에 적힌 대로, 또는 내 피부에 맞던 간격을 적어 주세요."}
       </p>
+      {start && (
+        <div className="mt-4 bg-wall px-4 pt-4 pb-2">
+          <p className="leading-relaxed">
+            처음이라면 <span className="emph">{intervalText(start.days)}</span>
+            {start.days === 1 ? " 써도 괜찮은 편이에요." : " 한 번부터 시작하는 걸 제안해요."}
+            {!setting && " 간격을 정하기 전에는 이 간격으로 짜 드려요."}
+          </p>
+          <p className="mt-1 text-sm leading-relaxed text-sub">
+            자료를 참고해 앱이 고른 숫자예요. 제품 설명서에 적힌 방법이 있으면 그걸 먼저 따라
+            주세요. {start.caution}
+          </p>
+          <SourceLinks urls={start.sources} />
+        </div>
+      )}
       <label className="mt-4 flex items-baseline gap-2 text-lg">
         <input
           type="number"

@@ -26,6 +26,8 @@ export type ActiveSetting = {
   active_name: string;
   min_interval_days: number;
   note: string;
+  /** 사용자가 정하지 않아 앱이 제안한 시작 간격 (lib/start.ts). 저장하지 않는다. */
+  suggested?: boolean;
 };
 
 export const MAX_INTERVAL_DAYS = 60;
@@ -49,7 +51,7 @@ export type ActiveStatus = {
 
 /**
  * 오늘 이 액티브를 어떻게 하면 좋은지 계산한다.
- * 간격은 사용자가 정한 값만 쓰고, 조합은 lib/rules.ts 의 표만 쓴다.
+ * 간격은 사용자가 정한 값이나 시작 간격(lib/start.ts)을 쓰고, 조합은 lib/rules.ts 의 표만 쓴다.
  */
 export function statusOf({
   active,
@@ -82,16 +84,19 @@ export function statusOf({
   const reasons: string[] = [];
 
   let resting = false;
+  const pace =
+    setting &&
+    `${intervalText(setting.min_interval_days)} ${setting.suggested ? "쓰기로 제안했어요" : "쓰기로 했어요"}.`;
   if (setting && last) {
     const next = addDays(last, setting.min_interval_days);
     resting = next > today;
     reasons.push(
       resting
-        ? `${intervalText(setting.min_interval_days)} 쓰기로 했어요. 다음은 ${formatDay(next)}이에요.`
-        : `${intervalText(setting.min_interval_days)} 쓰기로 했고, 정한 간격은 지났어요.`,
+        ? `${pace} 다음은 ${formatDay(next)}이에요.`
+        : `${pace} 그 간격은 지났어요.`,
     );
   } else if (setting) {
-    reasons.push(`${intervalText(setting.min_interval_days)} 쓰기로 했어요. 아직 쓴 기록은 없어요.`);
+    reasons.push(`${pace} 아직 쓴 기록은 없어요.`);
   }
 
   // 한 제품에 같이 들어 있는 액티브끼리는 따지지 않는다

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { ActiveSetting, Use } from "./actives.ts";
 import type { Product } from "./product.ts";
-import { checkPicks, planRoutines, reasonOf, stepsOf, type RoutineInput } from "./routine.ts";
+import { checkPicks, focusOf, planRoutines, reasonOf, stepsOf, type RoutineInput } from "./routine.ts";
 import type { SkinState } from "./skin-states.ts";
 import type { Sensitivity, SkinType } from "./skin-type.ts";
 
@@ -116,10 +116,14 @@ test("예민한 날에는 액티브를 모두 쉰다", () => {
   for (const { actives } of plan(["예민"])) assert.equal(actives.length, 0);
 });
 
-test("간격을 정하지 않은 액티브는 넣지 않는다", () => {
-  const [am, pm] = plan(["괜찮음"], { settings: [] });
-  assert.equal(am.actives.length + pm.actives.length, 0);
-  assert.match(pm.resting[0].reason, /며칠마다/);
+test("간격을 정하지 않으면 피부에 맞춘 시작 간격으로 짠다", () => {
+  const uses = [use("2026-12-20", "레티노이드")];
+  const products = VANITY.filter(({ id }) => id !== "아하");
+  const pm = (skin: SkinType) => plan(["괜찮음"], { settings: [], uses, products, skin })[1];
+  assert.deepEqual(names(pm(type("지성")).actives), ["레티놀"]);
+  const careful = pm(type("지성", "높음"));
+  assert.deepEqual(names(careful.actives), []);
+  assert.match(careful.resting[0].reason, /4일마다 쓰기로 제안/);
 });
 
 test("유통기한이 지난 제품은 뺀다", () => {
@@ -135,7 +139,7 @@ test("약은 루틴에 넣지 않고, 겹칠 수 있는 액티브도 뺀다", ()
     const ids = names(stepsOf(p, p.picks, ["괜찮음"], null).map(({ product }) => product));
     assert.ok(!ids.includes("디페린 겔") && !ids.includes("레티놀") && !ids.includes("아하"));
   }
-  assert.match(pm.resting.find(({ active }) => active === "AHA")!.reason, /확인해 주세요/);
+  assert.match(pm.resting.find(({ active }) => active === "AHA")!.reason, /디페린 겔을 쓰는 때/);
 });
 
 test("액티브가 든 클렌징을 쓰면 그날 쓴 것으로 친다", () => {
@@ -239,4 +243,77 @@ test("평소 같은 날의 이유에는 피부타입을 쓴다", () => {
     reasonOf(am, stepsOf(am, am.picks, ["괜찮음"], skin), ["괜찮음"], skin, []),
     "평소 같은 날이라 지성 피부에 맞춰 물 같은 토너와 가벼운 크림을 골랐어요.",
   );
+});
+
+const DIFFERIN = make("디페린 겔", "기타", { actives: ["레티노이드"], ingredients: ["아다팔렌"] });
+const took = (date: string): Use => ({
+  id: "",
+  date,
+  time: "pm",
+  product_id: DIFFERIN.id,
+  product_name: DIFFERIN.name,
+  actives: DIFFERIN.actives,
+});
+const withMedicine = (days: number, uses: Use[], more: Partial<RoutineInput> = {}) =>
+  plan(["괜찮음"], {
+    products: [...VANITY, DIFFERIN],
+    settings: every(days, "레티노이드"),
+    uses,
+    skin: type("지성"),
+    now: "pm",
+    ...more,
+  });
+
+test("약은 적어 둔 간격으로 쓰는 날을 셈하고, 그 저녁에는 다른 액티브를 쉰다", () => {
+  const [pm, am] = withMedicine(3, [took("2026-12-20")]);
+  assert.deepEqual([names(pm.medicines), names(pm.actives)], [["디페린 겔"], []]);
+  const steps = stepsOf(pm, pm.picks, ["괜찮음"], null);
+  assert.ok(!steps.some(({ product }) => product.id === "디페린 겔"));
+  assert.equal(focusOf(pm, steps, ["괜찮음"]).name, "디페린 겔");
+  assert.deepEqual(names(am.medicines), []);
+});
+
+test("약을 쓰기 전날과 다음 날에는 겹치는 액티브를 넣지 않고, 사이 날에는 넣는다", () => {
+  const [before] = withMedicine(3, [took("2026-12-21")]);
+  assert.deepEqual(names(before.actives), []);
+  assert.match(before.resting.find(({ active }) => active === "AHA")!.reason, /내일이 디페린 겔을/);
+  const [after] = withMedicine(4, [took("2026-12-22")]);
+  assert.deepEqual(names(after.actives), []);
+  const [between] = withMedicine(4, [took("2026-12-21")]);
+  assert.deepEqual(names(between.actives), ["아하"]);
+});
+
+test("약의 간격을 적지 않으면 앱이 쓰는 날을 정하지 않는다", () => {
+  const [pm] = withMedicine(3, [took("2026-12-10")], { settings: [] });
+  assert.deepEqual([names(pm.medicines), names(pm.actives)], [[], []]);
+  assert.match(pm.resting.find(({ active }) => active === "AHA")!.reason, /확인해 주세요/);
+});
+
+test("당기기 쉬운 액티브를 쓰는 저녁에는 한 단계 더 촉촉하게 고른다", () => {
+  const creams = [make("산뜻", "크림", feel(3, 3, 3)), make("촉촉", "크림", feel(3, 4, 3))];
+  const cream = (products: Product[]) => plan(["괜찮음"], { products })[1].picks.보습;
+  const retinol = VANITY.find(({ id }) => id === "레티놀")!;
+  assert.deepEqual([cream(creams), cream([...creams, retinol])], ["산뜻", "촉촉"]);
+});
+
+const BHA = make("바하", "토너", { actives: ["BHA"], ingredients: ["정제수", "살리실릭애씨드"] });
+
+test("번들거리는 날에는 근거가 있는 BHA를 먼저 고르되, 바로 전에 썼으면 번갈아 쓴다", () => {
+  const products = [...VANITY.filter(({ id }) => id !== "아하"), BHA];
+  const night = (uses: Use[]) =>
+    names(plan(["번들거림"], { products, uses, settings: every(2, "레티노이드", "BHA") })[1].actives);
+  assert.deepEqual(night([use("2026-12-10", "레티노이드"), use("2026-12-08", "BHA")]), ["바하"]);
+  assert.deepEqual(night([use("2026-12-10", "레티노이드"), use("2026-12-15", "BHA")]), ["레티놀"]);
+});
+
+test("나이아신아마이드 세럼은 쉬는 날 없이 먼저 고르고, 예민한 날에는 앞세우지 않는다", () => {
+  const niacinamide = make("나이아신 세럼", "세럼", {
+    ...feel(2, 3, 2),
+    ingredients: ["정제수", "나이아신아마이드", "글리세린"],
+  });
+  const products = [make("그냥세럼", "세럼", feel(3, 3, 2)), niacinamide, ...VANITY.slice(0, 7)];
+  const [am, pm] = plan(["괜찮음"], { products });
+  assert.deepEqual([am.picks.세럼, pm.picks.세럼], ["나이아신 세럼", "나이아신 세럼"]);
+  assert.equal(focusOf(am, stepsOf(am, am.picks, ["괜찮음"], null), ["괜찮음"]).name, "나이아신아마이드");
+  assert.notEqual(plan(["예민"], { products })[0].picks.세럼, "나이아신 세럼");
 });

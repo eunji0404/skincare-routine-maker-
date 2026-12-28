@@ -7,7 +7,7 @@ import type { Product } from "./product";
 import { checkPicks, PLACES, stepsOf, type Picks, type RoutinePlan } from "./routine";
 import type { SkinState } from "./skin-states";
 import { concernsOf, skinTypeLabel, type SkinType } from "./skin-type";
-import { understand } from "./understand";
+import { dailyActivesOf, understand } from "./understand";
 
 /**
  * 규칙이 추린 후보 안에서 AI가 어울리는 조합을 고르고 이유를 쓴다.
@@ -21,6 +21,8 @@ const SYSTEM = `사용자가 이미 가진 화장품으로 오늘의 스킨케�
 - 발림감 점수는 1~5다. viscosity는 점성(5가 쫀쫀), moisture는 보습감(5가 촉촉), weight는 무게감(5가 무거움). null은 모르는 것이다.
 - 제품 하나씩보다 함께 발랐을 때를 생각한다. 무거운 것끼리 겹치거나 비슷한 역할이 겹치지 않게 한다.
 - skin_today는 오늘 고른 피부 상태이고 skin_type은 평소 피부타입이다. 둘이 다르면 skin_today를 먼저 따른다. skin_today가 "괜찮음"뿐이면 평소와 같은 날이니 skin_type에 맞춘다. skin_type이 null이면 피부타입을 말하지 않는다.
+- 이 앱은 액티브를 중심으로 루틴을 짠다. decided_actives가 있으면 나머지는 그 액티브를 받쳐 주게, 순하고 촉촉한 쪽으로 고른다. medicine_today는 사용자가 이때 쓰는 약이다. 이유에 약 이야기는 쓰지 않는다.
+- daily_actives는 매일 쓰는 액티브다. 오늘 피부가 예민하지 않으면 이것이 든 세럼을 먼저 생각한다.
 - 액티브와 선크림은 이미 정해졌다. 더하거나 빼자고 하지 않는다.
 - reason은 발림감과 역할로 왜 오늘 피부에 이 조합을 골랐는지 쉬운 한국어 존댓말(~예요, ~했어요) 한 문장, 80자 안쪽으로 쓴다. 주어진 정보만 근거로 삼는다.
 - known_ingredients는 성분 데이터베이스에서 꺼낸 근거다. 고를 때 참고하고, 고른 제품의 것 중 오늘 피부와 가장 가까운 성분 하나의 이름을 evidence에 그대로 적는다. 없으면 null로 둔다. 성분 설명은 앱이 데이터베이스에서 옮겨 적으니 reason에는 쓰지 않는다.
@@ -65,6 +67,7 @@ export async function chooseWithAi(
     viscosity: product.viscosity,
     moisture: product.moisture,
     weight: product.weight,
+    daily_actives: dailyActivesOf(product),
     known_ingredients: factsFor(product.ingredients, concerns),
   });
   const request = {
@@ -78,6 +81,7 @@ export async function chooseWithAi(
         PLACES.map((place) => [place, plan.candidates[place].map(describe)]),
       ),
       decided_actives: plan.actives.map(({ name, actives }) => ({ name, actives })),
+      medicine_today: plan.medicines.length > 0,
       sunscreen: plan.sunscreen?.name ?? null,
     })),
   };

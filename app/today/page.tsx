@@ -38,7 +38,7 @@ export default async function TodayPage() {
       <Wall>
         <h1 className="emph text-[29px] tracking-tight">오늘의 조합</h1>
         <p className="mt-1 pb-6 text-[15px] text-sub">
-          피부 상태와 클렌징에 맞춰 골라 드려요.
+          액티브를 먼저 정하고, 나머지가 받쳐 주게 골라 드려요.
         </p>
       </Wall>
       <div className="px-6">

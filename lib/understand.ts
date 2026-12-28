@@ -228,6 +228,31 @@ export function activesOf({
   }).map((active) => active.name);
 }
 
+/**
+ * 쉬는 날 없이 매일 쓸 수 있는 액티브. 간격을 묻지 않고, 액티브를 쓰는 날에도 받쳐 주는
+ * 자리에 놓는다. 저장하지 않고 성분표에서 그때그때 읽으므로 전에 등록한 제품에도 통한다.
+ * 근거: 2% 이상을 하루 두 번 바른 연구들 (lib/ingredients.json 의 나이아신아마이드)
+ */
+const DAILY_ACTIVES = ["나이아신아마이드"];
+
+/** 제품에 든 매일 쓰는 액티브. 앞쪽에 있거나 이름, 광고에서 앞세우고, 적게 든 것 같지 않을 때만 */
+export function dailyActivesOf(product: Input): string[] {
+  const verdicts = understand(product).verdicts;
+  return DAILY_ACTIVES.filter((name) => {
+    const rule = RULES.find(({ label }) => label === name)!;
+    const has = (list: string[]) => list.some((item) => matches(rule.ingredient, item));
+    const verdict = verdicts.find(({ label }) => label === name);
+    if (product.ingredients.length === 0) return rule.concept.test(product.name);
+    if (!has(product.ingredients) || verdict?.level === "low") return false;
+    return Boolean(verdict) || has(product.ingredients.slice(0, FRONT));
+  });
+}
+
+/** 이 액티브에 해당하는 성분 이름만 고른다 */
+export function activeIngredients(ingredients: string[]): string[] {
+  return ingredients.filter((item) => detectActives([item]).length > 0);
+}
+
 /** 처방약이나 일반의약품으로 보이는 제품인지 */
 export function isMedicine({
   name,

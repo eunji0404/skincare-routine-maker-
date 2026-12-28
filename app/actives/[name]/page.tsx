@@ -26,7 +26,7 @@ export default async function ActivePage({
   const name = decodeURIComponent((await params).name);
   const item = (await loadBoard()).find(({ active }) => active === name);
   if (!item) notFound();
-  const { active, products, setting, medicine, status, uses } = item;
+  const { active, products, setting, start, medicine, status, uses } = item;
 
   return (
     <>
@@ -92,6 +92,7 @@ export default async function ActivePage({
           key={JSON.stringify(setting)}
           active={active}
           setting={setting}
+          start={start}
           medicine={medicine}
         />
 
