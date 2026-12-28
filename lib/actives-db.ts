@@ -3,7 +3,8 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { ActiveSetting, Time, Use } from "./actives";
-import { isUuid, openStorage, type JsonTable } from "./storage";
+import { isUuid, type JsonTable } from "./db";
+import { openStorage, type Mine } from "./storage";
 
 /** 사용 기록과 액티브 간격 설정을 읽고 쓰는 곳 */
 type Store = {
@@ -20,16 +21,20 @@ type Store = {
 };
 
 export async function activeStore(): Promise<Store> {
-  const { client, table } = await openStorage();
+  const { client, userId, mine, table } = await openStorage();
   return client
-    ? supabaseStore(client)
+    ? supabaseStore(client, userId, mine)
     : jsonStore(table("product_uses"), table("active_settings"));
 }
 
 /** 화면에 쓸 만큼만 읽는다 */
 const MAX_USES = 1000;
 
-function supabaseStore(client: SupabaseClient): Store {
+function supabaseStore(
+  client: SupabaseClient,
+  user_id: string | null,
+  mine: Mine,
+): Store {
   const check = ({ error }: { error: { message: string } | null }) => {
     if (error) throw new Error(error.message);
   };
@@ -38,6 +43,7 @@ function supabaseStore(client: SupabaseClient): Store {
       const result = await client
         .from("product_uses")
         .select("id, date, time, product_id, product_name, actives")
+        .filter(...mine)
         .order("date", { ascending: false })
         .order("created_at", { ascending: false })
         .limit(MAX_USES);
@@ -46,14 +52,15 @@ function supabaseStore(client: SupabaseClient): Store {
     },
     async addUse(use) {
       check(
-        await client.from("product_uses").upsert(use, {
+        await client.from("product_uses").upsert({ ...use, user_id }, {
           onConflict: "date,time,product_id",
           ignoreDuplicates: true,
         }),
       );
     },
     async removeUse(id) {
-      if (isUuid(id)) check(await client.from("product_uses").delete().eq("id", id));
+      if (!isUuid(id)) return;
+      check(await client.from("product_uses").delete().filter(...mine).eq("id", id));
     },
     async keepOnly(date, time, productIds) {
       // 비교하는 값은 형식이 맞는 id만 넣는다
@@ -61,6 +68,7 @@ function supabaseStore(client: SupabaseClient): Store {
       const slot = client
         .from("product_uses")
         .delete()
+        .filter(...mine)
         .eq("date", date)
         .eq("time", time)
         .not("product_id", "is", null);
@@ -69,16 +77,25 @@ function supabaseStore(client: SupabaseClient): Store {
     async settings() {
       const result = await client
         .from("active_settings")
-        .select("active_name, min_interval_days, note");
+        .select("active_name, min_interval_days, note")
+        .filter(...mine);
       check(result);
       return result.data as ActiveSetting[];
     },
     async saveSetting(setting) {
-      check(await client.from("active_settings").upsert(setting));
+      check(
+        await client
+          .from("active_settings")
+          .upsert({ ...setting, user_id }, { onConflict: "user_id,active_name" }),
+      );
     },
     async removeSetting(activeName) {
       check(
-        await client.from("active_settings").delete().eq("active_name", activeName),
+        await client
+          .from("active_settings")
+          .delete()
+          .filter(...mine)
+          .eq("active_name", activeName),
       );
     },
   };

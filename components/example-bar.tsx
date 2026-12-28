@@ -1,4 +1,4 @@
-import { leaveExample, restartExample } from "@/app/unlock/actions";
+import { leaveExample, restartExample } from "@/app/login/actions";
 import { inExample, isOwner } from "@/lib/access";
 
 /** 예시 화장대를 보는 동안 모든 화면 위에 붙어 있는 띠 */

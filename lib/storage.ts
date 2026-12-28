@@ -1,29 +1,35 @@
 import "server-only";
 
-import { mkdir, readFile, writeFile } from "node:fs/promises";
-import path from "node:path";
-import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import { inExample } from "./access";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { currentUser, inExample } from "./access";
+import { fileTable, supabase, type JsonTable } from "./db";
 import { exampleTable } from "./example-storage";
 
-/** 파일이나 칸 하나에 통째로 읽고 쓰는 작은 표 */
-export type JsonTable<Row> = {
-  readAll(): Promise<Row[]>;
-  writeAll(rows: Row[]): Promise<void>;
-};
+export type Mine = [column: "user_id", operator: "eq" | "is", value: string];
 
 type Storage = {
   /** Supabase 연결. null이면 table을 쓴다. */
   client: SupabaseClient | null;
+  /** 이 화장대 주인의 번호. 소셜 로그인을 켜지 않았으면 null */
+  userId: string | null;
+  /**
+   * Supabase에서 이 사람의 줄만 고르는 조건. 읽거나 고치거나 지울 때마다
+   * `.filter(...mine)`을 붙인다. 빠뜨리면 다른 사람의 기록이 섞인다.
+   */
+  mine: Mine;
   table<Row>(name: TableName): JsonTable<Row>;
 };
 
-export type TableName =
-  | "products"
-  | "product_uses"
-  | "active_settings"
-  | "daily_logs"
-  | "agent_runs";
+/** 사람마다 따로 저장하는 표 */
+export const TABLES = [
+  "products",
+  "product_uses",
+  "active_settings",
+  "daily_logs",
+  "agent_runs",
+] as const;
+
+export type TableName = (typeof TABLES)[number];
 
 /**
  * 지금 화면이 쓸 저장소를 연다. 서버에서만 쓸 수 있다.
@@ -33,51 +39,17 @@ export type TableName =
  * 컴퓨터의 .data 폴더에 저장한다 (연습용).
  */
 export async function openStorage(): Promise<Storage> {
-  if (await inExample()) return { client: null, table: exampleTable };
-  return { client: supabase(), table: fileTable };
-}
-
-export function usesLocalFile(): boolean {
-  return !process.env.SUPABASE_URL && !process.env.SUPABASE_SECRET_KEY;
-}
-
-/** Supabase 연결. 이 컴퓨터에 저장할 때는 null */
-export function supabase(): SupabaseClient | null {
-  const url = process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_SECRET_KEY;
-  if (url && key) {
-    return createClient(url, key, {
-      auth: { persistSession: false, autoRefreshToken: false },
-    });
-  }
-  if (usesLocalFile() && !process.env.VERCEL) return null;
-  throw new Error(
-    "SUPABASE_URL 과 SUPABASE_SECRET_KEY 를 둘 다 설정해야 합니다.",
-  );
-}
-
-/** .data 폴더의 파일 하나를 표처럼 읽고 쓴다 */
-export function fileTable<Row>(name: string): JsonTable<Row> {
-  const file = path.join(process.cwd(), ".data", `${name}.json`);
+  const example = await inExample();
+  const userId = example ? null : ((await currentUser())?.id ?? null);
   return {
-    async readAll() {
-      try {
-        return JSON.parse(await readFile(file, "utf8"));
-      } catch (error) {
-        if ((error as NodeJS.ErrnoException).code === "ENOENT") return [];
-        throw error;
-      }
-    },
-    async writeAll(rows) {
-      await mkdir(path.dirname(file), { recursive: true });
-      await writeFile(file, JSON.stringify(rows, null, 2));
-    },
+    client: example ? null : supabase(),
+    userId,
+    mine: userId ? ["user_id", "eq", userId] : ["user_id", "is", "null"],
+    table: example ? exampleTable : (name) => fileTable(fileOf(name, userId)),
   };
 }
 
-/** Supabase에 표를 아직 만들지 않았을 때의 오류 번호 */
-export const NO_TABLE = "PGRST205";
-
-export function isUuid(id: string): boolean {
-  return /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id);
+/** 이 컴퓨터에 저장할 때 쓰는 파일 이름 */
+export function fileOf(name: TableName, userId: string | null): string {
+  return userId ? `${name}-${userId}` : name;
 }

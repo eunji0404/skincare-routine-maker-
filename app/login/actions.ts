@@ -3,7 +3,17 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { isOwner, showExample, unlock } from "@/lib/access";
+import { signIn } from "@/lib/auth";
 import { resetExample } from "@/lib/example-storage";
+import { readyProviders } from "@/lib/login";
+
+/** 고른 회사의 로그인 화면으로 보낸다. 처음이면 가입도 함께 된다. */
+export async function startLogin(provider: string): Promise<void> {
+  const ready = readyProviders(process.env).find(({ id }) => id === provider);
+  if (!ready) redirect("/login");
+  await showExample(false);
+  await signIn(ready.id, { redirectTo: "/" });
+}
 
 /** 비밀번호가 맞으면 내 화장대를 연다 */
 export async function openMine(
@@ -26,7 +36,7 @@ export async function enterExample(): Promise<void> {
 }
 
 export async function leaveExample(): Promise<void> {
-  if (!(await isOwner())) redirect("/unlock");
+  if (!(await isOwner())) redirect("/login");
   await showExample(false);
   revalidatePath("/", "layout");
   redirect("/");

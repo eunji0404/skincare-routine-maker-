@@ -1,4 +1,4 @@
-import { inExample, isOwner } from "@/lib/access";
+import { inExample, isOwner, takeAiTurn } from "@/lib/access";
 import { aiErrorMessage } from "@/lib/ai";
 import { openSpace } from "@/lib/example-storage";
 import { findProduct, PHOTO_TYPES, type Photo } from "@/lib/product-finder";
@@ -20,7 +20,7 @@ function fail(status: number, error: string) {
  */
 export async function POST(request: Request) {
   if (!(await isOwner())) {
-    return fail(403, "AI로 찾기는 화장대 주인만 쓸 수 있어요. 직접 입력해 주세요.");
+    return fail(403, "AI로 찾기는 로그인한 뒤에 쓸 수 있어요. 직접 입력해 주세요.");
   }
   if (!process.env.GEMINI_API_KEY) {
     return fail(503, "AI 키가 아직 없어요. 아래에서 직접 입력해 주세요.");
@@ -47,6 +47,15 @@ export async function POST(request: Request) {
     if (!mediaType) return fail(400, "JPG, PNG, WEBP 사진만 읽을 수 있어요.");
     const data = Buffer.from(await file.arrayBuffer()).toString("base64");
     photos.push({ mediaType, data });
+  }
+
+  try {
+    if (!(await takeAiTurn())) {
+      return fail(429, "오늘 AI를 쓸 수 있는 횟수를 다 썼어요. 직접 입력하거나 내일 다시 찾아 주세요.");
+    }
+  } catch (error) {
+    console.error("AI 쓴 횟수 세기 실패:", error);
+    return fail(500, "AI를 부르지 못했어요. 잠시 뒤 다시 눌러 주세요.");
   }
 
   if (await inExample()) await openSpace();

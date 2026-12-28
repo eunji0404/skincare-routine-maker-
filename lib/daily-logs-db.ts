@@ -2,7 +2,8 @@ import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { readLog, type DailyLog } from "./daily-log";
-import { NO_TABLE, openStorage, type JsonTable } from "./storage";
+import { NO_TABLE, type JsonTable } from "./db";
+import { openStorage, type Mine } from "./storage";
 
 /** 날마다 한 줄인 피부 기록을 읽고 쓰는 곳 */
 type Store = {
@@ -13,16 +14,21 @@ type Store = {
 };
 
 export async function dailyLogStore(): Promise<Store> {
-  const { client, table } = await openStorage();
-  return client ? supabaseStore(client) : jsonStore(table("daily_logs"));
+  const { client, userId, mine, table } = await openStorage();
+  return client ? supabaseStore(client, userId, mine) : jsonStore(table("daily_logs"));
 }
 
-function supabaseStore(client: SupabaseClient): Store {
+function supabaseStore(
+  client: SupabaseClient,
+  user_id: string | null,
+  mine: Mine,
+): Store {
   return {
     async list() {
       const { data, error } = await client
         .from("daily_logs")
         .select("*")
+        .filter(...mine)
         .order("date", { ascending: false })
         .limit(1000);
       if (error?.code === NO_TABLE) {
@@ -34,7 +40,9 @@ function supabaseStore(client: SupabaseClient): Store {
       return data.map(readLog);
     },
     async update(date, change) {
-      const { error } = await client.from("daily_logs").upsert({ date, ...change });
+      const { error } = await client
+        .from("daily_logs")
+        .upsert({ user_id, date, ...change }, { onConflict: "user_id,date" });
       if (error) throw new Error(error.message);
     },
   };

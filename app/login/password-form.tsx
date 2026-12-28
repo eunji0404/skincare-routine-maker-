@@ -4,7 +4,7 @@ import { useActionState } from "react";
 import { primaryButton } from "@/components/button-style";
 import { openMine } from "./actions";
 
-export function UnlockForm() {
+export function PasswordForm() {
   const [{ error }, action, pending] = useActionState(openMine, {});
 
   return (

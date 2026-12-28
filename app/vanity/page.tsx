@@ -7,6 +7,7 @@ import { ExampleLink } from "@/components/example-link";
 import { Shelf, Wall } from "@/components/wall";
 import { inExample } from "@/lib/access";
 import { todayIso } from "@/lib/date";
+import { usesLocalFile } from "@/lib/db";
 import { expiryOf } from "@/lib/expiry";
 import type { Look } from "@/lib/look";
 import {
@@ -18,7 +19,6 @@ import {
   type Product,
 } from "@/lib/product";
 import { productStore } from "@/lib/products-db";
-import { usesLocalFile } from "@/lib/storage";
 
 export const metadata: Metadata = { title: "내 화장대" };
 
