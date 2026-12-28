@@ -42,7 +42,7 @@ export function BottomNav({ hasAccounts }: { hasAccounts: boolean }) {
               <Link
                 href={tab.href}
                 aria-current={active ? "page" : undefined}
-                className={`flex h-17 min-w-15 flex-col items-center justify-center gap-1 px-1 text-[13px] ${
+                className={`flex h-17 min-w-14 flex-col items-center justify-center gap-1 px-0.5 whitespace-nowrap text-[13px] ${
                   active ? "emph text-rose" : "text-sub"
                 }`}
               >
