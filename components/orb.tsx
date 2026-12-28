@@ -1,6 +1,11 @@
+"use client";
+
+import { useState } from "react";
 import Image from "next/image";
 import type { SkinState } from "@/lib/skin-states";
+import { OrbMotion } from "./orb-motion";
 
+/** 순서는 셰이더(orb-shader.ts)의 kind와 같다 */
 const ORBS = {
   none: { src: "/orbs/none.webp", shadow: "bg-[#cdbbac]" },
   괜찮음: { src: "/orbs/good.webp", shadow: "bg-[#d9a8ac]" },
@@ -27,9 +32,10 @@ const ORDER: SkinState[] = ["예민", "트러블", "건조", "번들거림", "�
 /** 피부 상태를 보여 주는 유리 구슬. 아직 고르지 않았으면 빈 유리이다. */
 export function Orb({ states, className }: { states: SkinState[]; className: string }) {
   const kind: Kind = ORDER.find((state) => states.includes(state)) ?? "none";
+  const [drawing, setDrawing] = useState(false);
   return (
     <div aria-hidden="true" className={`relative aspect-square ${className}`}>
-      {/* 고르자마자 바뀌도록 다섯 개를 겹쳐 두고 하나만 보인다 */}
+      {/* 고르자마자 바뀌도록 겹쳐 두고 하나만 보인다 */}
       {KINDS.map((key) => (
         <div
           key={key}
@@ -41,9 +47,19 @@ export function Orb({ states, className }: { states: SkinState[]; className: str
           <div
             className={`absolute inset-x-[14%] -bottom-[3%] h-[11%] rounded-[50%] opacity-50 blur-[6px] ${ORBS[key].shadow}`}
           />
-          <Image src={ORBS[key].src} alt="" fill sizes="300px" unoptimized loading="eager" />
+          {/* 움직이는 구슬이 나오기 전이나 나올 수 없을 때 보이는 그림 */}
+          <Image
+            src={ORBS[key].src}
+            alt=""
+            fill
+            sizes="300px"
+            unoptimized
+            loading="eager"
+            className={drawing ? "invisible" : ""}
+          />
         </div>
       ))}
+      <OrbMotion kind={KINDS.indexOf(kind)} onDrawing={setDrawing} />
     </div>
   );
 }
