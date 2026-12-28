@@ -4,6 +4,7 @@ import NextAuth from "next-auth";
 import Google from "next-auth/providers/google";
 import Kakao from "next-auth/providers/kakao";
 import Naver from "next-auth/providers/naver";
+import { DbError, NO_TABLE } from "./db";
 import type { ProviderId } from "./login";
 import { signUp } from "./users-db";
 
@@ -32,15 +33,25 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
   session: { strategy: "jwt", maxAge: 60 * 60 * 24 * 90 },
   pages: { signIn: "/login", error: "/login" },
   callbacks: {
-    /** account는 막 로그인했을 때만 있다. 처음 온 사람이면 이때 가입된다. */
-    async jwt({ token, account, user }) {
-      if (!account) return token;
-      const id = await signUp(
-        account.provider as ProviderId,
-        account.providerAccountId,
-        user.name ?? null,
-      );
-      return { sub: id };
+    /** 회사가 확인해 준 사람을 저장한다. 처음 온 사람이면 이때 가입된다. */
+    async signIn({ account, user }) {
+      if (!account) return false;
+      try {
+        user.id = await signUp(
+          account.provider as ProviderId,
+          account.providerAccountId,
+          user.name ?? null,
+        );
+        return true;
+      } catch (error) {
+        console.error("가입 저장 실패:", error);
+        const noTable = error instanceof DbError && error.code === NO_TABLE;
+        return `/login?error=${noTable ? "NoTable" : "NotSaved"}`;
+      }
+    },
+    /** user는 막 로그인했을 때만 있다. 위에서 받은 우리 앱의 번호만 쿠키에 둔다. */
+    jwt({ token, user }) {
+      return user ? { sub: user.id } : token;
     },
     session({ session, token }) {
       session.user.id = token.sub ?? "";

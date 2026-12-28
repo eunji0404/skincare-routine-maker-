@@ -18,10 +18,17 @@ export function readyProviders(env: Env) {
   });
 }
 
+const PROBLEMS: Record<string, string> = {
+  Configuration:
+    "로그인 키가 맞지 않아요. .env.local의 ID와 SECRET을 다시 복사해 넣고 앱을 껐다 켜 주세요.",
+  NoTable:
+    "로그인은 됐는데 회원을 저장할 표가 없어요. Supabase에서 supabase/schema.sql을 다시 실행해 주세요.",
+  NotSaved:
+    "로그인은 됐는데 회원을 저장하지 못했어요. Supabase 주소와 키를 확인하고 다시 눌러 주세요.",
+};
+
 /** 로그인하지 못하고 돌아왔을 때의 안내 문구 */
 export function loginProblem(code: string | undefined): string | null {
   if (!code) return null;
-  return code === "Configuration"
-    ? "로그인 설정에 문제가 있어요. 키와 콜백 주소를 확인해 주세요."
-    : "로그인하지 못했어요. 다시 눌러 주세요.";
+  return PROBLEMS[code] ?? "로그인하지 못했어요. 다시 눌러 주세요.";
 }

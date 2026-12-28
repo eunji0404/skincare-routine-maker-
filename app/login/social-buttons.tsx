@@ -38,7 +38,14 @@ export function SocialButtons({ providers }: { providers: (typeof PROVIDERS)[num
             type="submit"
             className={`emph relative flex h-14 w-full items-center justify-center rounded-full text-[17px] ${STYLE[id].className}`}
           >
-            <svg aria-hidden="true" viewBox="0 0 24 24" className="absolute left-6 size-5">
+            {/* 스타일을 못 불러와도 로고가 화면을 덮지 않게 크기를 직접 적는다 */}
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              width={20}
+              height={20}
+              className="absolute left-6"
+            >
               {STYLE[id].logo}
             </svg>
             {name}로 시작하기

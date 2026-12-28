@@ -51,6 +51,15 @@ export function fileTable<Row>(name: string): JsonTable<Row> {
 /** Supabase에 표를 아직 만들지 않았을 때의 오류 번호 */
 export const NO_TABLE = "PGRST205";
 
+/** 고칠 방법을 알려 줄 수 있게 오류 번호를 남긴다 */
+export class DbError extends Error {
+  readonly code: string;
+  constructor({ message, code }: { message: string; code: string }) {
+    super(message);
+    this.code = code;
+  }
+}
+
 export function isUuid(id: string): boolean {
   return /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id);
 }

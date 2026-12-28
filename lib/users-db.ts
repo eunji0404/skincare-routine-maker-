@@ -1,7 +1,7 @@
 import "server-only";
 
 import { randomUUID } from "node:crypto";
-import { fileTable, isUuid, supabase } from "./db";
+import { DbError, fileTable, isUuid, supabase } from "./db";
 import type { ProviderId } from "./login";
 
 /** 가입한 사람. 이메일이나 비밀번호는 저장하지 않는다. */
@@ -30,7 +30,7 @@ export async function signUp(
       .upsert({ provider, provider_id, name }, { onConflict: "provider,provider_id" })
       .select("id")
       .single();
-    if (error) throw new Error(error.message);
+    if (error) throw new DbError(error);
     return data.id;
   }
   const users = await file().readAll();
