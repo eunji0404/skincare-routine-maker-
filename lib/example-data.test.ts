@@ -16,12 +16,13 @@ const tonight = (states: SkinState[]) => {
     uses: data.product_uses,
     settings: data.active_settings,
     states,
+    skin: null,
     cleanserIds: [],
     waterOnly: false,
     today: TODAY,
     now: "pm",
   });
-  return stepsOf(plan, plan.picks, states).map(({ product }) => product.name);
+  return stepsOf(plan, plan.picks, states, null).map(({ product }) => product.name);
 };
 
 test("발표 장면: 어제 AHA를 써서 오늘 레티노이드는 쉬는 날", () => {

@@ -6,6 +6,7 @@ import { factsFor, mentionedIn } from "./ingredients";
 import type { Product } from "./product";
 import { checkPicks, PLACES, stepsOf, type Picks, type RoutinePlan } from "./routine";
 import type { SkinState } from "./skin-states";
+import { concernsOf, skinTypeLabel, type SkinType } from "./skin-type";
 import { understand } from "./understand";
 
 /**
@@ -19,6 +20,7 @@ const SYSTEM = `사용자가 이미 가진 화장품으로 오늘의 스킨케�
 - 자리(토너, 세럼, 보습)마다 candidates에 있는 번호 하나를 고른다. 세럼은 필요 없으면 null로 둔다. 후보가 없는 자리도 null이다.
 - 발림감 점수는 1~5다. viscosity는 점성(5가 쫀쫀), moisture는 보습감(5가 촉촉), weight는 무게감(5가 무거움). null은 모르는 것이다.
 - 제품 하나씩보다 함께 발랐을 때를 생각한다. 무거운 것끼리 겹치거나 비슷한 역할이 겹치지 않게 한다.
+- skin_today는 오늘 고른 피부 상태이고 skin_type은 평소 피부타입이다. 둘이 다르면 skin_today를 먼저 따른다. skin_today가 "괜찮음"뿐이면 평소와 같은 날이니 skin_type에 맞춘다. skin_type이 null이면 피부타입을 말하지 않는다.
 - 액티브와 선크림은 이미 정해졌다. 더하거나 빼자고 하지 않는다.
 - reason은 발림감과 역할로 왜 오늘 피부에 이 조합을 골랐는지 쉬운 한국어 존댓말(~예요, ~했어요) 한 문장, 80자 안쪽으로 쓴다. 주어진 정보만 근거로 삼는다.
 - known_ingredients는 성분 데이터베이스에서 꺼낸 근거다. 고를 때 참고하고, 고른 제품의 것 중 오늘 피부와 가장 가까운 성분 하나의 이름을 evidence에 그대로 적는다. 없으면 null로 둔다. 성분 설명은 앱이 데이터베이스에서 옮겨 적으니 reason에는 쓰지 않는다.
@@ -45,8 +47,10 @@ export type AiChoice = { picks: Picks; reason: string | null };
 export async function chooseWithAi(
   plans: RoutinePlan[],
   states: SkinState[],
+  skin: SkinType | null,
   cleansers: Product[],
 ): Promise<(AiChoice | null)[]> {
+  const concerns = concernsOf(states, skin);
   // 긴 id 대신 짧은 번호로 주고받는다
   const ids = [
     ...new Set(plans.flatMap(({ candidates }) => PLACES.flatMap((p) => candidates[p].map(({ id }) => id)))),
@@ -61,10 +65,11 @@ export async function chooseWithAi(
     viscosity: product.viscosity,
     moisture: product.moisture,
     weight: product.weight,
-    known_ingredients: factsFor(product.ingredients, states),
+    known_ingredients: factsFor(product.ingredients, concerns),
   });
   const request = {
     skin_today: states,
+    skin_type: skin && skinTypeLabel(skin),
     evening_cleansing: cleansers.map(({ name, cleanser_type }) => ({ name, type: cleanser_type })),
     routines: plans.map((plan, i) => ({
       key: i === 0 ? "first" : "second",
@@ -94,11 +99,11 @@ export async function chooseWithAi(
     });
     if (!picks) return null;
     const reason = choice.reason.trim();
-    const steps = stepsOf(plan, picks, states);
+    const steps = stepsOf(plan, picks, states, skin);
     // 근거로 넘긴 성분이 아닌데 말했으면 지어낸 것이다
     const given = new Set(
       steps.flatMap(({ product }) => [
-        ...factsFor(product.ingredients, states).map(({ ingredient }) => ingredient),
+        ...factsFor(product.ingredients, concerns).map(({ ingredient }) => ingredient),
         ...mentionedIn(product.name),
         ...mentionedIn(product.actives.join(" ")),
       ]),
@@ -108,7 +113,7 @@ export async function chooseWithAi(
       reason.length <= MAX_REASON &&
       !FORBIDDEN.test(reason) &&
       mentionedIn(reason).every((ingredient) => given.has(ingredient));
-    return { picks, reason: usable ? [reason, factSentence(steps, choice.evidence, states)].filter(Boolean).join(" ") : null };
+    return { picks, reason: usable ? [reason, factSentence(steps, choice.evidence, concerns)].filter(Boolean).join(" ") : null };
   });
 }
 

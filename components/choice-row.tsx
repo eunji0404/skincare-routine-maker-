@@ -4,11 +4,14 @@ export function ChoiceRow({
   hint,
   on,
   onToggle,
+  stacked = false,
 }: {
   label: string;
   hint: string;
   on: boolean;
   onToggle: () => void;
+  /** 말이 길 때 설명을 아랫줄에 놓는다 */
+  stacked?: boolean;
 }) {
   return (
     <button
@@ -19,8 +22,14 @@ export function ChoiceRow({
         on ? "bg-wall" : ""
       }`}
     >
-      <span className={`min-w-25 py-3 text-xl ${on ? "emph" : ""}`}>{label}</span>
-      <span className="flex-1 text-sm text-sub">{hint}</span>
+      <span className={stacked ? "flex-1 py-3" : "contents"}>
+        <span className={`${stacked ? "block" : "min-w-25 py-3"} text-xl ${on ? "emph" : ""}`}>
+          {label}
+        </span>
+        <span className={`text-sm text-sub ${stacked ? "block empty:hidden" : "flex-1"}`}>
+          {hint}
+        </span>
+      </span>
       <svg
         aria-hidden="true"
         viewBox="0 0 24 24"

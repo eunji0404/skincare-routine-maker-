@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Bottle } from "@/components/bottle";
 import { primaryButton, secondaryButton } from "@/components/button-style";
@@ -6,6 +7,7 @@ import { ExampleLink } from "@/components/example-link";
 import { SafetyNotice } from "@/components/safety-notice";
 import { SkinPicker } from "@/components/skin-picker";
 import { Shelf, Wall } from "@/components/wall";
+import { needsSkinSurvey } from "@/lib/access";
 import { TIMES, type ActiveStatus } from "@/lib/actives";
 import { activeStore } from "@/lib/actives-db";
 import { loadBoard, type BoardItem } from "@/lib/board";
@@ -18,6 +20,8 @@ const PER_SHELF = 3;
 export default async function HomePage() {
   // 빌드한 날이 아니라 접속한 날의 날짜가 나오게 한다
   await connection();
+  // 로그인하면 이 화면으로 온다. 피부타입을 아직 모르면 먼저 묻는다.
+  if (await needsSkinSurvey()) redirect("/account/skin?first=1");
   // 새벽 4시까지는 전날로 본다. 오늘의 조합과 같은 날에 남겨야 한다.
   const { date: today, time } = currentSlot();
   const yesterday = addDays(today, -1);
