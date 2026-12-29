@@ -122,7 +122,7 @@ export function homeOf({
     if (slots.length === 0) {
       return {
         title: ["오늘 피부", "어때요?"],
-        why: "고르면 지금 쓸 액티브를 알려 드려요. 여러 개를 골라도 돼요.",
+        why: "고르면 지금 쓸 액티브를 알려 드려요. 두 개까지 고를 수 있어요.",
       };
     }
     const { plan, steps, label } = slots[0];

@@ -116,6 +116,21 @@ test("예민한 날에는 액티브를 모두 쉰다", () => {
   for (const { actives } of plan(["예민"])) assert.equal(actives.length, 0);
 });
 
+test("예민과 다른 상태를 함께 골라도 액티브를 쉬고, 이유에 둘 다 말한다", () => {
+  for (const other of ["건조", "번들거림", "트러블"] as const) {
+    for (const { actives } of plan(["예민", other])) assert.equal(actives.length, 0);
+  }
+  // 예민 없이 고르면 쉬지 않는다
+  assert.ok(plan(["건조", "트러블"]).some(({ actives }) => actives.length > 0));
+  const reason = (states: SkinState[]) => {
+    const [am] = plan(states);
+    return reasonOf(am, stepsOf(am, am.picks, states, null), states, null, []);
+  };
+  assert.match(reason(["예민", "트러블"]), /^예민하고 트러블이 있는 날이라/);
+  assert.match(reason(["건조", "예민"]), /^건조하고 예민한 날이라/);
+  assert.match(reason(["건조", "번들거림"]), /^속은 건조하고 겉은 번들거리는 날이라/);
+});
+
 test("간격을 정하지 않으면 피부에 맞춘 시작 간격으로 짠다", () => {
   const uses = [use("2026-12-20", "레티노이드")];
   const products = VANITY.filter(({ id }) => id !== "아하");

@@ -563,7 +563,7 @@ const TEXTURE_PHRASE: Record<string, string> = {
 
 function dayPhrase(states: SkinState[], skin: SkinType | null): string {
   if (skin && isUsualDay(states)) return `평소 같은 날이라 ${skin.base} 피부에 맞춰`;
-  if (states.includes("건조") && states.includes("번들거림")) {
+  if (states.length === 2 && states.includes("건조") && states.includes("번들거림")) {
     return "속은 건조하고 겉은 번들거리는 날이라";
   }
   const phrase: Record<SkinState, string> = {
@@ -573,5 +573,15 @@ function dayPhrase(states: SkinState[], skin: SkinType | null): string {
     트러블: "트러블이 있는 날이라",
     괜찮음: "피부가 괜찮은 날이라",
   };
-  return phrase[states[0]];
+  const joined: Record<SkinState, string> = {
+    건조: "건조하고",
+    번들거림: "번들거리고",
+    예민: "예민하고",
+    트러블: "트러블이 있고",
+    괜찮음: "피부가 괜찮고",
+  };
+  // 앞의 것은 "건조하고"처럼 잇고 마지막 것으로 맺는다
+  return states
+    .map((state, i) => (i === states.length - 1 ? phrase : joined)[state])
+    .join(" ");
 }
