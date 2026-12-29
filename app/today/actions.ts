@@ -14,7 +14,7 @@ import { focusOf, planRoutines, reasonOf, stepsOf, type Focus, type Resting } fr
 import { chooseWithAi, type AiChoice } from "@/lib/routine-ai";
 import { papersFor, type LinkedPaper } from "@/lib/research";
 import { save } from "@/lib/save";
-import { problemOf, SKIN_STATES, type SkinState } from "@/lib/skin-states";
+import { problemOf, readStates, type SkinState } from "@/lib/skin-states";
 import { concernsOf } from "@/lib/skin-type";
 import { dailyActivesOf, isMedicine } from "@/lib/understand";
 
@@ -66,7 +66,7 @@ export async function recommend(input: {
   cleanserIds: string[];
   waterOnly: boolean;
 }): Promise<{ result: Recommendation } | { error: string }> {
-  const states = SKIN_STATES.filter((state) => input.states.includes(state));
+  const states = readStates(input.states);
   if (states.length === 0) return { error: "오늘 피부 상태를 하나 이상 골라 주세요." };
   const problem = problemOf(states);
   if (problem) return { error: problem };

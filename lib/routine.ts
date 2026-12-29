@@ -4,7 +4,7 @@ import { expiryOf } from "./expiry.ts";
 import { factsFor } from "./ingredients.ts";
 import { textureOf, type Category, type Product } from "./product.ts";
 import { conflictsOf } from "./rules.ts";
-import type { SkinState } from "./skin-states.ts";
+import { inOrder, type SkinState } from "./skin-states.ts";
 import { concernsOf, isUsualDay, type Sensitivity, type SkinBase, type SkinType } from "./skin-type.ts";
 import { settingFor } from "./start.ts";
 import {
@@ -581,7 +581,7 @@ function dayPhrase(states: SkinState[], skin: SkinType | null): string {
     괜찮음: "피부가 괜찮고",
   };
   // 앞의 것은 "건조하고"처럼 잇고 마지막 것으로 맺는다
-  return states
+  return inOrder(states)
     .map((state, i) => (i === states.length - 1 ? phrase : joined)[state])
     .join(" ");
 }

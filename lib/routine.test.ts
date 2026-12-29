@@ -127,7 +127,7 @@ test("예민과 다른 상태를 함께 골라도 액티브를 쉬고, 이유에
     return reasonOf(am, stepsOf(am, am.picks, states, null), states, null, []);
   };
   assert.match(reason(["예민", "트러블"]), /^예민하고 트러블이 있는 날이라/);
-  assert.match(reason(["건조", "예민"]), /^건조하고 예민한 날이라/);
+  assert.match(reason(["예민", "건조"]), /^건조하고 예민한 날이라/);
   assert.match(reason(["건조", "번들거림"]), /^속은 건조하고 겉은 번들거리는 날이라/);
 });
 
