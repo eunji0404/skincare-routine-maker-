@@ -6,7 +6,7 @@ import { dailyLogStore } from "@/lib/daily-logs-db";
 import { isIsoDate, todayIso } from "@/lib/date";
 import { productStore } from "@/lib/products-db";
 import { save, type SaveResult } from "@/lib/save";
-import { problemOf, readStates } from "@/lib/skin-states";
+import { problemOf, SKIN_STATES } from "@/lib/skin-states";
 
 /** 저장하기 전에 날짜를 확인한다. 문제가 있으면 안내 문구 */
 function checkDate(date: string): string | null {
@@ -28,7 +28,7 @@ export async function recordRoutine(input: {
   const time = TIMES.find(({ key }) => key === input.time)?.key;
   const problem = time ? checkDate(date) : "아침인지 저녁인지 골라 주세요.";
   if (!time || problem) return { error: problem ?? undefined };
-  const states = readStates(input.states ?? []);
+  const states = SKIN_STATES.filter((state) => input.states?.includes(state));
   const statesProblem = problemOf(states);
   if (statesProblem) return { error: statesProblem };
 
@@ -61,7 +61,7 @@ export async function recordFeedback(input: {
   states: string[];
   later?: boolean;
 }): Promise<SaveResult> {
-  const states = readStates(input.states);
+  const states = SKIN_STATES.filter((state) => input.states.includes(state));
   const problem = checkDate(input.date) ?? problemOf(states);
   if (problem) return { error: problem };
   return save(async () =>

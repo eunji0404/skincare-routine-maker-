@@ -4,6 +4,7 @@ import { useOptimistic, useState, useTransition } from "react";
 import { recordFeedback } from "@/app/logs/actions";
 import { Orb } from "./orb";
 import {
+  FULL_NOTICE,
   SKIN_STATES,
   SKIN_WORDS,
   toggleSkinState,
@@ -32,10 +33,13 @@ export function SkinPicker({
   const [asLater] = useState(later);
   const [shown, setShown] = useOptimistic(states);
   const [error, setError] = useState<string>();
+  const [full, setFull] = useState(false);
   const [pending, startTransition] = useTransition();
 
   function handlePick(state: SkinState) {
     const next = toggleSkinState(shown, state);
+    setFull(next === shown);
+    if (next === shown) return;
     startTransition(async () => {
       setShown(next);
       const result = await recordFeedback({ date, states: next, later: asLater }).catch(() => ({
@@ -81,6 +85,11 @@ export function SkinPicker({
           );
         })}
       </div>
+      {full && (
+        <p role="status" className="mt-2 text-[15px] text-sub">
+          {FULL_NOTICE}
+        </p>
+      )}
       {error && (
         <p role="alert" className="mt-2 text-[15px] text-rest">
           {error}

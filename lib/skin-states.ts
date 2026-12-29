@@ -19,21 +19,13 @@ export const SKIN_WORDS: Record<SkinState, { label: string; hint: string; short:
 };
 
 export function labelsOf(states: SkinState[]): string {
-  return inOrder(states).map((state) => SKIN_WORDS[state].label).join(", ");
+  return states.map((state) => SKIN_WORDS[state].label).join(", ");
 }
 
 /** 한 번에 고를 수 있는 수. "괜찮음"은 늘 혼자다. */
 export const MAX_STATES = 2;
-
-/** 화면에서 온 값 중 피부 상태만 남긴다. 다음에 먼저 고른 것부터 빼도록 고른 순서를 지킨다. */
-export function readStates(values: string[]): SkinState[] {
-  return [...new Set(values)].flatMap((value) => SKIN_STATES.find((state) => state === value) ?? []);
-}
-
-/** 고른 순서와 상관없이 늘 같은 순서로 말하게 한다 */
-export function inOrder(states: SkinState[]): SkinState[] {
-  return SKIN_STATES.filter((state) => states.includes(state));
-}
+/** 두 개를 고른 채 하나를 더 눌렀을 때의 안내 */
+export const FULL_NOTICE = "최대 2개까지예요. 고른 것을 다시 누르면 꺼져요.";
 
 /** 저장하거나 추천하기 전에 확인한다. 문제가 있으면 안내 문구 */
 export function problemOf(states: SkinState[]): string | null {
@@ -46,14 +38,15 @@ export function problemOf(states: SkinState[]): string | null {
 
 /**
  * 상태 하나를 눌렀을 때의 새 선택 목록.
- * "괜찮음"은 다른 상태와 함께 고를 수 없고, 이미 두 개면 먼저 고른 것이 빠진다.
+ * "괜찮음"은 다른 상태와 함께 고를 수 없다. 이미 두 개면 "괜찮음"도 포함해
+ * 다른 것은 눌리지 않고 그대로 돌려준다. 고른 것을 다시 누르면 꺼진다.
  */
 export function toggleSkinState(
   selected: SkinState[],
   state: SkinState,
 ): SkinState[] {
   if (selected.includes(state)) return selected.filter((s) => s !== state);
+  if (selected.length >= MAX_STATES) return selected;
   if (state === "괜찮음") return ["괜찮음"];
-  const others = selected.filter((s) => s !== "괜찮음");
-  return [...others.slice(1 - MAX_STATES), state];
+  return [...selected.filter((s) => s !== "괜찮음"), state];
 }
