@@ -1,5 +1,6 @@
 /**
  * 움직이는 유리 구슬을 그리는 셰이더. 다섯 구슬이 같은 유리를 쓰고 속만 다르다.
+ * 두 상태를 함께 고르면 한 유리 구슬 안에서 두 속이 자연스럽게 합쳐진다.
  * 멈춘 그림(public/orbs)과 같은 색과 모양이고, 셰이더를 못 쓰면 그 그림이 대신 보인다.
  */
 export const VERTEX = `
@@ -16,6 +17,7 @@ uniform float since;   // 바뀐 뒤 지난 초
 uniform float pixel;   // 한 픽셀의 크기
 uniform float fade;
 uniform int kind;      // 0 빈 유리, 1 좋음, 2 건조, 3 번들거림, 4 예민, 5 뾰루지
+uniform int kind2;     // 둘째 상태. 하나만 골랐으면 0
 uniform vec3 tint;     // 유리 색
 uniform vec3 edge;     // 테두리 색
 
@@ -23,6 +25,8 @@ const float WALL = .945; // 유리 안벽
 const vec3 INTO = vec3(0., .9950, -.0995); // 바라보는 쪽
 const vec3 UP = vec3(0., .0995, .9950);
 const vec3 WHITE = vec3(1.);
+
+bool hasKind(int k) { return kind == k || kind2 == k; }
 
 vec4 sum = vec4(0.);
 void over(vec3 color, float a) {
@@ -75,34 +79,93 @@ void pearl() {
   over(WHITE, inside * .95 * exp(-pow((u.x + .3) / .17, 2.) - pow((u.y - .36) / .15, 2.)));
 }
 
-/* 번들거림: 오일이 찰랑인다 */
-void oil() {
+/* 뾰루지: 영롱한 라벤더·자수정 진주알 3개가 유리 안에 둥둥 떠다닌다 */
+void miniPearl(vec2 c, float rad, float phase, vec3 tintShift) {
+  vec2 drift = vec2(
+    .022 * sin(time * (.85 + .15 * phase) + phase * 2.1),
+    .028 * sin(time * (1.1 + .18 * phase) + phase * 1.4) + .09 * kick * cos(since * 5.2 + phase * 1.3)
+  );
+  vec2 pos = c + drift;
+  vec2 u = (p - pos) / rad;
+  float q = length(u);
+  float glassMask = 1. - smoothstep(WALL - pixel * 2., WALL, length(p));
+  // 진주알 뒤쪽의 부드러운 자수정 빛 그림자
+  float halo = length(p - pos - vec2(0., -.035 * rad / .28)) / rad;
+  over(vec3(.55, .44, .76), .22 * (1. - smoothstep(.85, 1.22, halo)) * glassMask);
+  if (q > 1.04) return;
+  float aa = pixel / rad;
+  float inside = (1. - smoothstep(1. - aa * 1.5, 1. + aa * 1.5, q)) * glassMask;
+  float d = -.42 * u.x + .55 * u.y + .72 * sqrt(max(0., 1. - q * q));
+  // 진주(pearl)와 같은 입체 5단 셰이딩을 라벤더-자수정 오팔 팔레트로
+  vec3 color = mix(vec3(.827, .753, .945), vec3(.749, .627, .914), smoothstep(-.6, -.15, d));
+  color = mix(color, vec3(.675, .529, .855), smoothstep(-.15, .14, d));
+  color = mix(color, vec3(.808, .706, .953), smoothstep(.14, .46, d));
+  color = mix(color, vec3(.937, .894, .992), smoothstep(.46, .76, d));
+  color = mix(color, vec3(.996, .984, 1.), smoothstep(.76, .94, d));
+  color = mix(color, tintShift, .22);
+  over(color, inside);
+  // 오팔빛 회전 광택 (로즈-블러쉬 & 맑은 페리윙클)
+  float a = .55 * sin(time * .55 + phase) + 1.1 * kick * sin(since * 3.4 + phase);
+  mat2 turn = mat2(cos(a), sin(a), -sin(a), cos(a));
+  vec2 v = turn * u;
+  over(vec3(.965, .765, .894), inside * .52 * exp(-pow((v.x + .54) / .42, 2.) - pow((v.y - .08) / .48, 2.)));
+  over(vec3(.804, .902, 1.), inside * .48 * exp(-pow((v.x - .38) / .42, 2.) - pow((v.y + .56) / .32, 2.)));
+  // 테두리 깊이감 + 반사 하이라이트 (여리한 파스텔 라벤더 톤)
+  over(vec3(.635, .525, .820), inside * .20 * smoothstep(.78, 1., q));
+  over(WHITE, inside * .92 * exp(-pow((u.x + .31) / .18, 2.) - pow((u.y - .35) / .16, 2.)));
+  over(vec3(.98, .94, 1.), inside * .42 * exp(-pow((u.x - .34) / .22, 2.) - pow((u.y + .42) / .16, 2.)));
+}
+
+void spotPearls(bool elevated) {
+  float inside = 1. - smoothstep(WALL - pixel * 2., WALL, length(p));
+  if (!elevated) {
+    // 단독(또는 예민과 함께)일 때 구슬 안쪽에 은은한 라벤더 오라 안개를 깔아 풍성함을 준다
+    vec2 m = p - vec2(0., -.1);
+    float q = length(m / vec2(.88, .72));
+    over(vec3(.788, .698, .945), exp(-pow(q / .95, 2.2)) * .34 * inside);
+    over(vec3(.918, .784, .937), exp(-pow(length((p - vec2(.18, -.16)) / .55), 2.)) * .22 * inside);
+    // 유리 왼쪽 위 반사광((-.27, .52))을 피해 맑은 공간에 여유롭게 배치
+    miniPearl(vec2(.32, .26), .145, 2.0, vec3(.86, .84, .99));
+    miniPearl(vec2(-.38, .02), .195, 1.0, vec3(.95, .81, .94));
+    miniPearl(vec2(.04, -.16), .275, 0.0, vec3(.83, .75, .97));
+  } else {
+    // 건조(모래결)나 번들(오일)과 합칠 때: 왼쪽 위 반사광을 완전히 피해 3알을 여유롭게 띄운다
+    miniPearl(vec2(.34, .28), .135, 2.0, vec3(.86, .84, .99));
+    miniPearl(vec2(-.40, .06), .125, 1.0, vec3(.95, .81, .94));
+    miniPearl(vec2(-.02, .14), .205, 0.0, vec3(.83, .75, .97));
+  }
+}
+
+/* 번들거림: 오일이 찰랑인다. 모래결(건조)과 합치면 반투명하게 위를 덮어 속이 비친다. */
+void oil(bool overLand) {
   float r = length(p), x = p.x, y = p.y;
   float glass = 1. - smoothstep(.949, .961, r);
   float tilt = .055 + .045 * sin(time * 1.1) + .32 * kick * sin(since * 5.2);
-  float mid = .05 + tilt * x + (.022 + .03 * kick) * sin(3.1 * x + .6 + 1.4 * time);
-  float open = .17 * sqrt(max(0., .912 - x * x));
+  float baseY = overLand ? .15 : .05;
+  float mid = baseY + tilt * x + (.022 + .03 * kick) * sin(3.1 * x + .6 + 1.4 * time);
+  float open = (overLand ? .14 : .17) * sqrt(max(0., .912 - x * x));
   float front = mid - open * 1.25, back = mid + open * 1.15;
   float body = (1. - smoothstep(-pixel, pixel, y - front)) * glass;
   float top = smoothstep(-pixel, pixel, y - front) * (1. - smoothstep(-pixel, pixel, y - back)) * glass;
   float deep = clamp((front - y) / .8, 0., 1.);
-  over(mix(vec3(.961, .812, .416), vec3(.886, .639, .212), deep), body * (.6 + .22 * deep));
-  over(vec3(1., .941, .722), body * .6 * oval(vec2(.12 + .08 * sin(time * .9), -.62), vec2(.5, .2), .24, .7));
+  float bodyA = overLand ? (.34 + .16 * deep) : (.6 + .22 * deep);
+  over(mix(vec3(.961, .812, .416), vec3(.886, .639, .212), deep), body * bodyA);
+  over(vec3(1., .941, .722), body * (overLand ? .38 : .6) * oval(vec2(.12 + .08 * sin(time * .9), -.62), vec2(.5, .2), .24, .7));
   float q = (y - front) / max(back - front, .001);
   float ring = min(length(vec2(x / .93, q * 2. - 1.)), 1.2);
-  over(vec3(.965, .847, .522), top * .62);
-  over(vec3(.859, .635, .235), top * .55 * smoothstep(.66, 1., ring));
+  over(vec3(.965, .847, .522), top * (overLand ? .48 : .62));
+  over(vec3(.859, .635, .235), top * (overLand ? .42 : .55) * smoothstep(.66, 1., ring));
   over(vec3(1., .965, .824), top * line(ring - .74, .07) * (.15 + .65 * x * x));
   // 수면에 번지는 물결
   float wave = length(vec2((x - .12) / .42, (q - .36) / .26));
-  over(vec3(1., .976, .878), top * line(wave - 1. - .22 * sin(time * 1.3), .2) * .3);
-  over(vec3(.788, .549, .157), line(y - front, .007) * glass * .75);
-  over(vec3(1., .984, .902), line(y - front - .014, .007) * glass * .85);
+  over(vec3(1., .976, .878), top * line(wave - 1. - .22 * sin(time * 1.3), .2) * .32);
+  over(vec3(.788, .549, .157), line(y - front, .007) * glass * .78);
+  over(vec3(1., .984, .902), line(y - front - .014, .007) * glass * .88);
   over(vec3(.847, .643, .271), line(y - back, .006) * glass * .5);
   for (int i = 0; i < 3; i++) {
     float n = float(i), size = .045 - .023 * min(n, 1.) - .006 * max(n - 1., 0.);
     float rise = fract(time * (.05 + .012 * n) + .37 * n + .25);
-    vec2 c = vec2(.42 + .11 * (n == 1. ? 1. : 0.) - .08 * (n == 2. ? 1. : 0.) + .015 * sin(time * 1.7 + n * 2.), mix(-.72, -.17, rise));
+    vec2 c = vec2(.42 + .11 * (n == 1. ? 1. : 0.) - .08 * (n == 2. ? 1. : 0.) + .015 * sin(time * 1.7 + n * 2.), mix(-.68, overLand ? -.06 : -.17, rise));
     float seen = smoothstep(0., .15, rise) * (1. - smoothstep(.85, 1., rise)) * body;
     float b = length(p - c) / size;
     over(vec3(1., .969, .839), seen * .25 * (1. - smoothstep(.9, 1., b)));
@@ -111,58 +174,40 @@ void oil() {
   }
 }
 
-/* 예민: 볼터치가 숨 쉬듯 번진다 */
-void blush() {
+/* 예민: 볼터치가 숨 쉬듯 번진다. 다른 상태와 합치면 위쪽 유리 공간에 열기가 퍼진다. */
+void blush(float lift, float strength) {
   float inside = 1. - smoothstep(.985, .995, length(p));
   float breath = sin(time * 1.35);
-  vec2 d = p - vec2(.03 * sin(time * .7), -.06 + .02 * sin(time * .9));
+  vec2 d = p - vec2(.03 * sin(time * .7), -.06 + lift + .02 * sin(time * .9));
   d = vec2(d.x * .978 + d.y * .208, d.y * .978 - d.x * .208) / vec2(.86, .64);
   float q = length(d) / (1. + .09 * breath + .22 * kick * sin(since * 4.));
   // 가장자리가 물감처럼 천천히 일렁인다
   q *= 1. + .05 * sin(atan(d.y, d.x) * 3. + time * .8);
-  over(vec3(.969, .663, .643), exp(-pow(q / .92, 2.6)) * .6 * inside);
-  over(vec3(.941, .463, .486), exp(-pow(q / .66, 2.2)) * (.55 + .1 * breath) * inside);
+  over(vec3(.969, .663, .643), exp(-pow(q / .92, 2.6)) * .6 * strength * inside);
+  over(vec3(.941, .463, .486), exp(-pow(q / .66, 2.2)) * (.55 + .1 * breath) * strength * inside);
 }
 
-float crest; // 모래 물결의 등성이, 뾰루지의 붉은 정도
-float swell(vec2 v, vec2 c, float size, float height, float n) {
-  // 젤리처럼 살짝 눌렸다 펴진다
-  float squash = .035 * sin(time * 1.6 + n * 1.9) + .2 * kick * sin(since * 9.);
-  c.x += .012 * sin(time * 1.1 + n) + .03 * kick * sin(since * 7.);
-  size *= 1. - .4 * squash;
-  float q = length(v - c) / size;
-  crest = max(crest, exp(-pow(q * .82, 4.)));
-  float cap = q < .93 ? sqrt(1. - q * q) : .367 * pow(max(0., 1. - (q - .93) / .32), 2.);
-  return height * (1. + squash) * (.86 * cap + .14 * exp(-pow(q * .8, 4.)));
+float dune; // 모래 물결의 등성이
+float sandGround(vec2 v, float drop) {
+  float w = noise(v * 1.6 + 7.) * 2. - 1.;
+  float phase = v.x * .55 + v.y * 1.5 + .3 * sin(v.x * 2.6 + .5) + .35 * w;
+  dune = pow(1. - abs(sin(phase * 5.2 - time * .42 - 1.6 * (1. - exp(-since * 1.4)))), 1.3);
+  float lean = .035 * sin(time * .55) + .2 * kick * sin(since * 3.4);
+  return -.02 - drop + .36 * v.y + lean * v.x + .1 * sin(v.x * 1.9 + .5) + .05 * w
+    + .05 * dune * sqrt(max(0., 1. - dot(v, v) / .9));
 }
-float ground(vec2 v) {
-  if (kind == 2) {
-    float w = noise(v * 1.6 + 7.) * 2. - 1.;
-    float phase = v.x * .55 + v.y * 1.5 + .3 * sin(v.x * 2.6 + .5) + .35 * w;
-    crest = pow(1. - abs(sin(phase * 5.2 - time * .42 - 1.6 * (1. - exp(-since * 1.4)))), 1.3);
-    float lean = .035 * sin(time * .55) + .2 * kick * sin(since * 3.4);
-    return -.02 + .36 * v.y + lean * v.x + .1 * sin(v.x * 1.9 + .5) + .05 * w
-      + .05 * crest * sqrt(max(0., 1. - dot(v, v) / .9));
-  }
-  crest = 0.;
-  float lean = .012 * sin(time * .8) + .08 * kick * sin(since * 4.);
-  float z = -.13 + .4 * v.y + lean * v.x + .04 * sin(v.x * 2.2 + .6);
-  return z + swell(v, vec2(-.08, -.2), .33, .3, 0.) + swell(v, vec2(.44, -.02), .17, .15, 1.)
-    + swell(v, vec2(.3, -.5), .115, .1, 2.);
-}
-/* 건조와 뾰루지: 유리 안에 담긴 땅을 비스듬히 내려다본다 */
-void land() {
+/* 건조: 유리 안에 담긴 모래결을 비스듬히 내려다본다 */
+void dryLand(float drop) {
   float r = length(p);
   if (r > WALL) return;
   float reach = sqrt(WALL * WALL - r * r);
   vec3 start = vec3(p.x, 0., 0.) + p.y * UP - reach * INTO;
   float rim = 1. - smoothstep(WALL - pixel * 2., WALL, r);
-  if (start.z < ground(start.xy)) {
+  if (start.z < sandGround(start.xy, drop)) {
     float deep = clamp((start.z + WALL) / 1.1, 0., 1.);
-    vec3 color = kind == 2
-      ? mix(vec3(.675, .529, .396), vec3(.765, .635, .502), deep) * (.96 + .08 * noise(start.xz * 150.))
-      : mix(vec3(.612, .494, .737), vec3(.765, .651, .863), deep);
-    if (kind == 2) color += vec3(.06, .01, -.01) * smoothstep(.2, .95, p.x);
+    // 여리한 밀크 베이지 · 샴페인 모래 단면
+    vec3 color = mix(vec3(.824, .749, .682), vec3(.910, .855, .800), deep) * (.97 + .06 * noise(start.xz * 150.));
+    color += vec3(.04, .015, .005) * smoothstep(.2, .95, p.x);
     over(color, rim);
     return;
   }
@@ -171,32 +216,22 @@ void land() {
   for (int i = 1; i <= 56; i++) {
     far = stride * float(i);
     vec3 at = start + far * INTO;
-    if (at.z < ground(at.xy)) { hit = true; break; }
+    if (at.z < sandGround(at.xy, drop)) { hit = true; break; }
     near = far;
   }
   if (!hit) return;
   for (int i = 0; i < 6; i++) {
     float half_ = (near + far) * .5;
     vec3 at = start + half_ * INTO;
-    if (at.z < ground(at.xy)) far = half_; else near = half_;
+    if (at.z < sandGround(at.xy, drop)) far = half_; else near = half_;
   }
   vec2 v = (start + far * INTO).xy;
-  float e = .006, z = ground(v), red = crest;
-  vec3 n = normalize(vec3(z - ground(v + vec2(e, 0.)), z - ground(v + vec2(0., e)), e));
+  float e = .006, z = sandGround(v, drop), sandCrest = dune;
+  vec3 n = normalize(vec3(z - sandGround(v + vec2(e, 0.), drop), z - sandGround(v + vec2(0., e), drop), e));
   vec3 key = normalize(vec3(-2.6, -2.4, 4.6));
   float lit = max(0., dot(n, key));
-  vec3 color;
-  if (kind == 2) {
-    color = mix(vec3(.800, .682, .522), vec3(.992, .851, .647), red) * (.80 + .22 * lit);
-    color *= .95 + .10 * noise(v * 150. + time * .4);
-  } else {
-    vec3 base = mix(vec3(.886, .788, .918), vec3(.937, .741, .831), smoothstep(0., .35, red));
-    base = mix(base, vec3(.945, .573, .639), smoothstep(.35, .8, red));
-    color = base * (.86 + .15 * lit);
-    vec3 shine = normalize(key - INTO);
-    color += .17 * pow(max(0., dot(n, shine)), 45.);
-    color = mix(color, vec3(.91, .47, .55), .45 * red * pow(1. - max(0., dot(n, -INTO)), 2.));
-  }
+  vec3 color = mix(vec3(.890, .824, .757), vec3(.996, .961, .922), sandCrest) * (.85 + .17 * lit);
+  color *= .96 + .08 * noise(v * 150. + time * .4);
   over(color, rim);
 }
 
@@ -217,12 +252,26 @@ void glassFront() {
 void main() {
   float r = length(p);
   float inside = 1. - smoothstep(1. - pixel, 1. + pixel, r);
+  bool isDry = hasKind(2);
+  bool isOil = hasKind(3);
+  bool isBlush = hasKind(4);
+  bool isSpot = hasKind(5);
+  bool hasLower = isDry || isOil;
+  bool comboBlush = isBlush && (hasLower || isSpot);
+
   over(tint, inside * (.25 - .08 * p.y));
   over(tint, inside * smoothstep(.6, 1., r) * .42);
-  if (kind == 1) pearl();
-  if (kind == 2 || kind == 5) land();
-  if (kind == 3) oil();
-  if (kind == 4) blush();
+
+  if (hasKind(1)) pearl();
+  // 예민과 다른 상태를 합치면 위쪽 유리 안에 붉은 열기가 은은하게 차오른다
+  if (comboBlush) blush(hasLower ? .24 : .04, 1.);
+  // 건조와 뾰루지를 합치면 모래결을 조금 더 낮춰 위쪽 공중에 라벤더 진주알이 여유롭게 뜬다
+  if (isDry) dryLand(isSpot ? .20 : 0.);
+  if (isOil) oil(isDry);
+  if (isSpot) spotPearls(hasLower);
+  if (isBlush && !comboBlush) blush(0., 1.);
+  if (comboBlush && hasLower) blush(.18, .28);
+
   glassFront();
   gl_FragColor = sum * fade;
 }`;

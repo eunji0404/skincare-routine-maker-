@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Bottle } from "@/components/bottle";
@@ -19,9 +20,10 @@ import {
   type GoodDays,
   type SymptomDays,
 } from "@/lib/good-days";
+import { orbImageOf } from "@/lib/orb";
 import { CATEGORIES, defaultLook, lookOf, type Product } from "@/lib/product";
 import { productStore } from "@/lib/products-db";
-import { labelsOf, SKIN_WORDS } from "@/lib/skin-states";
+import { labelsOf, SKIN_STATES, SKIN_WORDS } from "@/lib/skin-states";
 import { isMedicine } from "@/lib/understand";
 import { SlotLog } from "./slot-log";
 
@@ -148,9 +150,10 @@ function Calendar({
         {monthDays(day).map((date, i) => {
           if (!date) return <li key={`빈칸 ${i}`} aria-hidden="true" />;
           const states = logOf.get(date)?.feedback ?? [];
+          const orbSrc = orbImageOf(states);
           const number = (
             <span
-              className={`mx-auto flex size-9 items-center justify-center rounded-full ${
+              className={`mx-auto flex size-8 items-center justify-center rounded-full text-[15px] ${
                 date === day ? "bg-cocoa text-white" : date === today ? "border border-cocoa" : ""
               }`}
             >
@@ -177,23 +180,51 @@ function Calendar({
                 ]
                   .filter(Boolean)
                   .join(", ")}
-                className="block h-15 pt-1"
+                className="block h-16 pt-1"
               >
                 {number}
-                <span
-                  className={`mt-0.5 flex h-4 items-center justify-center text-xs ${
-                    states.includes("괜찮음") ? "emph text-cocoa" : "text-sub"
-                  }`}
-                >
-                  {states.length > 0
-                    ? SKIN_WORDS[states[0]].short
-                    : used.has(date) && <span className="size-1 rounded-full bg-sub" />}
+                <span className="mt-0.5 flex h-6 items-center justify-center">
+                  {orbSrc ? (
+                    <Image
+                      src={orbSrc}
+                      alt=""
+                      width={24}
+                      height={24}
+                      unoptimized
+                      className="size-6 drop-shadow-[0_1px_1.5px_rgba(71,53,43,0.16)]"
+                    />
+                  ) : (
+                    used.has(date) && <span className="size-1 rounded-full bg-sub" />
+                  )}
                 </span>
               </Link>
             </li>
           );
         })}
       </ol>
+      <ul
+        aria-hidden="true"
+        className="mt-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 px-3 text-xs text-sub"
+      >
+        {SKIN_STATES.map((state) => {
+          const src = orbImageOf([state]);
+          return (
+            <li key={state} className="flex items-center gap-1">
+              {src && (
+                <Image
+                  src={src}
+                  alt=""
+                  width={16}
+                  height={16}
+                  unoptimized
+                  className="size-4 drop-shadow-[0_1px_1px_rgba(71,53,43,0.14)]"
+                />
+              )}
+              <span>{SKIN_WORDS[state].short}</span>
+            </li>
+          );
+        })}
+      </ul>
     </div>
   );
 }
