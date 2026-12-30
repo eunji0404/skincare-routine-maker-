@@ -23,7 +23,7 @@ export default async function ResearchPage() {
   return (
     <>
       <Wall>
-        <h1 className="emph text-[29px] tracking-tight">조사 기록</h1>
+        <h1 className="title text-[29px]">조사 기록</h1>
         <p className="mt-1 pb-6 text-[15px] leading-relaxed text-sub">
           조사 Agent가 무엇을 찾아봤고 왜 멈췄는지 남겨 둔 기록이에요.
         </p>

@@ -123,6 +123,14 @@ const PRODUCTS = {
     ...feel(3, 3, 2),
     look: look("tube", "slim", "opaque", "#f7dc8e", "#ffffff", "#8a6414", "SUN"),
   },
+  나이아신: {
+    name: "예시 나이아신아마이드 세럼",
+    category: "세럼",
+    ingredients: ["정제수", "나이아신아마이드", "글리세린", "판테놀"],
+    concepts: [{ name: "나이아신아마이드", amount: "5%", per_extract: false, url: null }],
+    ...feel(2, 3, 1),
+    look: look("dropper", "normal", "clear", "#dfe6f3", "#f4f5f8", "#4a5f8c", "NIA"),
+  },
 } satisfies Record<
   string,
   Partial<Product> & Pick<Product, "name" | "category"> & { expiresIn?: number }

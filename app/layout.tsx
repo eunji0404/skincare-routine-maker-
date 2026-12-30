@@ -1,20 +1,22 @@
 import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/pretendard/index.css";
+import "@fontsource/nanum-myeongjo/400.css";
 import "./globals.css";
 import { BottomNav } from "@/components/bottom-nav";
 import { ExampleBar } from "@/components/example-bar";
 import { usesSocialLogin } from "@/lib/access";
+import { APP_LINE, APP_NAME } from "@/lib/brand";
 
 export const metadata: Metadata = {
-  title: "내 화장대",
-  description: "가진 화장품으로 오늘 피부에 맞는 조합을 고르고 기록하는 앱",
+  title: { default: APP_NAME, template: `%s | ${APP_NAME}` },
+  description: APP_LINE,
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#f8ecea",
+  themeColor: "#fdfaf7",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

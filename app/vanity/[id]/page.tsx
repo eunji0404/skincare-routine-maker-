@@ -61,7 +61,7 @@ export default async function ProductPage({
         <p className="text-[15px] text-sub">
           {[product.brand, kind].filter(Boolean).join(" · ")}
         </p>
-        <h1 className="emph mt-1 text-2xl leading-snug">{product.name}</h1>
+        <h1 className="title mt-1 text-2xl leading-snug">{product.name}</h1>
         {product.actives.length > 0 && (
           <ul className="mt-3 flex flex-wrap gap-2">
             {product.actives.map((active) => (
@@ -122,7 +122,7 @@ export default async function ProductPage({
                         <span
                           key={n}
                           className={`h-2 rounded-full ${
-                            score && n <= score ? "bg-rose" : "bg-blush"
+                            score && n <= score ? "bg-cocoa" : "bg-blush"
                           }`}
                         />
                       ))}

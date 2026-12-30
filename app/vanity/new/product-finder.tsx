@@ -95,7 +95,7 @@ export function ProductFinder({
               maxLength={100}
               autoComplete="off"
               placeholder="브랜드까지 적으면 더 잘 찾아요"
-              className="mt-2 w-full border-b border-line bg-transparent py-2 text-lg placeholder:text-sub/70 focus:border-rose focus:outline-none"
+              className="mt-2 w-full border-b border-line bg-transparent py-2 text-lg placeholder:text-sub/70 focus:border-cocoa focus:outline-none"
             />
           </label>
 
@@ -120,7 +120,7 @@ export function ProductFinder({
           >
             {searching ? "찾는 중" : "AI로 찾기"}
           </button>
-          <p role="status" className="mt-3 text-center text-[15px] text-rose empty:hidden">
+          <p role="status" className="mt-3 text-center text-[15px] text-cocoa empty:hidden">
             {searching && stage}
           </p>
           <p className="mt-3 text-[13px] leading-relaxed text-sub">

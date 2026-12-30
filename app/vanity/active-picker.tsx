@@ -38,7 +38,7 @@ export function ActivePicker({
               onClick={() =>
                 onChange(on ? shown.filter((n) => n !== name) : [...shown, name])
               }
-              className={`h-11 rounded-full px-4 ${on ? "bg-rose text-white" : "bg-blush"}`}
+              className={`h-11 rounded-full px-4 ${on ? "bg-cocoa text-white" : "bg-blush"}`}
             >
               {name}
             </button>

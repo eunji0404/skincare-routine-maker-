@@ -13,7 +13,7 @@ export function ExpiryField(
         type="date"
         max="2099-12-31"
         {...props}
-        className="mt-2 block h-12 w-full appearance-none border-b border-line bg-transparent text-left text-lg focus:border-rose focus:outline-none"
+        className="mt-2 block h-12 w-full appearance-none border-b border-line bg-transparent text-left text-lg focus:border-cocoa focus:outline-none"
       />
       <span className="mt-1 block text-sm text-sub">모르면 비워 두세요.</span>
     </label>

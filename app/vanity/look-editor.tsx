@@ -78,7 +78,7 @@ export function LookEditor({
               maxLength={20}
               autoComplete="off"
               onChange={(e) => update({ text: e.target.value })}
-              className="w-full border-b border-line bg-transparent py-1 focus:border-rose focus:outline-none"
+              className="w-full border-b border-line bg-transparent py-1 focus:border-cocoa focus:outline-none"
             />
           </label>
         </div>
@@ -88,7 +88,7 @@ export function LookEditor({
 }
 
 function chip(on: boolean): string {
-  return `h-9 rounded-lg px-2.5 text-[15px] ${on ? "bg-rose text-white" : "bg-blush"}`;
+  return `h-9 rounded-lg px-2.5 text-[15px] ${on ? "bg-cocoa text-white" : "bg-blush"}`;
 }
 
 function ColorInput({

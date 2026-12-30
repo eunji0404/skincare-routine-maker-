@@ -6,7 +6,7 @@ import { dailyLogStore } from "@/lib/daily-logs-db";
 import { isIsoDate, todayIso } from "@/lib/date";
 import { productStore } from "@/lib/products-db";
 import { save, type SaveResult } from "@/lib/save";
-import { SKIN_STATES } from "@/lib/skin-states";
+import { problemOf, SKIN_STATES } from "@/lib/skin-states";
 
 /** 저장하기 전에 날짜를 확인한다. 문제가 있으면 안내 문구 */
 function checkDate(date: string): string | null {
@@ -29,6 +29,8 @@ export async function recordRoutine(input: {
   const problem = time ? checkDate(date) : "아침인지 저녁인지 골라 주세요.";
   if (!time || problem) return { error: problem ?? undefined };
   const states = SKIN_STATES.filter((state) => input.states?.includes(state));
+  const statesProblem = problemOf(states);
+  if (statesProblem) return { error: statesProblem };
 
   return save(async () => {
     const store = await activeStore();
@@ -50,13 +52,22 @@ export async function recordRoutine(input: {
   });
 }
 
-/** 그날의 피부 상태를 남긴다. 비우면 지운 것이다. */
+/**
+ * 그날의 피부 상태를 남긴다. 비우면 지운 것이다.
+ * later면 그날 처음 고른 상태(어제 바른 제품의 피드백)는 두고, 바뀐 상태만 따로 남긴다.
+ */
 export async function recordFeedback(input: {
   date: string;
   states: string[];
+  later?: boolean;
 }): Promise<SaveResult> {
-  const problem = checkDate(input.date);
+  const states = SKIN_STATES.filter((state) => input.states.includes(state));
+  const problem = checkDate(input.date) ?? problemOf(states);
   if (problem) return { error: problem };
-  const feedback = SKIN_STATES.filter((state) => input.states.includes(state));
-  return save(async () => (await dailyLogStore()).update(input.date, { feedback }));
+  return save(async () =>
+    (await dailyLogStore()).update(
+      input.date,
+      input.later === true ? { skin_states: states } : { feedback: states },
+    ),
+  );
 }

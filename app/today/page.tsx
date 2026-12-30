@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { SafetyNotice } from "@/components/safety-notice";
 import { Wall } from "@/components/wall";
 import { canUseAi, inExample, mySkinType, usesSocialLogin } from "@/lib/access";
+import { statesNow } from "@/lib/daily-log";
 import { dailyLogStore } from "@/lib/daily-logs-db";
 import { currentSlot } from "@/lib/date";
 import { productStore } from "@/lib/products-db";
@@ -25,10 +26,7 @@ export default async function TodayPage() {
     inExample(),
   ]);
   const log = logs.find((log) => log.date === date);
-  // 아침에는 홈에서 고른 상태를, 저녁에는 루틴을 기록할 때의 상태를 먼저 쓴다
-  const { feedback = [], skin_states = [] } = log ?? {};
-  const [first, second] = time === "am" ? [feedback, skin_states] : [skin_states, feedback];
-  const states = first.length > 0 ? first : second;
+  const states = statesNow(log, time);
   const cleansers = products
     .filter((p) => p.category === "클렌징")
     .map(({ id, name, cleanser_type }) => ({ id, name, type: cleanser_type }));
@@ -36,9 +34,9 @@ export default async function TodayPage() {
   return (
     <>
       <Wall>
-        <h1 className="emph text-[29px] tracking-tight">오늘의 조합</h1>
+        <h1 className="title text-[29px]">오늘의 조합</h1>
         <p className="mt-1 pb-6 text-[15px] text-sub">
-          피부 상태와 클렌징에 맞춰 골라 드려요.
+          액티브를 먼저 정하고, 나머지가 받쳐 주게 골라 드려요.
         </p>
       </Wall>
       <div className="px-6">

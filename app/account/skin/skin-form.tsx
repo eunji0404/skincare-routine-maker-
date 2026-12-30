@@ -39,13 +39,13 @@ export function SkinForm({ saved, first }: { saved: SkinType | null; first: bool
   return (
     <>
       <Wall>
-        <h1 className="emph text-[29px] tracking-tight">내 피부타입</h1>
+        <h1 className="title text-[29px]">내 피부타입</h1>
         <p className="mt-1 pb-6 text-[15px] text-sub">
           오늘의 조합을 고를 때 써요. 언제든 고칠 수 있어요.
         </p>
       </Wall>
       <div className="px-6">
-        <h2 id="base" className="emph mt-7 text-2xl tracking-tight">
+        <h2 id="base" className="title mt-7 text-2xl">
           피부타입이 뭐예요?
         </h2>
         <div role="group" aria-labelledby="base" className="-mx-6 mt-4 border-t border-line">
@@ -63,7 +63,7 @@ export function SkinForm({ saved, first }: { saved: SkinType | null; first: bool
           ))}
         </div>
 
-        <h2 id="sensitivity" className="emph mt-9 text-2xl tracking-tight">
+        <h2 id="sensitivity" className="title mt-9 text-2xl">
           얼마나 민감해요?
         </h2>
         <div

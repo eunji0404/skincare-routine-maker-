@@ -22,15 +22,31 @@ export function labelsOf(states: SkinState[]): string {
   return states.map((state) => SKIN_WORDS[state].label).join(", ");
 }
 
+/** 한 번에 고를 수 있는 수. "괜찮음"은 늘 혼자다. */
+export const MAX_STATES = 2;
+/** 두 개를 고른 채 하나를 더 눌렀을 때의 안내 */
+export const FULL_NOTICE = "최대 2개까지예요. 고른 것을 다시 누르면 꺼져요.";
+
+/** 저장하거나 추천하기 전에 확인한다. 문제가 있으면 안내 문구 */
+export function problemOf(states: SkinState[]): string | null {
+  if (states.length > MAX_STATES) return "오늘 피부 상태는 두 개까지 골라 주세요.";
+  if (states.length > 1 && states.includes("괜찮음")) {
+    return `"${SKIN_WORDS.괜찮음.label}"은 다른 상태와 함께 고를 수 없어요.`;
+  }
+  return null;
+}
+
 /**
  * 상태 하나를 눌렀을 때의 새 선택 목록.
- * 여러 개를 고를 수 있지만 "괜찮음"은 다른 상태와 함께 고를 수 없다.
+ * "괜찮음"은 다른 상태와 함께 고를 수 없다. 이미 두 개면 "괜찮음"도 포함해
+ * 다른 것은 눌리지 않고 그대로 돌려준다. 고른 것을 다시 누르면 꺼진다.
  */
 export function toggleSkinState(
   selected: SkinState[],
   state: SkinState,
 ): SkinState[] {
   if (selected.includes(state)) return selected.filter((s) => s !== state);
+  if (selected.length >= MAX_STATES) return selected;
   if (state === "괜찮음") return ["괜찮음"];
   return [...selected.filter((s) => s !== "괜찮음"), state];
 }

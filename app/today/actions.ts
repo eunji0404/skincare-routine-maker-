@@ -10,13 +10,13 @@ import { expiryOf } from "@/lib/expiry";
 import type { Look } from "@/lib/look";
 import { lookOf, textureOf } from "@/lib/product";
 import { productStore } from "@/lib/products-db";
-import { planRoutines, reasonOf, stepsOf, type Resting } from "@/lib/routine";
+import { focusOf, planRoutines, reasonOf, stepsOf, type Focus, type Resting } from "@/lib/routine";
 import { chooseWithAi, type AiChoice } from "@/lib/routine-ai";
 import { papersFor, type LinkedPaper } from "@/lib/research";
 import { save } from "@/lib/save";
-import { SKIN_STATES, type SkinState } from "@/lib/skin-states";
+import { problemOf, SKIN_STATES, type SkinState } from "@/lib/skin-states";
 import { concernsOf } from "@/lib/skin-type";
-import { isMedicine } from "@/lib/understand";
+import { dailyActivesOf, isMedicine } from "@/lib/understand";
 
 export type RoutineView = {
   date: string;
@@ -28,11 +28,15 @@ export type RoutineView = {
     category: string;
     look: Look;
     actives: string[];
+    /** 매일 쓰는 액티브 */
+    daily: string[];
     texture: string | null;
     /** 발림감이 AI의 짐작인지 */
     estimated: boolean;
     how: string | null;
   }[];
+  /** 이 루틴의 주인공인 액티브 */
+  focus: Focus;
   reason: string;
   /** 고른 제품에 든 성분의 논문. 조합을 정한 뒤에 붙인다. */
   papers: LinkedPaper[];
@@ -52,7 +56,7 @@ export type Recommendation = {
   routines: RoutineView[];
   states: SkinState[];
   /** 화장대에 있는 약. 앱은 언제 바를지 정하지 않는다. */
-  medicines: { id: string; name: string; actives: string[] }[];
+  medicines: { id: string; name: string; actives: string[]; hasInterval: boolean }[];
   /** 유통기한이 지나서 뺀 제품 */
   expired: string[];
 };
@@ -64,6 +68,8 @@ export async function recommend(input: {
 }): Promise<{ result: Recommendation } | { error: string }> {
   const states = SKIN_STATES.filter((state) => input.states.includes(state));
   if (states.length === 0) return { error: "오늘 피부 상태를 하나 이상 골라 주세요." };
+  const problem = problemOf(states);
+  if (problem) return { error: problem };
 
   await keepFirstFeedback(states);
   try {
@@ -116,10 +122,12 @@ export async function recommend(input: {
               category: product.category,
               look: lookOf(product),
               actives: product.actives,
+              daily: dailyActivesOf(product),
               texture: textureOf(product),
               estimated: product.estimated,
               how,
             })),
+            focus: focusOf(plan, steps, states),
             reason: choices[i]?.reason ?? reasonOf(plan, steps, states, skin, cleansers),
             papers: papersFor(
               steps.map(({ product }) => product),
@@ -145,7 +153,12 @@ export async function recommend(input: {
         states,
         medicines: products
           .filter(isMedicine)
-          .map(({ id, name, actives }) => ({ id, name, actives })),
+          .map(({ id, name, actives }) => ({
+            id,
+            name,
+            actives,
+            hasInterval: settings.some(({ active_name }) => actives.includes(active_name)),
+          })),
         expired: products
           .filter(({ expires_on }) => expiryOf(expires_on, today)?.state === "expired")
           .map(({ name }) => name),

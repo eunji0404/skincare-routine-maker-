@@ -6,6 +6,7 @@ import { primaryButton } from "@/components/button-style";
 import { ChoiceRow } from "@/components/choice-row";
 import type { ProductChoice } from "@/components/routine-editor";
 import {
+  FULL_NOTICE,
   labelsOf,
   SKIN_STATES,
   SKIN_WORDS,
@@ -28,6 +29,7 @@ export function TodayForm({
   products: ProductChoice[];
 }) {
   const [skinStates, setSkinStates] = useState(chosen);
+  const [full, setFull] = useState(false);
   const [asking, setAsking] = useState(chosen.length === 0);
   const [usedCleansers, setUsedCleansers] = useState<string[]>([]);
   const [waterOnly, setWaterOnly] = useState(false);
@@ -39,6 +41,12 @@ export function TodayForm({
   useEffect(() => {
     if (result) resultRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [result]);
+
+  function handlePick(state: SkinState) {
+    const next = toggleSkinState(skinStates, state);
+    setFull(next === skinStates);
+    setSkinStates(next);
+  }
 
   function handleRecommend() {
     setError(undefined);
@@ -62,8 +70,8 @@ export function TodayForm({
     <>
       {asking ? (
         <>
-          <h2 className="emph mt-7 text-2xl tracking-tight">오늘 피부 어때요?</h2>
-          <p className="mt-1 text-[15px] text-sub">여러 개를 골라도 돼요.</p>
+          <h2 className="title mt-7 text-2xl">오늘 피부 어때요?</h2>
+          <p className="mt-1 text-[15px] text-sub">두 개까지 고를 수 있어요.</p>
           <div
             role="group"
             aria-label="오늘 피부 상태"
@@ -75,10 +83,15 @@ export function TodayForm({
                 label={SKIN_WORDS[state].label}
                 hint={SKIN_WORDS[state].hint}
                 on={skinStates.includes(state)}
-                onToggle={() => setSkinStates(toggleSkinState(skinStates, state))}
+                onToggle={() => handlePick(state)}
               />
             ))}
           </div>
+          {full && (
+            <p role="status" className="mt-3 text-[15px] text-sub">
+              {FULL_NOTICE}
+            </p>
+          )}
         </>
       ) : (
         <div className="mt-4 flex items-center justify-between border-b border-line py-2">
@@ -96,7 +109,7 @@ export function TodayForm({
         </div>
       )}
 
-      <h2 id="cleansing" className="emph mt-10 text-2xl tracking-tight">
+      <h2 id="cleansing" className="title mt-10 text-2xl">
         저녁 클렌징은 뭘로 해요?
       </h2>
       <p className="mt-1 text-[15px] leading-relaxed text-sub">

@@ -1,10 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { useOptimistic, useState, useTransition } from "react";
 import { recordFeedback } from "@/app/logs/actions";
+import { Orb } from "./orb";
 import {
-  labelsOf,
+  FULL_NOTICE,
   SKIN_STATES,
   SKIN_WORDS,
   toggleSkinState,
@@ -16,53 +16,47 @@ export function SkinPicker({
   date,
   states,
   label,
-  settled = false,
+  later = false,
+  orb = false,
 }: {
   date: string;
   /** 이미 남긴 상태 */
   states: SkinState[];
   /** 화면을 읽어 주는 기능에 알려 줄 이름 */
   label: string;
-  /** 이미 남긴 것을 한 줄로만 보여 준다. 저녁에 다시 골라 아침 기록을 덮어쓰지 않게 한다. */
-  settled?: boolean;
+  /** 그날 처음 고른 상태가 이미 있어서, 바뀐 상태로 따로 남길 때 */
+  later?: boolean;
+  /** 홈처럼 위에 구슬을 두고 다섯 개를 한 줄에 놓는다 */
+  orb?: boolean;
 }) {
   // 처음 열 때만 정한다. 저녁에 처음 고르는 중이면 여러 개를 이어서 고를 수 있어야 한다.
-  const [closed] = useState(settled && states.length > 0);
+  const [asLater] = useState(later);
   const [shown, setShown] = useOptimistic(states);
   const [error, setError] = useState<string>();
+  const [full, setFull] = useState(false);
   const [pending, startTransition] = useTransition();
 
   function handlePick(state: SkinState) {
     const next = toggleSkinState(shown, state);
+    setFull(next === shown);
+    if (next === shown) return;
     startTransition(async () => {
       setShown(next);
-      const result = await recordFeedback({ date, states: next }).catch(() => ({
+      const result = await recordFeedback({ date, states: next, later: asLater }).catch(() => ({
         error: "연결이 끊겼어요. 다시 눌러 주세요.",
       }));
       setError(result.error);
     });
   }
 
-  if (closed) {
-    return (
-      <div className="mt-3">
-        <p className="emph text-lg">{labelsOf(states)}</p>
-        <p className="mt-1 text-[15px] leading-relaxed text-sub">
-          지금은 다르다면 오늘의 조합에서 바꿔 주세요. 이 기록은 그대로 남아요.
-        </p>
-        <Link
-          href={`/logs?day=${date}`}
-          className="inline-flex min-h-11 items-center underline underline-offset-4"
-        >
-          기록 고치기
-        </Link>
-      </div>
-    );
-  }
-
   return (
     <>
-      <div role="group" aria-label={label} className="mt-3 flex flex-wrap gap-2">
+      {orb && <Orb states={shown} className="mx-auto w-40" />}
+      <div
+        role="group"
+        aria-label={label}
+        className={orb ? "relative -mx-2 mt-6 flex justify-between" : "mt-3 flex flex-wrap gap-2"}
+      >
         {SKIN_STATES.map((state) => {
           const on = shown.includes(state);
           return (
@@ -72,13 +66,30 @@ export function SkinPicker({
               aria-pressed={on}
               disabled={pending}
               onClick={() => handlePick(state)}
-              className={`h-12 grow rounded-full px-5 ${on ? "bg-rose text-white" : "bg-blush"}`}
+              className={
+                orb
+                  ? "flex h-11 items-center"
+                  : `h-12 grow rounded-full px-5 ${on ? "bg-cocoa text-white" : "bg-blush"}`
+              }
             >
-              {SKIN_WORDS[state].label}
+              {orb ? (
+                <span
+                  className={`rounded-full px-3.5 py-1.5 text-[15px] ${on ? "bg-cocoa text-white" : ""}`}
+                >
+                  {SKIN_WORDS[state].short}
+                </span>
+              ) : (
+                SKIN_WORDS[state].label
+              )}
             </button>
           );
         })}
       </div>
+      {full && (
+        <p role="status" className="mt-2 text-[15px] text-sub">
+          {FULL_NOTICE}
+        </p>
+      )}
       {error && (
         <p role="alert" className="mt-2 text-[15px] text-rest">
           {error}

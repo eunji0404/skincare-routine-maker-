@@ -26,6 +26,8 @@ export type ActiveSetting = {
   active_name: string;
   min_interval_days: number;
   note: string;
+  /** 사용자가 정하지 않아 앱이 제안한 시작 간격 (lib/start.ts). 저장하지 않는다. */
+  suggested?: boolean;
 };
 
 export const MAX_INTERVAL_DAYS = 60;
@@ -41,6 +43,8 @@ export type ActiveStatus = {
   reasons: string[];
   /** 마지막으로 쓴 날 (예: 어제). 없으면 null */
   lastUsed: string | null;
+  /** 간격 때문에 쉬는 날이면 다시 쓸 수 있는 날 (예: 12월 30일). 아니면 null */
+  next: string | null;
   /** 오늘까지 7일 동안 쓴 횟수 */
   weekCount: number;
   /** 근거로 삼은 조합 규칙의 출처 */
@@ -49,7 +53,7 @@ export type ActiveStatus = {
 
 /**
  * 오늘 이 액티브를 어떻게 하면 좋은지 계산한다.
- * 간격은 사용자가 정한 값만 쓰고, 조합은 lib/rules.ts 의 표만 쓴다.
+ * 간격은 사용자가 정한 값이나 시작 간격(lib/start.ts)을 쓰고, 조합은 lib/rules.ts 의 표만 쓴다.
  */
 export function statusOf({
   active,
@@ -76,22 +80,27 @@ export function statusOf({
 
   const base = {
     lastUsed: last && dayAgo(last, today),
+    next: null as string | null,
     weekCount,
     sources: [] as string[],
   };
   const reasons: string[] = [];
 
   let resting = false;
+  const pace =
+    setting &&
+    `${intervalText(setting.min_interval_days)} ${setting.suggested ? "쓰기로 제안했어요" : "쓰기로 했어요"}.`;
   if (setting && last) {
     const next = addDays(last, setting.min_interval_days);
     resting = next > today;
+    if (resting) base.next = formatDay(next);
     reasons.push(
       resting
-        ? `${intervalText(setting.min_interval_days)} 쓰기로 했어요. 다음은 ${formatDay(next)}이에요.`
-        : `${intervalText(setting.min_interval_days)} 쓰기로 했고, 정한 간격은 지났어요.`,
+        ? `${pace} 다음은 ${formatDay(next)}이에요.`
+        : `${pace} 그 간격은 지났어요.`,
     );
   } else if (setting) {
-    reasons.push(`${intervalText(setting.min_interval_days)} 쓰기로 했어요. 아직 쓴 기록은 없어요.`);
+    reasons.push(`${pace} 아직 쓴 기록은 없어요.`);
   }
 
   // 한 제품에 같이 들어 있는 액티브끼리는 따지지 않는다
@@ -143,7 +152,7 @@ export function intervalText(days: number): string {
   return days === 1 ? "매일" : `${days}일마다`;
 }
 
-function dayAgo(date: string, today: string): string {
+export function dayAgo(date: string, today: string): string {
   const days = daysBetween(date, today);
   return days === 0 ? "오늘" : days === 1 ? "어제" : `${days}일 전`;
 }

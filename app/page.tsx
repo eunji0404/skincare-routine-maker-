@@ -2,20 +2,23 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Bottle } from "@/components/bottle";
-import { primaryButton, secondaryButton } from "@/components/button-style";
+import { primaryButton } from "@/components/button-style";
 import { ExampleLink } from "@/components/example-link";
+import { Logo } from "@/components/logo";
 import { SafetyNotice } from "@/components/safety-notice";
 import { SkinPicker } from "@/components/skin-picker";
-import { Shelf, Wall } from "@/components/wall";
-import { needsSkinChoice } from "@/lib/access";
-import { TIMES, type ActiveStatus } from "@/lib/actives";
+import { mySkinType, needsSkinChoice } from "@/lib/access";
+import { TIMES } from "@/lib/actives";
 import { activeStore } from "@/lib/actives-db";
-import { loadBoard, type BoardItem } from "@/lib/board";
+import { boardOf } from "@/lib/board";
+import { APP_NAME } from "@/lib/brand";
+import { statesNow } from "@/lib/daily-log";
 import { dailyLogStore } from "@/lib/daily-logs-db";
 import { addDays, currentSlot, formatToday } from "@/lib/date";
+import { homeOf, type HomeRow } from "@/lib/home";
 import { defaultLook, lookOf } from "@/lib/product";
-
-const PER_SHELF = 3;
+import { productStore } from "@/lib/products-db";
+import { planRoutines } from "@/lib/routine";
 
 export default async function HomePage() {
   // 빌드한 날이 아니라 접속한 날의 날짜가 나오게 한다
@@ -25,155 +28,171 @@ export default async function HomePage() {
   // 새벽 4시까지는 전날로 본다. 오늘의 조합과 같은 날에 남겨야 한다.
   const { date: today, time } = currentSlot();
   const yesterday = addDays(today, -1);
-  const [board, logs, uses] = await Promise.all([
-    loadBoard(),
+  const actives = await activeStore();
+  const [products, uses, settings, skin, logs] = await Promise.all([
+    productStore().then((store) => store.list()),
+    actives.uses(),
+    actives.settings(),
+    mySkinType(),
     dailyLogStore().then((store) => store.list()),
-    activeStore().then((store) => store.uses()),
   ]);
   const log = logs.find(({ date }) => date === today);
+  const states = statesNow(log, time);
+  const plans =
+    states.length > 0
+      ? planRoutines({
+          products,
+          uses,
+          settings,
+          states,
+          skin,
+          cleanserIds: [],
+          waterOnly: false,
+          today,
+          now: time,
+        })
+      : [];
+  const { title, why, rows } = homeOf({
+    board: boardOf({ products, uses, settings, skin, today }),
+    products,
+    uses,
+    plans,
+    states,
+    skin,
+    today,
+    time,
+  });
   const usedYesterday = TIMES.map(({ key, label }) => ({
     label,
     names: uses
-      .filter(({ date, time }) => date === yesterday && time === key)
+      .filter((use) => use.date === yesterday && use.time === key)
       .map(({ product_name }) => product_name)
       // 최근 것부터 오므로 바른 순서로 되돌린다
       .reverse(),
   })).filter(({ names }) => names.length > 0);
-  const rows: BoardItem[][] = [];
-  for (let i = 0; i < board.length; i += PER_SHELF) {
-    rows.push(board.slice(i, i + PER_SHELF));
-  }
 
   return (
-    <>
-      <div className="bg-wall pb-6">
-        <Wall>
-          <p className="text-[15px] text-sub">{formatToday()}</p>
-          <h1 className="emph mt-2 text-[29px] leading-snug tracking-tight">
-            오늘은
-            <br />
-            무엇을 바를까요?
-          </h1>
-        </Wall>
-        <h2 className="sr-only">액티브 기록판</h2>
-        {rows.map((row) => (
-          <BoardShelf key={row[0].active} items={row} />
-        ))}
-        {board.length === 0 && <EmptyBoard />}
+    <div className="overflow-hidden px-6 pt-[calc(1.5rem+env(safe-area-inset-top))]">
+      <div className="flex items-center gap-2">
+        <Logo className="size-7" />
+        <p className="title text-lg">{APP_NAME}</p>
+        <p className="ml-auto text-[13px] text-sub">{formatToday()}</p>
       </div>
 
-      <div className="px-6 pt-7">
-        <h2 className="emph text-2xl tracking-tight">오늘 피부 어때요?</h2>
+      <div aria-live="polite">
+        <h1 className="title mt-7 text-[29px] leading-snug">
+          {title[0]}
+          <br />
+          {title[1]}
+        </h1>
+        {/* 문장 길이가 달라도 구슬이 움직이지 않게 두 줄 자리를 비워 둔다 */}
+        <p className="relative z-10 mt-2 min-h-[3.25em] text-[15px] leading-relaxed text-sub">{why}</p>
+      </div>
+
+      <div className="mt-6">
+        <SkinPicker
+          key={today}
+          date={today}
+          states={states}
+          label="오늘 피부 상태"
+          later={time === "pm" && Boolean(log?.feedback.length)}
+          orb
+        />
+      </div>
+
+      <h2 className="sr-only">내 액티브</h2>
+      {rows.length > 0 ? (
+        <ul className="relative mt-5 border-t border-line">
+          {rows.map((row) => (
+            <ActiveRow key={row.name} row={row} />
+          ))}
+        </ul>
+      ) : (
+        <EmptyBoard />
+      )}
+
+      {products.length > 0 && (
+        <Link href="/today" className={`mt-6 ${primaryButton}`}>
+          오늘 루틴 보기
+        </Link>
+      )}
+
+      <div className="mt-6 text-[15px] leading-relaxed text-sub">
         {usedYesterday.length > 0 ? (
           <>
-            <p className="mt-1 text-[15px] leading-relaxed text-sub">
-              어제 바른 제품의 피드백으로도 남겨 둘게요.
-            </p>
-            <dl className="mt-2 text-[15px] leading-relaxed">
+            <p>오늘 처음 고른 피부 상태는 어제 바른 제품의 피드백으로도 남아요.</p>
+            <dl className="mt-1">
               {usedYesterday.map(({ label, names }) => (
                 <div key={label} className="flex gap-3">
-                  <dt className="shrink-0 text-sub">어제 {label}</dt>
-                  <dd>{names.join(", ")}</dd>
+                  <dt className="shrink-0">어제 {label}</dt>
+                  <dd className="text-ink">{names.join(", ")}</dd>
                 </div>
               ))}
             </dl>
           </>
         ) : (
-          <p className="mt-1 text-[15px] leading-relaxed text-sub">
-            여러 개를 골라도 돼요. 어제 바른 기록이 없어요.{" "}
-            <Link
-              href={`/logs?day=${yesterday}`}
-              className="text-ink underline underline-offset-4"
-            >
-              어제 바른 것 적기
-            </Link>
-          </p>
+          products.length > 0 && (
+            <p>
+              어제 바른 기록이 없어요.{" "}
+              <Link
+                href={`/logs?day=${yesterday}`}
+                className="text-ink underline underline-offset-4"
+              >
+                어제 바른 것 적기
+              </Link>
+            </p>
+          )
         )}
-        <SkinPicker
-          key={today}
-          date={today}
-          states={log?.feedback ?? []}
-          label="오늘 피부 상태"
-          settled={time === "pm"}
-        />
-        <Link href="/today" className={`mt-6 ${primaryButton}`}>
-          오늘의 조합 보기
-        </Link>
-        <SafetyNotice />
       </div>
-    </>
-  );
-}
-
-function BoardShelf({ items }: { items: BoardItem[] }) {
-  return (
-    <div className="relative mt-9">
-      <div className="absolute inset-x-0 top-37">
-        <Shelf />
-      </div>
-      <ul className="relative grid grid-cols-3 px-2">
-        {items.map(({ active, products, status }) => (
-          <li key={active} className="min-w-0">
-            <Link
-              href={`/actives/${encodeURIComponent(active)}`}
-              className="block pb-2 text-center"
-            >
-              <span className="flex h-40 items-end justify-center">
-                <Bottle
-                  look={products[0] ? lookOf(products[0]) : defaultLook("기타")}
-                  className="h-auto max-h-38 max-w-full"
-                />
-              </span>
-              <span className="emph mt-7 block text-[15px]">{active}</span>
-              <StatusBadge status={status} />
-              <span className="mt-1.5 block text-[13px] leading-snug text-sub">
-                {status.lastUsed ? (
-                  <>
-                    마지막 {status.lastUsed}
-                    <br />
-                    7일 동안 {status.weekCount}번
-                  </>
-                ) : (
-                  "아직 기록 없음"
-                )}
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
+      <SafetyNotice />
     </div>
   );
 }
 
-const BADGE: Record<ActiveStatus["state"], string> = {
-  rest: "bg-rest text-white",
-  care: "border border-rest text-rest",
-  used: "bg-blush",
-  ok: "border border-line bg-paper",
-  unset: "text-sub underline underline-offset-4",
+const TONES: Record<HomeRow["tone"], string> = {
+  now: "border-cocoa bg-cocoa text-white",
+  care: "border-rest text-rest",
+  quiet: "border-line text-sub",
 };
 
-function StatusBadge({ status }: { status: ActiveStatus }) {
+function ActiveRow({ row }: { row: HomeRow }) {
+  const { name, href, product, medicine, detail, badge, tone } = row;
   return (
-    <span className="mt-1.5 flex justify-center">
-      <span
-        className={`rounded-full px-2.5 py-0.5 text-[13px] ${BADGE[status.state]}`}
-      >
-        {status.label}
-      </span>
-    </span>
+    <li className="border-b border-line">
+      <Link href={href} className="flex min-h-21 items-center gap-3 py-2.5">
+        <span className="flex h-16 w-12 shrink-0 items-end justify-center">
+          <Bottle
+            look={product ? lookOf(product) : defaultLook("기타")}
+            className="h-auto max-h-16 max-w-14"
+          />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="emph text-[17px]">{name}</span>
+          {medicine && (
+            <span className="ml-1.5 rounded-full border border-line px-2 py-0.5 text-xs text-sub">
+              약
+            </span>
+          )}
+          <span className="mt-0.5 block text-[13px] text-sub">{detail}</span>
+        </span>
+        <span
+          className={`shrink-0 rounded-full border px-3 py-1 text-[13px] whitespace-nowrap ${TONES[tone]}`}
+        >
+          {badge}
+        </span>
+      </Link>
+    </li>
   );
 }
 
 function EmptyBoard() {
   return (
-    <div className="px-6 pt-10">
+    <div className="relative mt-6 border-t border-line pt-6">
       <p className="leading-relaxed text-sub">
-        레티놀, AHA, 비타민C처럼 쉬는 날이 필요한 액티브만 여기에 모아요.
-        제품을 등록하면 마지막으로 쓴 날을 알려 드려요.
+        제품을 등록하면 오늘 쓸 액티브와 쉴 액티브를 여기에서 알려 드려요.
       </p>
-      <Link href="/vanity/new" className={`mt-6 ${secondaryButton}`}>
-        제품 추가하기
+      <Link href="/vanity/new" className={`mt-5 ${primaryButton}`}>
+        내 액티브 등록하기
       </Link>
       <ExampleLink />
     </div>

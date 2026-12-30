@@ -1,14 +1,29 @@
 import { statusOf, type ActiveSetting, type Time, type Use } from "./actives.ts";
 import { addDays } from "./date.ts";
 import { expiryOf } from "./expiry.ts";
+import { factsFor } from "./ingredients.ts";
 import { textureOf, type Category, type Product } from "./product.ts";
 import { conflictsOf } from "./rules.ts";
 import type { SkinState } from "./skin-states.ts";
 import { concernsOf, isUsualDay, type Sensitivity, type SkinBase, type SkinType } from "./skin-type.ts";
-import { ACTIVE_NAMES, isMedicine, objectParticle, understand } from "./understand.ts";
+import { settingFor } from "./start.ts";
+import {
+  ACTIVE_NAMES,
+  activeIngredients,
+  dailyActivesOf,
+  isMedicine,
+  objectParticle,
+  subjectParticle,
+  understand,
+} from "./understand.ts";
 
 /**
  * 오늘의 루틴을 짜는 규칙.
+ *
+ * 액티브를 먼저 정하고, 토너와 세럼과 크림은 그 액티브를 받쳐 주게 고른다.
+ * 액티브를 쓰는 저녁에는 촉촉하고 순한 쪽으로, 매일 쓰는 액티브(나이아신아마이드)는
+ * 세럼 자리에서 먼저 고른다. 약은 언제 쓸지 정하지 않고, 사용자가 적어 둔 간격으로
+ * 쓰는 날을 셈해 나머지를 그날에 맞춘다.
  *
  * 무엇을 빼야 하는지(쉬는 액티브, 겹치면 안 되는 조합, 유통기한, 약)와
  * 피부 상태에 맞는 후보는 모두 여기서 정한다. AI(lib/routine-ai.ts)는 이 후보
@@ -65,6 +80,14 @@ const UNKNOWN_GAP = 1.5;
 const CLOSE_ENOUGH = 0.7;
 /** 세럼은 이보다 어긋나면 바르지 않는다 */
 const SERUM_LIMIT = 1.6;
+/** 매일 쓰는 액티브가 든 세럼은 발림감이 이만큼 덜 맞아도 같은 것으로 본다 */
+const DAILY_BONUS = 0.7;
+/**
+ * 쓴 날 피부가 당기기 쉬운 액티브. 이날은 받쳐 주는 제품을 한 단계 더 촉촉하게 고른다.
+ * 각질 제거 뒤 보습: https://health.clevelandclinic.org/5-ways-to-exfoliate-your-skin-without-irritation
+ * 나이아신아마이드 등이 든 보습제를 함께 바르면 트레티노인 자극이 덜했다는 연구: PMID 17121065
+ */
+const DRYING = ["레티노이드", "AHA", "BHA", "벤조일퍼옥사이드"];
 
 export type RoutineInput = {
   products: Product[];
@@ -88,6 +111,8 @@ export type RoutinePlan = {
   time: Time;
   /** 이때 바를 액티브 제품 */
   actives: Product[];
+  /** 사용자가 적어 둔 간격으로 이때 쓰는 약. 바르는 순서에는 넣지 않는다. */
+  medicines: Product[];
   /** 자리마다 고를 수 있는 제품. 잘 맞는 것부터 */
   candidates: Record<Place, Product[]>;
   /** 규칙만으로 고른 제품 */
@@ -129,6 +154,7 @@ export function planRoutines(input: RoutineInput): RoutinePlan[] {
     cleansers.forEach((product) => pretend(product, date, time));
     const plan = planSlot({ ...input, uses, cleansers, date, time });
     plan.actives.forEach((product) => pretend(product, date, time));
+    plan.medicines.forEach((product) => pretend(product, date, time));
     return plan;
   });
 }
@@ -143,14 +169,18 @@ function planSlot(
       !isMedicine(product) &&
       expiryOf(product.expires_on, date)?.state !== "expired",
   );
-  const { chosen, resting } = chooseActives(input, usable);
+  const medicines = medicinesDue(input);
+  const { chosen, resting } = chooseActives(input, usable, medicines);
+  const drying = [...chosen, ...medicines].some(({ actives }) =>
+    actives.some((active) => DRYING.includes(active)),
+  );
 
-  const targets = targetsFor(states, skin, time === "pm" ? cleansers : []);
+  const targets = targetsFor(states, skin, drying || (time === "pm" && dryingCleanse(cleansers)));
   const gentle = usable.filter(({ actives }) => actives.length === 0);
   const candidates = Object.fromEntries(
     PLACES.map((place) => [
       place,
-      candidatesFor(place, gentle, place === "보습" ? targets.late : targets.early, states, skin),
+      candidatesFor(place, gentle, place === "보습" ? targets.late : targets.early, states, skin, drying),
     ]),
   ) as Record<Place, Product[]>;
 
@@ -176,6 +206,7 @@ function planSlot(
     date,
     time,
     actives: chosen,
+    medicines,
     candidates,
     picks: {
       토너: candidates.토너[0]?.id ?? null,
@@ -188,13 +219,48 @@ function planSlot(
   };
 }
 
+type Slot = RoutineInput & { date: string; time: Time };
+
 /**
- * 이때 바를 액티브를 많아야 하나 고른다. 쓸 수 있는 것이 여럿이면 가장 오래 쉰 것.
+ * 사용자가 적어 둔 간격으로 이때 쓰는 약. 이미 썼다고 기록했으면 그것도 넣는다.
+ * 아침 약인지 저녁 약인지는 마지막 기록을 따르고, 기록이 없으면 저녁으로 본다.
+ * (디페린 설명서: 취침 전 하루 한 번 https://health.kr/drug/A11ABBBBB2172)
+ */
+function medicinesDue({
+  products,
+  uses,
+  settings,
+  date,
+  time,
+}: Pick<Slot, "products" | "uses" | "settings" | "date" | "time">): Product[] {
+  return products.filter((product) => {
+    if (!isMedicine(product) || product.actives.length === 0) return false;
+    if (expiryOf(product.expires_on, date)?.state === "expired") return false;
+    const mine = uses
+      .filter((use) => use.date <= date && use.product_id === product.id)
+      .sort((a, b) => a.date.localeCompare(b.date));
+    const last = mine.at(-1);
+    if (mine.some((use) => use.date === date)) {
+      return mine.some((use) => use.date === date && use.time === time);
+    }
+    if ((last?.time ?? "pm") !== time) return false;
+    return product.actives.some((active) => {
+      const setting = settings.find(({ active_name }) => active_name === active);
+      return setting && (!last || addDays(last.date, setting.min_interval_days) <= date);
+    });
+  });
+}
+
+/**
+ * 이때 바를 액티브를 많아야 하나 고른다. 약을 쓰는 때에는 고르지 않는다. 쓸 수 있는
+ * 것이 여럿이면 오늘 피부와 이어지는 근거가 있는 것(lib/ingredients.json), 그다음은
+ * 가장 오래 쉰 것. 다만 바로 전에 쓴 액티브를 거듭 고르지는 않아서 번갈아 쓰게 된다.
  * 비타민C는 아침, 나머지는 저녁에 놓는다 (출처: lib/rules.ts 의 아침저녁 나누기).
  */
 function chooseActives(
-  { products, uses, settings, states, date, time }: RoutineInput & { date: string; time: Time },
+  { products, uses, settings, states, skin, date, time }: Slot,
   usable: Product[],
+  due: Product[],
 ): { chosen: Product[]; resting: Resting[] } {
   const owned = ACTIVE_NAMES.filter((active) =>
     usable.some(
@@ -202,16 +268,29 @@ function chooseActives(
     ),
   );
   const medicines = products.filter(isMedicine);
-  const setting = (active: string) =>
-    settings.find(({ active_name }) => active_name === active) ?? null;
   const status = (active: string, medicine = false) =>
-    statusOf({ active, uses, setting: setting(active), medicine, today: date, time });
+    statusOf({
+      active,
+      uses,
+      setting: settingFor(active, settings, skin, medicine),
+      medicine,
+      today: date,
+      time,
+    });
+  /** 내일이 약을 쓰는 날이면 오늘 써도 내일 겹친다 */
+  const tomorrow = addDays(date, 1);
+  const dueTomorrow = (["am", "pm"] as const).flatMap((slot) =>
+    medicinesDue({ products, uses, settings, date: tomorrow, time: slot }),
+  );
+  const apartByDay = (active: string, { actives }: Product) =>
+    conflictsOf(active).some(({ other, apart }) => apart === "day" && actives.includes(other));
 
   /** 쉬어야 하면 그 이유, 써도 되면 null */
   const blocked = (active: string): string | null => {
     const same = medicines.find(({ actives }) => actives.includes(active));
     if (same) return `같은 종류의 약(${same.name})이 있어서 추천에 넣지 않아요.`;
     if (states.includes("예민")) return "예민한 날이라 쉬는 걸 권해요.";
+    if (due.length > 0) return `${due[0].name}${objectParticle(due[0].name)} 쓰는 때라 다른 액티브는 쉬어요.`;
     const clash = medicines.find(({ actives }) =>
       actives.some(
         (name) =>
@@ -222,6 +301,8 @@ function chooseActives(
     if (clash) {
       return `${clash.name}과 겹칠 수 있어 뺐어요. 함께 써도 되는지 처방받은 곳이나 약국에 확인해 주세요.`;
     }
+    const next = dueTomorrow.find((medicine) => apartByDay(active, medicine));
+    if (next) return `내일이 ${next.name}${objectParticle(next.name)} 쓰는 날이라 오늘은 쉬는 걸 권해요.`;
     const { state, reasons } = status(active);
     if (state === "ok") return null;
     if (state === "used") return "오늘 이미 썼어요.";
@@ -237,7 +318,7 @@ function chooseActives(
       .map((use) => use.date)
       .sort()
       .at(-1) ?? "";
-  const chosen = usable
+  const ready = usable
     .filter(
       (product) =>
         product.actives.length > 0 &&
@@ -245,8 +326,15 @@ function chooseActives(
         morningOnly(product) === (time === "am") &&
         product.actives.every((active) => reasons.get(active) === null),
     )
-    .sort((a, b) => lastUsed(a).localeCompare(lastUsed(b)))
-    .slice(0, 1);
+    .sort((a, b) => lastUsed(a).localeCompare(lastUsed(b)));
+  const concerns = concernsOf(states, skin);
+  const latest = ready.map(lastUsed).sort().at(-1) ?? "";
+  const fitting = ready.find(
+    (product) =>
+      (lastUsed(product) === "" || lastUsed(product) < latest) &&
+      factsFor(activeIngredients(product.ingredients), concerns).length > 0,
+  );
+  const chosen = [fitting ?? ready[0]].filter(Boolean);
 
   const resting = owned
     .filter((active) => (active === "비타민C") === (time === "am"))
@@ -256,13 +344,13 @@ function chooseActives(
       reason:
         reasons.get(active) ??
         (chosen[0]
-          ? `이번에는 더 오래 쉰 ${chosen[0].actives.join(", ")} 차례예요.`
+          ? `이번에는 ${chosen[0] === ready[0] ? "더 오래 쉰" : "오늘 피부에 더 맞는"} ${chosen[0].actives.join(", ")} 차례예요.`
           : "함께 든 다른 액티브가 쉬는 날이에요."),
     }));
   return { chosen, resting };
 }
 
-function targetsFor(states: SkinState[], skin: SkinType | null, cleansers: Product[]) {
+function targetsFor(states: SkinState[], skin: SkinType | null, drying: boolean) {
   const dryAndOily = states.includes("건조") && states.includes("번들거림");
   const list = dryAndOily
     ? [DRY_AND_OILY, ...states.filter((s) => s !== "건조" && s !== "번들거림").map((s) => TARGETS[s])]
@@ -280,8 +368,8 @@ function targetsFor(states: SkinState[], skin: SkinType | null, cleansers: Produ
       );
       return mix(day, usual, share);
     };
-    // 폼으로 씻거나 두 번 씻으면 당기기 쉽다고 보고 한 단계 더 촉촉하게 고른다
-    const extra = dryingCleanse(cleansers) ? 1 : 0;
+    // 액티브를 쓰거나, 폼으로 씻거나 두 번 씻으면 당기기 쉽다고 보고 한 단계 더 촉촉하게 고른다
+    const extra = drying ? 1 : 0;
     return {
       viscosity: mean("viscosity"),
       moisture: Math.min(5, mean("moisture") + extra),
@@ -315,10 +403,18 @@ function candidatesFor(
   target: Texture,
   states: SkinState[],
   skin: SkinType | null,
+  /** 당기기 쉬운 액티브를 쓰는 때 */
+  drying: boolean,
 ): Product[] {
+  const sensitive = concernsOf(states, skin).includes("예민");
   const scored = gentle
     .filter(({ category }) => PLACE_CATEGORIES[place].includes(category))
-    .map((product) => ({ product, gap: gap(product, target) }))
+    .map((product) => ({
+      product,
+      gap:
+        gap(product, target) -
+        (place === "세럼" && !sensitive && dailyActivesOf(product).length > 0 ? DAILY_BONUS : 0),
+    }))
     .filter(({ product, gap }) => {
       if (place !== "세럼") return true;
       // 예민한 날에는 단계를 줄이고, 수분이나 진정 쪽 세럼만 남긴다
@@ -326,10 +422,13 @@ function candidatesFor(
       return gap <= SERUM_LIMIT || concernsOf(states, skin).includes("건조");
     })
     .sort((a, b) => a.gap - b.gap);
-  // 민감도가 높으면 수분이나 진정 쪽 세럼이 있을 때 그중에서 고른다
+  // 민감도가 높거나 당기기 쉬운 액티브를 쓰는 때에는 수분이나 진정 쪽 세럼이 있을 때 그중에서 고른다
   const soothing =
-    place === "세럼" && skin?.sensitivity === "높음"
-      ? scored.filter(({ product }) => isSoothing(product))
+    place === "세럼" && (skin?.sensitivity === "높음" || drying)
+      ? scored.filter(
+          ({ product }) =>
+            isSoothing(product) || (!sensitive && dailyActivesOf(product).length > 0),
+        )
       : [];
   const list = soothing.length > 0 ? soothing : scored;
   return list
@@ -391,6 +490,36 @@ function howTo(
   return null;
 }
 
+export type Focus = { name: string; line: string };
+
+/** 이 루틴의 주인공. 액티브를 쓰는지, 약에 맞췄는지, 쉬는지 한눈에 보여 준다. */
+export function focusOf(plan: RoutinePlan, steps: RoutineStep[], states: SkinState[]): Focus {
+  const medicine = plan.medicines[0];
+  if (medicine) {
+    const sore = states.includes("예민")
+      ? " 오늘처럼 붉거나 따가우면 써도 되는지 처방받은 곳이나 약국에 먼저 물어봐 주세요."
+      : "";
+    return {
+      name: medicine.name,
+      line: `적어 두신 간격으로는 이때 쓰는 날이에요. 다른 액티브는 쉬고 나머지를 맞췄어요.${sore}`,
+    };
+  }
+  const active = plan.actives[0];
+  const daily = [
+    ...new Set(steps.flatMap(({ product }) => (product === active ? [] : dailyActivesOf(product)))),
+  ].join(", ");
+  if (active) {
+    return {
+      name: active.actives.join(", "),
+      line: daily
+        ? `${daily}${subjectParticle(daily)} 든 제품도 함께 골랐어요.`
+        : "나머지는 이 액티브를 받쳐 주는 제품으로 골랐어요.",
+    };
+  }
+  if (daily) return { name: daily, line: "매일 쓰는 액티브예요. 쉬는 날이 필요한 액티브는 이번에 쉬어요." };
+  return { name: "쉬어 가기", line: "이번에는 액티브 없이 피부를 편하게 두는 조합이에요." };
+}
+
 /** AI 없이 규칙만으로 쓰는 추천 이유 */
 export function reasonOf(
   plan: RoutinePlan,
@@ -415,9 +544,9 @@ export function reasonOf(
       : "가진 제품 중에서 잘 맞는 것으로 골랐어요."
   }`;
 
-  const active = plan.actives[0];
-  if (active) {
-    return `${first} 액티브는 ${active.actives.join(", ")} 차례예요.`;
+  const active = [...plan.actives, ...plan.medicines][0];
+  if (active?.actives.some((name) => DRYING.includes(name))) {
+    return `${first} 액티브를 쓰는 때라 한 단계 더 촉촉하게 맞췄어요.`;
   }
   if (plan.time === "pm" && dryingCleanse(cleansers)) {
     return `${first} 씻고 나서 당길 수 있어 한 단계 더 촉촉하게 맞췄어요.`;
@@ -434,7 +563,7 @@ const TEXTURE_PHRASE: Record<string, string> = {
 
 function dayPhrase(states: SkinState[], skin: SkinType | null): string {
   if (skin && isUsualDay(states)) return `평소 같은 날이라 ${skin.base} 피부에 맞춰`;
-  if (states.includes("건조") && states.includes("번들거림")) {
+  if (states.length === 2 && states.includes("건조") && states.includes("번들거림")) {
     return "속은 건조하고 겉은 번들거리는 날이라";
   }
   const phrase: Record<SkinState, string> = {
@@ -444,5 +573,15 @@ function dayPhrase(states: SkinState[], skin: SkinType | null): string {
     트러블: "트러블이 있는 날이라",
     괜찮음: "피부가 괜찮은 날이라",
   };
-  return phrase[states[0]];
+  const joined: Record<SkinState, string> = {
+    건조: "건조하고",
+    번들거림: "번들거리고",
+    예민: "예민하고",
+    트러블: "트러블이 있고",
+    괜찮음: "피부가 괜찮고",
+  };
+  // 앞의 것은 "건조하고"처럼 잇고 마지막 것으로 맺는다
+  return states
+    .map((state, i) => (i === states.length - 1 ? phrase : joined)[state])
+    .join(" ");
 }
