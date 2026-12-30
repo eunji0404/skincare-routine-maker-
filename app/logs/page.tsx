@@ -20,9 +20,10 @@ import {
   type GoodDays,
   type SymptomDays,
 } from "@/lib/good-days";
+import { orbImageOf } from "@/lib/orb";
 import { CATEGORIES, defaultLook, lookOf, type Product } from "@/lib/product";
 import { productStore } from "@/lib/products-db";
-import { labelsOf, SKIN_STATES, SKIN_WORDS, type SkinState } from "@/lib/skin-states";
+import { labelsOf, SKIN_STATES, SKIN_WORDS } from "@/lib/skin-states";
 import { isMedicine } from "@/lib/understand";
 import { SlotLog } from "./slot-log";
 
@@ -108,18 +109,6 @@ export default async function LogsPage({ searchParams }: PageProps<"/logs">) {
   );
 }
 
-/** 피부 상태별 구슬 그림. components/orb.tsx의 정지 그림과 같다. */
-const ORB_SRC: Record<SkinState, string> = {
-  괜찮음: "/orbs/good.webp",
-  건조: "/orbs/dry.webp",
-  번들거림: "/orbs/oily.webp",
-  예민: "/orbs/red.webp",
-  트러블: "/orbs/spot.webp",
-};
-
-/** 여러 상태를 골랐으면 홈 구슬처럼 가장 조심해야 하는 것을 보여 준다 */
-const ORB_ORDER: SkinState[] = ["예민", "트러블", "건조", "번들거림", "괜찮음"];
-
 function Calendar({
   day,
   today,
@@ -161,7 +150,7 @@ function Calendar({
         {monthDays(day).map((date, i) => {
           if (!date) return <li key={`빈칸 ${i}`} aria-hidden="true" />;
           const states = logOf.get(date)?.feedback ?? [];
-          const orbState = ORB_ORDER.find((state) => states.includes(state));
+          const orbSrc = orbImageOf(states);
           const number = (
             <span
               className={`mx-auto flex size-8 items-center justify-center rounded-full text-[15px] ${
@@ -195,9 +184,9 @@ function Calendar({
               >
                 {number}
                 <span className="mt-0.5 flex h-6 items-center justify-center">
-                  {orbState ? (
+                  {orbSrc ? (
                     <Image
-                      src={ORB_SRC[orbState]}
+                      src={orbSrc}
                       alt=""
                       width={24}
                       height={24}
@@ -217,19 +206,24 @@ function Calendar({
         aria-hidden="true"
         className="mt-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 px-3 text-xs text-sub"
       >
-        {SKIN_STATES.map((state) => (
-          <li key={state} className="flex items-center gap-1">
-            <Image
-              src={ORB_SRC[state]}
-              alt=""
-              width={16}
-              height={16}
-              unoptimized
-              className="size-4 drop-shadow-[0_1px_1px_rgba(71,53,43,0.14)]"
-            />
-            <span>{SKIN_WORDS[state].short}</span>
-          </li>
-        ))}
+        {SKIN_STATES.map((state) => {
+          const src = orbImageOf([state]);
+          return (
+            <li key={state} className="flex items-center gap-1">
+              {src && (
+                <Image
+                  src={src}
+                  alt=""
+                  width={16}
+                  height={16}
+                  unoptimized
+                  className="size-4 drop-shadow-[0_1px_1px_rgba(71,53,43,0.14)]"
+                />
+              )}
+              <span>{SKIN_WORDS[state].short}</span>
+            </li>
+          );
+        })}
       </ul>
     </div>
   );
